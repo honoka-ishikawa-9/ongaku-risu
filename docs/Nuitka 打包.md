@@ -1,0 +1,67 @@
+
+```sh
+set http_proxy=http://127.0.0.1:10808
+set https_proxy=http://127.0.0.1:10808
+
+
+```
+
+
+[nuitka-doc](https://daobook.github.io/nuitka-doc/zh_CN/start.html)
+
+```sh
+
+conda activate ongaku
+
+cd /d E:\my\ongaku-project
+
+set PYTHONPATH=.
+
+python -m nuitka .\ongaku\kanban_ui\main.py ^
+--standalone ^
+--enable-plugin=pyside6 ^
+--include-data-dir=.\ongaku\kanban_ui\assets=assets ^
+--windows-icon-from-ico=.\ongaku\kanban_ui\assets\icon.png ^
+--output-filename=kanban.exe ^
+--force-stdout-spec={PROGRAM_BASE}.out.txt ^
+--force-stderr-spec={PROGRAM_BASE}.err.txt ^
+--output-dir=..\ongaku-build
+--include-qt-plugins=multimedia ^
+--windows-console-mode=disable ^
+
+
+
+
+python -m nuitka .\src\cli\main.py ^
+--standalone ^
+--windows-icon-from-ico=.\assets\cmd.png ^
+--output-filename=toolkit.exe ^
+--output-dir=..\health_check
+
+
+python -m nuitka ^
+--standalone ^
+--enable-plugin=pyside6 ^
+--output-filename=aaa.exe ^
+--force-stdout-spec={PROGRAM_BASE}.out.txt ^
+--force-stderr-spec={PROGRAM_BASE}.err.txt ^
+--output-dir=.\ongaku-build ^
+--include-qt-plugins=multimedia ^
+--main=src\operations\health_check.py ^
+--main=src\cli\main.py ^
+--main=src\gui\main.py ^
+
+
+```
+
+```sh
+
+nuitka --plugin-list
+
+
+
+
+
+
+```
+
