@@ -1,7 +1,3 @@
-"""
-Logger Module.
-"""
-
 import gzip
 import logging
 import os

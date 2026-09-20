@@ -7,8 +7,8 @@ from src.core.console import c_print, with_track
 from src.core.i18n import g_message
 from src.core.settings import g_settings
 from src.external import init_pgdata, pg_ctl_start, pg_ctl_stop, pg_dump_database
-from src.scrapers import DojinMusicInfoScraper
-from src.scrapers.database import AlbumDatabase
+from scrape_metadata.scrapers import DojinMusicInfoScraper
+from scrape_metadata.database import AlbumDatabase
 
 OPERATION_TITLE = g_message.OP_20260312_145803
 

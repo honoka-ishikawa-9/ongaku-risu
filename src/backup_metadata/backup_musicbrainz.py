@@ -10,8 +10,8 @@ from src.core.console import c_print, c_ask, create_progress
 from src.core.i18n import g_message
 from src.core.settings import g_settings
 from src.external import init_pgdata, pg_ctl_start, pg_ctl_stop, pg_dump_database
-from src.scrapers.database import AlbumDatabase
-from src.scrapers.musicbrainz_scraper import MusicBrainzScraper
+from scrape_metadata.database import AlbumDatabase
+from scrape_metadata.scrapers.musicbrainz_scraper import MusicBrainzScraper
 
 OPERATION_TITLE = g_message.OP_20251204_194120
 

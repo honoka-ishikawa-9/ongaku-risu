@@ -7,11 +7,11 @@ from lxml import etree
 from src.core.basemodels import Album, Disc, Track
 from src.core.exception import OngakuException
 from src.core.logger import logger
-from src.scrapers._common import split_multi_disc_album
-from src.scrapers._scraper import RequestScraper
+from scrape_metadata.scrapers._common import split_multi_disc_album
+from scrape_metadata.scrapers._scraper import _Scraper
 
 
-class VGMdbScraper(RequestScraper):
+class VGMdbScraper(_Scraper):
 
     NAME = "vgmdb"
 

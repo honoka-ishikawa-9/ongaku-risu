@@ -8,8 +8,8 @@ from src.core.console import c_print, with_track, console
 from src.core.logger import logger
 from src.core.settings import g_settings
 from src.external import init_pgdata, pg_ctl_start, pg_ctl_stop, pg_dump_database
-from src.scrapers import OTOTOYScraper
-from src.scrapers.database import AlbumDatabase
+from scrape_metadata.scrapers import OTOTOYScraper
+from scrape_metadata.database import AlbumDatabase
 
 
 def download_raw():

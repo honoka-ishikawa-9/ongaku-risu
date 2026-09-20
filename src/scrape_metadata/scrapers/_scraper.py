@@ -6,7 +6,7 @@ from src.core.cache import g_request_cache, _make_key
 from src.utils import retry, RateLimiter
 
 
-class RequestScraper:
+class _Scraper:
 
     # 仅用于内部标识 
     NAME = ""
@@ -16,9 +16,9 @@ class RequestScraper:
     # 请求 超时 秒
     _REQUEST_TIMEOUT = 8
     # 请求 重试 次
-    _REQUEST_RETRY_TIMES = 5
+    _REQUEST_RETRY_TIMES = 3
     # 请求 重试间隔 秒
-    _REQUEST_RETRY_DELAY = 5
+    _REQUEST_RETRY_DELAY = 3
     # 请求 请求头
     _REQUEST_HEADERS = None
     # 请求 缓存 秒

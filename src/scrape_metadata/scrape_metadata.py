@@ -10,9 +10,9 @@ from src.core.settings import g_settings
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
 from src.external import pg_ctl_start, is_pgdata_inited, is_postgres_running
 from src.operations._common import interactively_match_albums
-from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
+from scrape_metadata.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
                           QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
-from src.scrapers.database import AlbumDatabase
+from scrape_metadata.database import AlbumDatabase
 
 OPERATION_TITLE = g_message.OP_20260307_103500
 

@@ -3538,7 +3538,13 @@ GUI 必要的是健康检查
 
 ## 2026.08.17
 
+--------------------------【todo】删除 统一的 cli 入口，集成到界面，或者提供单独二进制
+
 --------------------------【todo】从 清单、收集、聆听、标记 四步骤重构
+1. 已有主题清单 toml 文件和音频资源文件，通过界面听歌，标记歌曲
+2. 已有主题清单 toml 文件，上架资源
+3. 各种链接，制作主题清单 toml 文件
+4. 准备专辑元数据库
 
 --------------------------【todo】优化外部软件依赖
                         -> 检查外部软件存在
@@ -3593,4 +3599,28 @@ yt-dlp 支持 https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md
 1. 提供总计 1.6 TB 的资源下载，量太大了，容易被盯上
 2. 部分资源下载自流媒体平台，网易QQ酷狗有技术手段检测到
 3. 部分资源来自 VCB ，或 NYAA 上其他分享者，我做的只是再整理，容易寒了初始发布者的心
+
+
+## 2026.09.17
+
+Crawl (抓取/遍历)
+含义：侧重于“链接发现”与“路径遍历”。像蜘蛛（Spider）一样，从一个入口页面出发，顺着超链接不断发现新页面、构建整站图谱的过程。
+常见场景：crawler.crawl_site()、discover_links()。
+
+Scrape (提取/解析)
+含义：侧重于“数据抽取”与“结构化转换”。针对具体的页面内容（HTML/JSON），提取出目标字段并转化为模型对象（如 Pydantic Model 或 Dataclass）。
+常见场景：scraper.scrape_album_page()、parse_html_to_item()。
+
+Get / Fetch (获取)
+含义：通用编程词汇，侧重于“动作执行”。通常用于发起网络请求获取原始文本（如 fetch_html()），或者在类内部安全地获取某个属性/缓存。在解析方法中应尽量少用，因为它无法区分是“发请求”还是“解析数据”。
+
+
+## 2026.09.20
+
+**yt-dlp 是怎么接收 cookies 和 headers 的？**
+https://github.com/yt-dlp/yt-dlp/wiki/FAQ
+In many cases, requests for the video (to download/play it) must come from the same IP address and with the same cookies and/or HTTP headers. 
+Use the --cookies option to write the required cookies into a file, and advise your downloader to read cookies from that file. Some sites also require a common user agent to be used; manually pass a desired User-Agent to yt-dlp with --add-headers. You should also look at any headers/options yt-dlp adds to the download with --print http_headers/--print downloader_options.
+
+
 

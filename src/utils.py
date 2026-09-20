@@ -1,5 +1,7 @@
 """
-与项目无关的，基于标准库或第三方库的函数封装
+UTILITY FUNCTIONS 
+based on standard libraries or third-party libraries 
+and irrelevant to this project.
 """
 
 import difflib

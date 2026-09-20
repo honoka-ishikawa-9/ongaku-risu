@@ -2,10 +2,10 @@ import datetime
 
 from src.core.basemodels import Album, Track
 from src.core.logger import logger
-from src.scrapers._scraper import RequestScraper
+from scrape_metadata.scrapers._scraper import _Scraper
 
 
-class NeteaseCloudMusicScraper(RequestScraper):
+class NeteaseCloudMusicScraper(_Scraper):
 
     NAME = "neteasecloudmusic"
     _REQUEST_INTERVAL = 0.25

@@ -2,10 +2,10 @@ from lxml import etree
 
 from src.core.basemodels import Album
 from src.core.logger import logger
-from src.scrapers._scraper import RequestScraper
+from scrape_metadata.scrapers._scraper import _Scraper
 
 
-class OTOTOYScraper(RequestScraper):
+class OTOTOYScraper(_Scraper):
 
     NAME = "ototoy"
     _REQUEST_INTERVAL = 0.25

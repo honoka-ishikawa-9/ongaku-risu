@@ -208,7 +208,7 @@ class AlbumDatabase:
     # 内部方法
 
     @staticmethod
-    def _album_to_record(source_id: str, album: Album) -> tuple[Any]:
+    def _album_to_record(source_id: str, album: Album) -> tuple[Any, ...]:
         return (
             source_id,
             album.catalognumber,
@@ -225,7 +225,7 @@ class AlbumDatabase:
     _converter = Converter()
 
     @staticmethod
-    def _record_to_album(record: tuple[Any]) -> Album:
+    def _record_to_album(record: tuple[Any, ...]) -> Album:
         data = {
             "catalognumber": record[2],
             "date": record[3],
