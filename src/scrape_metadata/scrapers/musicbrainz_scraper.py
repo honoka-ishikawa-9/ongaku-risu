@@ -2,8 +2,8 @@ import itertools
 
 from src.core.basemodels import Album, Disc, Track
 from src.core.logger import logger
-from scrape_metadata.scrapers._common import split_multi_disc_album
-from scrape_metadata.scrapers._scraper import _Scraper
+from src.scrape_metadata.scrapers._common import split_multi_disc_album
+from src.scrape_metadata.scrapers._scraper import _Scraper
 
 
 class MusicBrainzScraper(_Scraper):

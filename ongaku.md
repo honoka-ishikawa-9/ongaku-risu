@@ -3623,4 +3623,19 @@ In many cases, requests for the video (to download/play it) must come from the s
 Use the --cookies option to write the required cookies into a file, and advise your downloader to read cookies from that file. Some sites also require a common user agent to be used; manually pass a desired User-Agent to yt-dlp with --add-headers. You should also look at any headers/options yt-dlp adds to the download with --print http_headers/--print downloader_options.
 
 
+## 2026.09.24
 
+--------------------------【todo】 重新设计 优化数据库结构
+
+## 2026.09.26
+
+```sql
+SELECT COUNT(*) FROM album;
+SELECT COUNT(*) FROM album WHERE catalognumber = '';
+SELECT COUNT(*) FROM album WHERE date = '';
+SELECT COUNT(*) FROM album WHERE _tracks_count = 0;
+
+
+
+
+```

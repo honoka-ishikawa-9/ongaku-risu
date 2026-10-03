@@ -1,85 +1,66 @@
+import time
+
 import psycopg
 from psycopg.rows import tuple_row
 
 from src.core.logger import logger
-
-_CREATE_DATABASE_SQL = "CREATE DATABASE {dbname};"
+from src.external import init_pgdata, pg_ctl_start
 
 
 class RawDatabase:
 
-    PORT = 55432
-
-    # source_id UNIQUE
     _CREATE_RAW_TABLE_SQL = """
-    CREATE TABLE raw (
-        id SERIAL PRIMARY KEY,
-        source_id VARCHAR(255) UNIQUE NOT NULL,
-        content TEXT NOT NULL DEFAULT ''
+    CREATE TABLE IF NOT EXISTS raw (
+        id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        source_id TEXT UNIQUE NOT NULL,
+        content TEXT NOT NULL DEFAULT '',
+        ts INTEGER NOT NULL
     );
     """
 
-    @classmethod
-    def list_album_databases(cls) -> list[str]:
-        """
-        列举专辑数据库。
-        """
-        db = cls(dbname="postgres")
-        db.conn.autocommit = True
+    def __init__(self, pgdata: str, port: int, dbname: str, auto_create: bool = True) -> None:
+        init_pgdata(pgdata, port=port)
+        pg_ctl_start(pgdata)
 
-        db.cur.execute("SELECT datname FROM pg_database;")
-        names = set(r[0] for r in db.cur.fetchall())
-        logger.info(f"List album databases. {names}")
-        return names
+        # create database
+        _conn = psycopg.connect(user="postgres", dbname="postgres", port=port)
+        _conn.autocommit = True
+        _cur = _conn.cursor(row_factory=tuple_row)
 
-    @classmethod
-    def create_raw_database(cls, dbname: str, exist_ok: bool = True) -> None:
-        """
-        创建原始数据数据库。
+        _cur.execute("SELECT datname FROM pg_database;")
+        names = set(r[0] for r in _cur.fetchall())
+        logger.info(f"List databases. {pgdata, port} {names}")
 
-        :param exist_ok: 已经存在数据库则直接返回
-        """
-        if dbname in cls.list_album_databases():
-            msg = f"Raw database already exist. {dbname}"
-            if exist_ok:
-                logger.info(msg)
-                return
-            else:
-                raise RuntimeError(msg)
+        if dbname not in names:
+            if not auto_create:
+                raise RuntimeError(f"Database not exist. {dbname}")
 
-        db = cls(dbname="postgres")
-        db.conn.autocommit = True
-        db.cur.execute(_CREATE_DATABASE_SQL.format(dbname=dbname))
-        db.close()
+            _cur.execute(f'CREATE DATABASE "{dbname}";')
 
-        db = cls(dbname=dbname)
-        db.conn.autocommit = True
-        db.cur.execute(cls._CREATE_RAW_TABLE_SQL)
-        db.close()
-        logger.info(f"Create raw database {dbname} successfully.")
+        _conn.close()
 
-    def __init__(self, dbname) -> None:
-        self.conn = psycopg.connect(user="postgres", dbname=dbname, port=self.PORT)
+        self.conn = psycopg.connect(user="postgres", dbname=dbname, port=port)
+        self.conn.autocommit = True
         self.cur = self.conn.cursor(row_factory=tuple_row)
 
+        self.cur.execute(self._CREATE_RAW_TABLE_SQL)
+
     def close(self) -> None:
-        """
-        关闭 Database 实例。
-        """
         self.cur.close()
         self.conn.close()
 
     def insert_contents(self, source_ids: list[str], contents: list[str]) -> None:
         """
-        插入数据。已存在 source_id 时会更新。
+        Insert data.  
+        Will update if source_id exist.
         """
         if len(source_ids) != len(contents):
             raise ValueError(f"source_ids and contents length mismatch. {len(source_ids)} {len(contents)}")
 
-        sql = (f'INSERT INTO raw (source_id, content) VALUES (%s, %s)'
-               f'ON CONFLICT (source_id) DO UPDATE SET content = EXCLUDED.content;')
+        sql = ('INSERT INTO raw (source_id, content, ts) VALUES (%s, %s, %s) '
+               'ON CONFLICT (source_id) DO UPDATE SET content = EXCLUDED.content, ts = EXCLUDED.ts;')
         try:
-            values = list(zip(source_ids, contents))
+            values = list(zip(source_ids, contents, [int(time.time())] * len(source_ids)))
             self.cur.executemany(sql, values)
             self.conn.commit()
             logger.info(f"Inserted {len(contents)} contents.")
@@ -87,7 +68,7 @@ class RawDatabase:
             self.conn.rollback()
             raise
 
-    def select_all_source_ids(self) -> list[str]:
+    def select_source_ids(self) -> list[str]:
         sql_query = "SELECT source_id FROM raw;"
         self.cur.execute(sql_query)
         rows = self.cur.fetchall()
@@ -95,7 +76,7 @@ class RawDatabase:
         logger.info(f"Got {len(source_ids)} source ids.")
         return source_ids
 
-    def select_contents(self, source_ids: list[str]) -> list[str]:
+    def select_contents_by_source_ids(self, source_ids: list[str]) -> list[str]:
         if not source_ids:
             return []
 

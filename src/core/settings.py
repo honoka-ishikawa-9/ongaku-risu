@@ -38,8 +38,8 @@ class _Settings:
     REQUESTS_CACHE_DIRECTORY = os.path.join(TMP_DIRECTORY, "requests_cache")
 
     BIN_DIRECTORY = os.path.abspath("bin")
-    ALBUM_DATABASE_PGDATA = os.path.join(TMP_DIRECTORY, "album_database")
-    RAW_DATABASE_PGDATA = os.path.join(TMP_DIRECTORY, "raw_database")
+    ALBUM_DB_PGDATA = os.path.join(TMP_DIRECTORY, "album_database")
+    ALBUM_DB_PGPORT = 55431
 
     # global settings variables
     log_level: int = field(default=20, validator=validators.in_(_LOG_LEVELS))

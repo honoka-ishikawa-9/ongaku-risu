@@ -10,9 +10,9 @@ from src.core.settings import g_settings
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
 from src.external import pg_ctl_start, is_pgdata_inited, is_postgres_running
 from src.operations._common import interactively_match_albums
-from scrape_metadata.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
+from src.scrape_metadata.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
                           QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
-from scrape_metadata.database import AlbumDatabase
+from src.scrape_metadata.album_database import AlbumDatabase
 
 OPERATION_TITLE = g_message.OP_20260307_103500
 
@@ -51,7 +51,7 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
 
     # 开始 获取 元数据
     database = None
-    if is_postgres_running(g_settings.ALBUM_DATABASE_PGDATA) and VGMdbScraper.NAME in AlbumDatabase.list_album_databases():
+    if is_postgres_running(g_settings.ALBUM_DB_PGDATA) and VGMdbScraper.NAME in AlbumDatabase.list_album_databases():
         database = AlbumDatabase(VGMdbScraper.NAME)
 
     new_albums = []
@@ -67,7 +67,7 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
 
 def _patch_vgmdb_albums(albums: list[Album]) -> None:
     # 搜索相似 album 
-    pg_ctl_start(g_settings.ALBUM_DATABASE_PGDATA)
+    pg_ctl_start(g_settings.ALBUM_DB_PGDATA)
     database = AlbumDatabase("musicbrainz")
 
     similars = []
@@ -126,7 +126,7 @@ def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[A
 
     # 开始 获取 元数据
     database = None
-    if is_postgres_running(g_settings.ALBUM_DATABASE_PGDATA) and MusicBrainzScraper.NAME in AlbumDatabase.list_album_databases():
+    if is_postgres_running(g_settings.ALBUM_DB_PGDATA) and MusicBrainzScraper.NAME in AlbumDatabase.list_album_databases():
         database = AlbumDatabase(MusicBrainzScraper.NAME)
 
     new_albums = []
@@ -168,7 +168,7 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
 
     # 开始 获取 元数据
     database = None
-    if is_postgres_running(g_settings.ALBUM_DATABASE_PGDATA) and DojinMusicInfoScraper.NAME in AlbumDatabase.list_album_databases():
+    if is_postgres_running(g_settings.ALBUM_DB_PGDATA) and DojinMusicInfoScraper.NAME in AlbumDatabase.list_album_databases():
         database = AlbumDatabase(DojinMusicInfoScraper.NAME)
 
     new_albums = []
@@ -354,7 +354,7 @@ def scrape_metadata():
     existing_albums = load_albums_from_toml(metadata_file) if metadata_file.exists() else []
 
     # 启动 PostgreSQL
-    pgdata = Path(g_settings.ALBUM_DATABASE_PGDATA)
+    pgdata = Path(g_settings.ALBUM_DB_PGDATA)
     is_pgdata_inited(pgdata) and not is_postgres_running(pgdata) and pg_ctl_start(pgdata)
 
     # 抓取元数据

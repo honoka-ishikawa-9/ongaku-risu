@@ -4,7 +4,7 @@ from lxml import etree
 
 from src.core.basemodels import Album, Track
 from src.core.logger import logger
-from scrape_metadata.scrapers._scraper import _Scraper
+from src.scrape_metadata.scrapers._scraper import _Scraper
 
 
 class DojinMusicInfoScraper(_Scraper):

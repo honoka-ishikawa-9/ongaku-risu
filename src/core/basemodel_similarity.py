@@ -15,18 +15,12 @@ _CATNO_NUMBER_PAT = re.compile(r".*(\d{2,})")
 
 
 def extract_track_titles(album: Album) -> str:
-    """
-    提取 track title 信息。
-    """
     if not album.tracks:
         return ""
     return "\n".join(f"{t.tracknumber}. {t.title}" for t in album.tracks)
 
 
 def extract_track_artists(album: Album) -> str:
-    """
-    提取 track artist 信息。
-    """
     if not album.tracks:
         return ""
     return "\n".join(f"{t.tracknumber}. {t.artist}" for t in album.tracks)
@@ -34,7 +28,7 @@ def extract_track_artists(album: Album) -> str:
 
 def date_str_to_int(date_str: str) -> int:
     """
-    日期字符串转为整型数字。
+    Convert date string to int.
     """
     if not date_str:
         return 0
@@ -55,7 +49,7 @@ def date_str_to_int(date_str: str) -> int:
 
 def _calc_date_similarity(s1: str, s2: str) -> float:
     """
-    计算 date 字段相似度。
+    Calculate the similarity of two date strings.
     """
     if s1 == s2:
         return 100
@@ -79,7 +73,7 @@ def _calc_date_similarity(s1: str, s2: str) -> float:
 
 def _calc_catno_similarity(s1: str, s2: str) -> float:
     """
-    计算 catalognumber 字段相似度。
+    Calculate the similarity of two catalognumbers.
     """
     if s1 == s2:
         return 100
@@ -100,7 +94,7 @@ def _calc_catno_similarity(s1: str, s2: str) -> float:
 
 def _calc_tracks_similarity(a1: Album, a2: Album) -> float:
     """
-    计算 tracks 字段相似度。
+    Calculate the similarity of tracks of two album.
     """
     if hash(a1.tracks) == hash(a2.tracks):
         return 100
@@ -127,7 +121,7 @@ def _calc_tracks_similarity(a1: Album, a2: Album) -> float:
 
 def calc_album_similarity(a1: Album, a2: Album) -> float:
     """
-    计算两个 album 相似度。
+    Calculate the similarity of two albums.
     """
     d, sim = 0, 0
 
@@ -147,7 +141,7 @@ def calc_album_similarity(a1: Album, a2: Album) -> float:
 
 def calc_track_similarity(t1: Track, t2: Track) -> float:
     """
-    计算两个 track 相似度。
+    Calculate the similarity of two tracks.
     """
     d, sim = 0, 0
 

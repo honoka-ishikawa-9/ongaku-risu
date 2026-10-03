@@ -5,7 +5,7 @@
 ```sh
 # 命令行 字符编码 UTF-8
 chcp 65001
-cd "E:\my\ongaku-project\bin\pgsql\bin"
+cd "E:\tool\postgresql-18.6\bin"
 set PGCLIENTENCODING=UTF8
 
 

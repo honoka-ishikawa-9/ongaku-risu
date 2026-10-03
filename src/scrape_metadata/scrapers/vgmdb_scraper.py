@@ -7,8 +7,8 @@ from lxml import etree
 from src.core.basemodels import Album, Disc, Track
 from src.core.exception import OngakuException
 from src.core.logger import logger
-from scrape_metadata.scrapers._common import split_multi_disc_album
-from scrape_metadata.scrapers._scraper import _Scraper
+from src.scrape_metadata.scrapers._common import split_multi_disc_album
+from src.scrape_metadata.scrapers._scraper import _Scraper
 
 
 class VGMdbScraper(_Scraper):
@@ -20,19 +20,10 @@ class VGMdbScraper(_Scraper):
     ARTIST_PAGE_URL = f"{ROOT_URL}/artist/{{}}"
     ALBUM_PAGE_URL = f"{ROOT_URL}/album/{{}}"
 
-    headers = None
-    cookies = None
-
-    @classmethod
-    def set_cookies_from_curl_json(cls, curl_json: str) -> None:
-        """
-        从 json 格式 curl 配置 VGMdbScraper 类的 headers 和 cookies。
-        """
-        try:
-            context = json.loads(curl_json)
-        except Exception:
-            raise OngakuException("Failed to parse curl json string.")
-        cls.headers, cls.cookies = context["headers"], context["cookies"]
+    def __init__(self, curl_json: str) -> None:
+        super().__init__()
+        curl = json.loads(curl_json)
+        self.headers, self.cookies = curl["headers"], curl["cookies"]
 
     def _get_page_content(self, url: str) -> str:
         """

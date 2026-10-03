@@ -6,14 +6,14 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Union
+from typing import Union, Optional
 
 from src.core.logger import logger
 from src.core.settings import g_settings
 
 
 def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIPE, 
-                   check: bool = True, encoding: str = None, new_window: bool = False, **kwargs
+                   check: bool = True, encoding: Optional[str] = None, new_window: bool = False, **kwargs
                    ) -> subprocess.CompletedProcess:
     """
     封装 subprocess.run 。
@@ -74,7 +74,7 @@ FFMPEG_PATH = os.path.abspath(os.path.join(g_settings.BIN_DIRECTORY, "ffmpeg", "
 FFPROBE_PATH = os.path.abspath(os.path.join(g_settings.BIN_DIRECTORY, "ffmpeg", "ffprobe.exe"))
 
 
-def convert_audio_bytes_to_wav(audio_data: bytes, outfile: str = None) -> bytes:
+def convert_audio_bytes_to_wav(audio_data: bytes, outfile: str = "") -> bytes:
     """
     转码音频数据为 WAV 数据。
 
@@ -355,9 +355,10 @@ def rar_extract(dstrar: str, filename: str, savedir: str) -> None:
 ### https://www.postgresql.org/docs/current/index.html
 ################################################################################
 
-INITDB_PATH = os.path.abspath(os.path.join(g_settings.BIN_DIRECTORY, "pgsql", "bin", "initdb.exe"))
-PGCTL_PATH = os.path.abspath(os.path.join(g_settings.BIN_DIRECTORY, "pgsql", "bin", "pg_ctl.exe"))
-PGDUMP_PATH = os.path.abspath(os.path.join(g_settings.BIN_DIRECTORY, "pgsql", "bin", "pg_dump.exe"))
+INITDB_PATH = os.path.abspath(os.path.join(g_settings.pgsql_bin_path, "initdb.exe"))
+PGCTL_PATH = os.path.abspath(os.path.join(g_settings.pgsql_bin_path, "pg_ctl.exe"))
+PSQL_PATH = os.path.abspath(os.path.join(g_settings.pgsql_bin_path, "psql.exe"))
+PGDUMP_PATH = os.path.abspath(os.path.join(g_settings.pgsql_bin_path, "pg_dump.exe"))
 
 
 def is_pgdata_inited(pgdata: str) -> bool:
@@ -381,7 +382,7 @@ def is_postgres_running(pgdata: str) -> bool:
     return running
 
 
-def init_pgdata(pgdata: str, port: int = None, inited_ok: bool = True) -> None:
+def init_pgdata(pgdata: str, port: Optional[int] = None, inited_ok: bool = True) -> None:
     """
     初始化 PostgreSQL 数据目录。
 
@@ -389,11 +390,11 @@ def init_pgdata(pgdata: str, port: int = None, inited_ok: bool = True) -> None:
     :param port: 初始化完成后配置 postgresql.conf port 项
     :param inited_ok: 数据目录已经被初始化，则直接返回
 
-    --auth=trust        local trust
-    --encoding=UTF8     数据库编码
-    --no-locale         相当于 --locale=C ，与具体语言和地域无关的默认区域设置
-    --nosync            不等待文件安全写入磁盘
-    --username=postgres 超级用户名
+    --auth=trust        local trust  
+    --encoding=UTF8     数据库编码  
+    --no-locale         相当于 --locale=C ，与具体语言和地域无关的默认区域设置  
+    --nosync            不等待文件安全写入磁盘  
+    --username=postgres 超级用户名  
     """
     pgdata = os.path.abspath(pgdata)
     if is_pgdata_inited(pgdata):
@@ -458,7 +459,7 @@ def pg_ctl_stop(pgdata: str, stopped_ok: bool = True) -> None:
     run_subprocess(cmd, encoding="utf-8")
 
 
-def pg_dump_database(dbname: str, port: str, dmpfile: str) -> None:
+def pg_dump_database(dbname: str, port: int, dmpfile: str) -> None:
     """
     备份 PostgreSQL 数据库。
 
@@ -488,9 +489,9 @@ def open_in_explorer(path: str) -> None:
     """
     path = os.path.abspath(path)
     if os.path.isfile(path):
-        cmd = f'explorer /select,"{path}"'
+        cmd = [f'explorer /select,"{path}"']
     elif os.path.isdir(path):
-        cmd = f'explorer "{path}"'
+        cmd = [f'explorer "{path}"']
     else:
         raise FileNotFoundError(path)
 
