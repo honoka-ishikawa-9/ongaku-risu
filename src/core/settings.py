@@ -57,10 +57,11 @@ class _Settings:
 
     lastfm_api_key: str = field(default="", validator=validators.instance_of(str))
 
-    ffmpeg_exe_path: str = field(default="./bin/ffmpeg/ffmpeg.exe", converter=os.path.abspath)
-    ffprobe_exe_path: str = field(default="./bin/ffmpeg/ffprobe.exe", converter=os.path.abspath)
-    pngquant_exe_path: str = field(default="./bin/ffmpeg/pngquant.exe", converter=os.path.abspath)
-    winrar_exe_path: str = field(default="./bin/WinRAR/Rar.exe", converter=os.path.abspath)
+    ffmpeg_bin_path: str = field(default="./bin/ffmpeg/ffmpeg.exe", converter=os.path.abspath)
+    ffprobe_bin_path: str = field(default="./bin/ffmpeg/ffprobe.exe", converter=os.path.abspath)
+    pngquant_bin_path: str = field(default="./bin/ffmpeg/pngquant.exe", converter=os.path.abspath)
+    libarchive_bin_path: str = field(default="./bin/WinRAR/Rar.exe", converter=os.path.abspath)
+    winrar_bin_path: str = field(default="./bin/WinRAR/Rar.exe", converter=os.path.abspath)
     pgsql_bin_path: str = field(default="./bin/pgsql/bin", converter=os.path.abspath)
 
     @classmethod

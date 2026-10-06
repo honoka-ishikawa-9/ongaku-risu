@@ -15,17 +15,19 @@ from src.utils import legalize_filename, dump_toml
 
 # accepted audio file format
 AUDIO_EXTS = {".mp3", ".flac"}
-# accepted image file format
-IMG_EXT = ".png"
-# accepted image file format
-ARCHIVE_EXT = ".rar"
+
+# accepted album archive file format
+# https://github.com/libarchive/libarchive/wiki/LibarchiveFormats
+ARCHIVE_EXTS = {".rar", ".tar", ".iso", ".zip", ".7z"}
 
 # stemname format of album directory/archive path
 ALBUM_STEMNAME_FMT = "[{catalognumber}] [{date}] {album} [{trackcounts}]"
+
 # stemname format of audio path
 TRACK_STEMNAME_FMT = "{tracknumber}. {title}"
 
 COVER_FILENAME = "cover.png"
+
 # FLAC format cover is limited to 16 MiB.
 MAX_COVER_FILESIZE = 16 * 1024 * 1024
 

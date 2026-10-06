@@ -42,6 +42,7 @@ def with_persistent_cache(func: Callable, *args, extra_key: Any = None, **kwargs
     Persistence caches the result of function call.
 
     :param func: 
+    :param args: arguments passed to the function
     :param extra_key: Only as the key of the cache, not passed to the function.
     """
     # refer to `diskcache.core.memoize`

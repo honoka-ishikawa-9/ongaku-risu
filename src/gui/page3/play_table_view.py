@@ -188,7 +188,7 @@ class PlayTableItemModel(CustomTableItemModel):
 
     def _get_data(self, col: int, i: int, j: int) -> Any:
         if col == 0:
-            stat = app_context.current_tk.album_kanbans[i].track_stat_results[j]
+            stat = app_context.current_tk.album_kanbans[i].track_file_stats[j]
             size = "{:.2f} MiB".format(stat.st_size / 1024 / 1024) if stat else ""
             return size
         elif col == 1:

@@ -3557,12 +3557,13 @@ GUI 必要的是健康检查
 --------------------------【todo】patched vgmdb database 是有益的
 
 
---------------------------【todo】从数据库搜索专辑 ，tracks 字段设为 list[str] ，既可以比例相等，也可以计算相似度
-                        -> 优化数据库结构
+已完成----【todo】从数据库搜索专辑 ，tracks 字段设为 list[str] ，既可以比例相等，也可以计算相似度
+-> 优化数据库结构
+废弃了
 
 --------------------------【todo】英文注释 ，便于开源
 
---------------------------【todo】pg_ctl_start 等方法封装进类里
+已完成----【todo】pg_ctl_start 等方法封装进类里
 --------------------------【todo】健康检查不打印序号，打印对错emoji
 
 
@@ -3584,13 +3585,19 @@ yt-dlp 支持 https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md
 
 --------------------------【BUG】切换主题后，来不及保存
 
---------------------------【BUG】musicbrainz 源链接需要改域名
+已完成-----【BUG】musicbrainz 源链接需要改域名
 
 
 --------------------------【BUG】统计 的专辑数量有问题
 --------------------------【BUG】 看板类数量太多，内存占用问题
 
 --------------------------【todo】 归档专辑时，考虑已有资源（归档形式）
+
+--------------------------【todo】python 3.15 
+
+--------------------------【todo】通过界面配置
+
+
 
 
 ## 2026.09.10
@@ -3625,7 +3632,8 @@ Use the --cookies option to write the required cookies into a file, and advise y
 
 ## 2026.09.24
 
---------------------------【todo】 重新设计 优化数据库结构
+已完成-----【todo】 重新设计 优化数据库结构
+重新审视过，没有值得优化的地方
 
 ## 2026.09.26
 
@@ -3634,7 +3642,6 @@ SELECT COUNT(*) FROM album;
 SELECT COUNT(*) FROM album WHERE catalognumber = '';
 SELECT COUNT(*) FROM album WHERE date = '';
 SELECT COUNT(*) FROM album WHERE _tracks_count = 0;
-
 
 
 

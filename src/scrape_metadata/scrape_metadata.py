@@ -99,7 +99,7 @@ def _patch_vgmdb_albums(albums: list[Album]) -> None:
 
 
 def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[Album]:
-    urls = [u for u in urls if u.startswith(MusicBrainzScraper.PAGE_ROOT_URL) or u.startswith(MusicBrainzScraper.BETA_PAGE_ROOT_URL)]
+    urls = [u for u in urls if u.startswith(MusicBrainzScraper.PAGE_ROOT_URL) or u.startswith(MusicBrainzScraper.PAGE_ROOT_URL)]
     if not urls:
         return []
 
@@ -118,7 +118,7 @@ def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[A
             r_ids.extend(scraper.get_release_ids_from_series(url.split("/series/")[1].split("/")[0]))
 
     # 过滤 已存在 的 album ids
-    existing_r_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(MusicBrainzScraper.BETA_PAGE_ROOT_URL)]
+    existing_r_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(MusicBrainzScraper.PAGE_ROOT_URL)]
     r_ids = list(set(r_ids) - set(existing_r_ids))
 
     if not r_ids:

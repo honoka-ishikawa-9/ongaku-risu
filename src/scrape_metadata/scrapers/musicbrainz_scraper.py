@@ -15,8 +15,7 @@ class MusicBrainzScraper(_Scraper):
 
     ROOT_URL = "https://musicbrainz.org/ws/2"
     PAGE_ROOT_URL = "https://musicbrainz.org"
-    BETA_PAGE_ROOT_URL = "https://beta.musicbrainz.org"
-    RELEASE_PAGE_URL = f"{BETA_PAGE_ROOT_URL}/release/{{}}"
+    RELEASE_PAGE_URL = f"{PAGE_ROOT_URL}/release/{{}}"
 
     def get_release_ids_from_artist(self, artist_id: str) -> set[str]:
         """

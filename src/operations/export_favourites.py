@@ -177,7 +177,7 @@ def export_favourites() -> None:
                     # 元数据不一致或者封面不一致时
                     src_tags = (album.catalognumber, album.date, album.album, str(track.tracknumber), track.title, track.artist)
                     dst_tags = cached_read_audio_st_tags(exported_dst)
-                    if any((v1 and v1 != v2) for v1, v2 in zip(src_tags, dst_tags)) or cached_get_audio_cover_size(exported_dst) != ak.cover_stat_result.st_size:
+                    if any((v1 and v1 != v2) for v1, v2 in zip(src_tags, dst_tags)) or cached_get_audio_cover_size(exported_dst) != ak.cover_file_stat.st_size:
                         logger.info(f"Metadata are not the same. {src_tags} {dst_tags}")
                         write_audio_tags(exported_dst, ak.read_path_bytes(ak.cover_path), album.catalognumber, album.date, album.album, 
                                         str(track.tracknumber), track.title, track.artist)

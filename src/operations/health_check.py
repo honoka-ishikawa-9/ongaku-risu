@@ -6,7 +6,7 @@ from pathlib import Path
 
 from src.core.console import c_print, c_ask, create_progress, with_track
 from src.core.i18n import g_message
-from src.core.kanban import Kanban, cached_rar_list, cached_rar_stats
+from src.core.kanban import Kanban, cached_arch_list, cached_arch_stats
 from src.core.settings import g_settings
 from src.core.storage import MAX_COVER_FILESIZE
 from src.external import compress_png_file, rar_extract, rar_add
@@ -25,7 +25,7 @@ def _build_cache_rar() -> None:
 
         executor = ThreadPoolExecutor()
         for f in rar_files:
-            future = executor.submit(lambda f = f: [cached_rar_list(f), cached_rar_stats(f)])
+            future = executor.submit(lambda f = f: [cached_arch_list(f), cached_arch_stats(f)])
             future.add_done_callback(lambda future: progress.advance(task_id))
 
         executor.shutdown()
@@ -37,7 +37,7 @@ def _check_cover_size(kanban: Kanban) -> bool:
     """
     oversize_ps = [ak.cover_path 
                  for tk in kanban.theme_kanbans for ak in tk.album_kanbans
-                 if ak.cover_stat_result and ak.cover_stat_result.st_size >= MAX_COVER_FILESIZE]
+                 if ak.cover_file_stat and ak.cover_file_stat.st_size >= MAX_COVER_FILESIZE]
 
     if not oversize_ps:
         c_print(g_message.OP_20260128_092709)
@@ -68,7 +68,7 @@ def _check_dirty_file(kanban: Kanban) -> bool:
     检查 resource_directory 目录下所有文件都正确被看板识别。
     """
     aset = list(Path(g_settings.resource_directory).rglob("*"))
-    aset.extend(os.path.join(p, n) for p in Path(g_settings.resource_directory).rglob("*.rar") for n in cached_rar_list(p))
+    aset.extend(os.path.join(p, n) for p in Path(g_settings.resource_directory).rglob("*.rar") for n in cached_arch_list(p))
     aset = set(map(str, aset))
 
     bset = []
