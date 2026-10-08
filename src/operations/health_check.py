@@ -9,10 +9,10 @@ from src.core.i18n import g_message
 from src.core.kanban import Kanban, cached_arch_list, cached_arch_stats
 from src.core.settings import g_settings
 from src.core.storage import MAX_COVER_FILESIZE
-from src.external import compress_png_file, rar_extract, rar_add
+from src.external import compress_png_file, archive_read, archive_add
 
 
-def _build_cache_rar() -> None:
+def _build_archive_cache() -> None:
     """
     为 resource_directory 目录下所有 .rar 文件建立 rar_list, rar_stats 方法缓存。
     """
@@ -21,7 +21,7 @@ def _build_cache_rar() -> None:
         return
 
     with create_progress() as progress:
-        task_id = progress.add_task(description="build cache rar", total=len(rar_files))
+        task_id = progress.add_task(description="build archive cache", total=len(rar_files))
 
         executor = ThreadPoolExecutor()
         for f in rar_files:
@@ -40,7 +40,7 @@ def _check_cover_size(kanban: Kanban) -> bool:
                  if ak.cover_file_stat and ak.cover_file_stat.st_size >= MAX_COVER_FILESIZE]
 
     if not oversize_ps:
-        c_print(g_message.OP_20260128_092709)
+        c_print("✅️ " + g_message.OP_20260128_092709)
         return True
 
     c_print([os.path.join(parent, name) for parent, name in oversize_ps])
@@ -54,10 +54,10 @@ def _check_cover_size(kanban: Kanban) -> bool:
             continue
 
         with tempfile.TemporaryDirectory() as tempdir:
-            rar_extract(*p, tempdir)
             cover = os.path.join(tempdir, p[1])
+            Path(cover).write_bytes(archive_read(*p))
             compress_png_file(cover)
-            rar_add(p[0], [cover])
+            archive_add(p[0], [cover])
 
     c_print("✅️ " + g_message.OP_20260128_092710)
     return True
@@ -129,7 +129,7 @@ def health_check() -> tuple[bool, Kanban]:
 
     kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
 
-    _build_cache_rar()
+    _build_archive_cache()
 
     result = _check_dirty_file(kanban) and result
 

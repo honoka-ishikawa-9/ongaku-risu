@@ -5,14 +5,14 @@ from pathlib import Path
 
 executable = Path(sys.argv[0])
 
-# 若是源码运行 添加导包路径
+# if run in source code, append path for import
 if executable.suffix == ".py":
     sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
 
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon
 
-from src.core.settings import g_settings
+from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.console import c_print
 from src.core.i18n import g_message
 from src.core.kanban import Kanban
@@ -20,6 +20,7 @@ from src.gui.notify import init_notifier
 from src.gui.main_window import MainWindow
 from src.gui.color_theme import current_theme
 from src.gui.app_context import app_context
+from src.gui.settings_window import SettingsWindow
 from src.operations.health_check import health_check
 from src.utils import read_keyboard
 
@@ -43,6 +44,11 @@ if __name__ == "__main__":
 
     QApplication.setStyle("Fusion")
     current_theme.apply_theme(app)
+
+    if not SETTINGS_FILE.is_file():
+        window = SettingsWindow()
+        window.show()
+        app.exec()
 
     # 设置字体
     font = app.font()

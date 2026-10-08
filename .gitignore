@@ -6,4 +6,4 @@ __pycache__
 /pyinstaller/build
 /tmp
 /.idea
-/settings.toml
+/settings.json

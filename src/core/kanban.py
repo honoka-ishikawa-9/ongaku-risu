@@ -91,11 +91,13 @@ class AlbumKanban:
         Track file path tuples of the album.  
         When track file is in album directory:  (album_dir, filename).  
         When track file is in album archive:    (album_archive, filename).  
-        When track file not exist:              (album_dir, stemname)
+        When track file not exist:              (album_dir, stemname.placeholder)
         """
         stemnames = track_stemnames(self.album)
 
-        stem2path = {n: (self.album_dir, n) for n in stemnames}
+        # fill with meaningless suffix because
+        # `track_resource_states` is judged according to the suffix
+        stem2path = {n: (self.album_dir, f"{n}.placeholder") for n in stemnames}
 
         if os.path.isfile(self.album_archive):
             stem2path.update({Path(n).stem: (self.album_archive, n) for n in cached_arch_list(self.album_archive)})
@@ -193,8 +195,6 @@ class ThemeKanban:
     album_kanbans: tuple[AlbumKanban, ...] = field(init=False)
 
     def __attrs_post_init__(self) -> None:
-        os.makedirs(self.theme_resource_dir, exist_ok=True)
-
         albums = load_albums_from_toml(self.theme_metadata_file)
         album_dirs = [os.path.join(self.theme_resource_dir, album_stemname(a)) for a in albums]
 
@@ -267,17 +267,17 @@ class Kanban:
     theme_kanbans: tuple[ThemeKanban, ...] = field(init=False)
 
     def __attrs_post_init__(self) -> None:
-        os.makedirs(self.metadata_dir, exist_ok=True)
-        os.makedirs(self.resource_dir, exist_ok=True)
-
         # nested directories are allowed
         # resource_dir and metadata_dir should have the same structure
-        mdfs = list(Path(self.metadata_dir).rglob("*.toml"))
+        mdfs = list(Path(self.metadata_dir).rglob("*.toml")) if os.path.isdir(self.metadata_dir) else []
         paths = [os.path.join(self.resource_dir, f.relative_to(self.metadata_dir).with_suffix("")) for f in mdfs]
 
-        # default max_workers = process_cpu_count + 4
-        with ThreadPoolExecutor() as executor:
-            self.theme_kanbans = tuple(executor.map(ThemeKanban, mdfs, paths))
+        if mdfs:
+            # default max_workers = process_cpu_count + 4
+            with ThreadPoolExecutor() as executor:
+                self.theme_kanbans = tuple(executor.map(ThemeKanban, mdfs, paths))
+        else:
+            self.theme_kanbans = tuple()
 
     @cached_property
     def collecting_progress(self) -> tuple[int, int]:
