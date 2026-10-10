@@ -78,6 +78,9 @@ class SettingsWindow(QMainWindow):
         self.pgsql_widget = self._create_path_picker(g_settings.pgsql_bin_path, is_dir=True)
         form.addRow(g_message.SET_20260817_093206, self.pgsql_widget)
 
+        self.pgsql_widget = self._create_path_picker(g_settings.winterm_bin_path, is_dir=True)
+        form.addRow(g_message.SET_20260817_093212, self.pgsql_widget)
+
         main_layout.addLayout(form)
 
         btn_layout = QHBoxLayout()
@@ -95,7 +98,6 @@ class SettingsWindow(QMainWindow):
         self.setWindowTitle("Settings")
         self.resize(560, 680)
         self.setup_ui()
-        # self.setup_stylesheet()
 
     def _create_path_picker(self, default_val: str, is_dir: bool = False) -> QWidget:
         container = QWidget()
@@ -148,5 +150,7 @@ class SettingsWindow(QMainWindow):
         g_settings.pgsql_bin_path = self.pgsql_widget.line_edit.text()
 
         g_settings.save()
+
+        self.close()
 
 

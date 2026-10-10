@@ -187,3 +187,6 @@ def export_favourites() -> None:
     c_print(g_message.OP_20251204_194432)
 
 
+if __name__ == "__main__":
+    export_favourites()
+

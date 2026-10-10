@@ -78,7 +78,7 @@ def _check_dirty_file(kanban: Kanban) -> bool:
             bset.extend([ak.album_dir, ak.album_archive, *[os.path.join(*p) for p in [ak.cover_path, *ak.track_paths]]])
     bset = set(bset)
 
-    min_level = min(p.count("\\") for p in bset)
+    min_level = min(p.count("\\") for p in bset) if bset else 0
     dirties = list(sorted(p for p in (aset - bset) if p.count("\\") >= min_level))
 
     if dirties:
@@ -143,4 +143,7 @@ def health_check() -> tuple[bool, Kanban]:
 
 
 
+
+if __name__ == "__main__":
+    health_check()
 

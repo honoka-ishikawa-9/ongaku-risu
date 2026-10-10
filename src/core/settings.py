@@ -66,6 +66,7 @@ class _Settings:
     libarchive_bin_path: str = field(default="./bin/WinRAR/Rar.exe", converter=os.path.abspath)
     winrar_bin_path: str = field(default="./bin/WinRAR/Rar.exe", converter=os.path.abspath)
     pgsql_bin_path: str = field(default="./bin/pgsql/bin", converter=os.path.abspath)
+    winterm_bin_path: str = field(default="", converter=os.path.abspath)
 
     @classmethod
     def load(cls) -> "_Settings":

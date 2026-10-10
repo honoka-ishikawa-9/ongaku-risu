@@ -106,6 +106,9 @@ def shelve_audios() -> None:
 
 
 
+if __name__ == "__main__":
+    shelve_audios()
+
 
 
 

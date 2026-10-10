@@ -373,3 +373,6 @@ def scrape_metadata():
     c_print(g_message.OP_20260307_103505.format(len(new_albums), metadata_file))
 
 
+if __name__ == "__main__":
+    scrape_metadata()
+

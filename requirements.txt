@@ -17,3 +17,8 @@ rich
 rtoml
 scipy
 tomli_w
+pyinstaller
+libarchive-c
+
+
+

@@ -177,3 +177,6 @@ def hardlink_copy():
 
 
 
+if __name__ == "__main__":
+    hardlink_copy()
+
