@@ -49,6 +49,7 @@ class _Settings:
     resource_directory: str = field(default="D:/ongaku-resource", converter=os.path.abspath)
 
     ui_color_theme: str = field(default="light", validator=validators.in_(_COLOR_THEMES))
+
     ui_font_size: int = field(default=9, validator=validators.gt(0))
     ui_font_family: str = field(default="JetBrains Mono", validator=validators.instance_of(str))
 

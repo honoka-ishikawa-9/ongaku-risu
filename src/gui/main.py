@@ -27,6 +27,16 @@ from src.utils import read_keyboard
 
 if __name__ == "__main__":
 
+    app = QApplication([])
+    app.setWindowIcon(QIcon("./assets/icon.png"))
+
+    QApplication.setStyle("Fusion")
+
+    if not SETTINGS_FILE.is_file():
+        window = SettingsWindow()
+        window.show()
+        app.exec()
+
     hwnd = ctypes.windll.kernel32.GetConsoleWindow()
     if hwnd:
         check_result, kanban = health_check()
@@ -39,24 +49,13 @@ if __name__ == "__main__":
 
     app_context.kanban = kanban
 
-    app = QApplication([])
-    app.setWindowIcon(QIcon("./assets/icon.png"))
-
-    QApplication.setStyle("Fusion")
     current_theme.apply_theme(app)
 
-    if not SETTINGS_FILE.is_file():
-        window = SettingsWindow()
-        window.show()
-        app.exec()
-
-    # 设置字体
     font = app.font()
     g_settings.ui_font_size and font.setPointSize(g_settings.ui_font_size)
     g_settings.ui_font_family and font.setFamily(g_settings.ui_font_family)
     app.setFont(font)
 
-    # 主窗口
     main_window = MainWindow()
     init_notifier(main_window)
 
