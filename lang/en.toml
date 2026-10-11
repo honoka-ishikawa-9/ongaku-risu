@@ -22,6 +22,7 @@ SET_20260817_093204 = 'pngquant binary path'
 SET_20260817_093207 = 'libarchive binary path'
 SET_20260817_093205 = 'WinRAR binary path'
 SET_20260817_093206 = 'PostgreSQL binary directory path'
+SET_20260817_093212 = 'Windows Terminal binary directory path'
 
 
 ################################################################################

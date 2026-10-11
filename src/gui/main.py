@@ -32,7 +32,7 @@ if __name__ == "__main__":
 
     QApplication.setStyle("Fusion")
 
-    if not SETTINGS_FILE.is_file():
+    if 1 or not SETTINGS_FILE.is_file():
         window = SettingsWindow()
         window.show()
         app.exec()

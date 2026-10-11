@@ -17,17 +17,17 @@ def _load_toml(p: Path) -> dict:
     return rtoml.load(p) if p.is_file() else {}
 
 
-def _load_message() -> None:
-    global g_message
+def reload_g_message() -> None:
     _data = {
         **_load_toml(Path("lang", "en.toml")),
         **_load_toml(Path("lang", f"{g_settings.language}.toml"))
     }
 
-    g_message = SimpleNamespace(**_data)
+    g_message.__dict__.clear()
+    g_message.__dict__.update(_data)
 
 
-_load_message()
+reload_g_message()
 
 
 
