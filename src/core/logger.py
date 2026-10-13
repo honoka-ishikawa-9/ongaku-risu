@@ -12,6 +12,9 @@ from typing import Callable
 from src.core.settings import g_settings
 
 
+_LOG_DIRECTORY = os.path.abspath("./log")
+
+
 class _CompressedRotatingFileHandler(RotatingFileHandler):
 
     def doRollover(self) -> None:
@@ -68,7 +71,7 @@ class _CustomLogger:
         self.logger.addHandler(handler)
 
 
-_custom_logger = _CustomLogger("ongaku-risu", g_settings.log_level, g_settings.LOG_DIRECTORY)
+_custom_logger = _CustomLogger("ongaku-risu", g_settings.log_level, _LOG_DIRECTORY)
 
 logger = _custom_logger.logger
 

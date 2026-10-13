@@ -5,9 +5,13 @@ from pathlib import Path
 
 executable = Path(sys.argv[0])
 
-# if run in source code, append path for import
+# change the current working directory
+# and append path for import
 if executable.suffix == ".py":
     sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
+    os.chdir(Path(__file__).parent.parent.parent)
+else:
+    os.chdir(executable.parent)
 
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon

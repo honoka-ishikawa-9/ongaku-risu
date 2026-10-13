@@ -11,6 +11,9 @@ from src.core.logger import logger
 from src.core.settings import g_settings
 
 
+_BIN_DIRECTORY = os.path.abspath("./bin")
+
+
 def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIPE, 
                    check: bool = True, encoding: Optional[str] = None, new_window: bool = False, **kwargs
                    ) -> subprocess.CompletedProcess:
@@ -72,14 +75,14 @@ def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIP
 ################################################################################
 
 def _require_ffmpeg() -> str:
-    p = g_settings.ffmpeg_bin_path
+    p = g_settings.ffmpeg_bin_path or os.path.join(_BIN_DIRECTORY, "ffmpeg", "ffmpeg.exe")
     if not os.path.isfile(p):
         raise FileNotFoundError("ffmpeg exe file not exist.")
     return p
 
 
 def _require_ffprobe() -> str:
-    p = g_settings.ffprobe_bin_path
+    p = g_settings.ffprobe_bin_path or os.path.join(_BIN_DIRECTORY, "ffmpeg", "ffprobe.exe")
     if not os.path.isfile(p):
         raise FileNotFoundError("ffprobe exe file not exist.")
     return p
@@ -152,7 +155,7 @@ def calculate_audio_md5(audio_input: Union[str, bytes]) -> str:
 ################################################################################
 
 def _require_pngquant() -> str:
-    p = g_settings.pngquant_bin_path
+    p = g_settings.pngquant_bin_path or os.path.join(_BIN_DIRECTORY, "pngquant", "pngquant.exe")
     if not os.path.isfile(p):
         raise FileNotFoundError("pngquant exe file not exist.")
     return p
@@ -174,7 +177,7 @@ def compress_png_file(png_path: str) -> None:
 
 def _require_winrar() -> str:
     p = g_settings.winrar_bin_path
-    if not os.path.isfile(p):
+    if not p or not os.path.isfile(p):
         raise FileNotFoundError("winrar exe file not exist.")
     return p
 
@@ -228,7 +231,7 @@ def _add_rar(dstrar: str, srcfiles: list[str]) -> None:
 ################################################################################
 
 def _require_libarchive() -> None:
-    p = g_settings.libarchive_bin_path
+    p = g_settings.libarchive_bin_path or os.path.join(_BIN_DIRECTORY, "libarchive", "archive.dll")
     if not os.path.isfile(p):
         raise FileNotFoundError("libarchive binary file not exist.")
     os.environ["LIBARCHIVE"] = p
@@ -350,14 +353,14 @@ def archive_stats(dstarch: str) -> dict[str, os.stat_result]:
 ################################################################################
 
 def _require_initdb() -> str:
-    p = os.path.join(g_settings.pgsql_bin_path, "initdb.exe")
+    p = os.path.join(g_settings.pgsql_bin_path, "initdb.exe") or os.path.join(_BIN_DIRECTORY, "pgsql", "bin", "initdb.exe")
     if not os.path.isfile(p):
         raise FileNotFoundError("pgsql initdb exe file not exist.")
     return p
 
 
 def _require_pg_ctl() -> str:
-    p = os.path.join(g_settings.pgsql_bin_path, "pg_ctl.exe")
+    p = os.path.join(g_settings.pgsql_bin_path, "pg_ctl.exe") or os.path.join(_BIN_DIRECTORY, "pgsql", "bin", "pg_ctl.exe")
     if not os.path.isfile(p):
         raise FileNotFoundError("pgsql pg_ctl exe file not exist.")
     return p

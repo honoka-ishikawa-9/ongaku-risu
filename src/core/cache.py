@@ -2,26 +2,30 @@
 Persistent Cache Module.
 """
 
+import os
 import hashlib
 from typing import Callable, Any
 
 from diskcache import Cache
 
-from src.core.settings import g_settings
+
+CACHE_DIRECTORY = os.path.abspath("./caches/cache")
+
+REQUESTS_CACHE_DIRECTORY = os.path.abspath("./caches/request_cache")
 
 # diskcache settings
 # https://grantjenks.com/docs/diskcache/api.html#constants
 
 g_cache = Cache(
-    g_settings.CACHE_DIRECTORY, 
+    CACHE_DIRECTORY, 
     # limit to 50 MiB
     size_limit=50*1024*1024
 )
 
 g_request_cache = Cache(
-    g_settings.REQUESTS_CACHE_DIRECTORY, 
-    # limit to 50 MiB
-    size_limit=50*1024*1024
+    REQUESTS_CACHE_DIRECTORY, 
+    # limit to 100 MiB
+    size_limit=100*1024*1024
 )
 
 

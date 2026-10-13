@@ -6,9 +6,6 @@ from PySide6.QtWidgets import QApplication
 
 
 def with_busy_cursor(func: Callable) -> Callable:
-    """
-    鼠标忙碌状态 装饰器。
-    """
     @wraps(func)
     def wrapper(*args, **kwargs):
         cursor = QApplication.overrideCursor()

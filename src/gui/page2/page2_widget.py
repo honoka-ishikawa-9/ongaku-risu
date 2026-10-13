@@ -227,8 +227,8 @@ class Page2Widget(QWidget):
         if not app_context.current_tk:
             return
         
-        sources = g_settings.ui_cov_sources
-        country = g_settings.ui_cov_country
+        sources = g_settings.cov_sources
+        country = g_settings.cov_country
 
         ps = self.album_table_view.get_selected_ps()
         for p in ps:

@@ -5,5 +5,7 @@ __pycache__
 /pyinstaller/dist
 /pyinstaller/build
 /tmp
+/caches
+/log
 /.idea
 /settings.json

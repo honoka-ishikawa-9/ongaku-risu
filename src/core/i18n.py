@@ -2,6 +2,7 @@
 Multi Languages Message Module.
 """
 
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -10,24 +11,23 @@ import rtoml
 from src.core.settings import g_settings
 
 
-g_message = SimpleNamespace()
+_LANG_DIRECTORY = os.path.abspath("./lang")
 
 
 def _load_toml(p: Path) -> dict:
     return rtoml.load(p) if p.is_file() else {}
 
 
-def reload_g_message() -> None:
-    _data = {
-        **_load_toml(Path("lang", "en.toml")),
-        **_load_toml(Path("lang", f"{g_settings.language}.toml"))
+def _load_message(lang: str) -> SimpleNamespace:
+    data = {
+        **_load_toml(Path(_LANG_DIRECTORY, "en.toml")),
+        **_load_toml(Path(_LANG_DIRECTORY, f"{lang}.toml"))
     }
 
-    g_message.__dict__.clear()
-    g_message.__dict__.update(_data)
+    return SimpleNamespace(**data)
 
 
-reload_g_message()
+g_message = _load_message(g_settings.language)
 
 
 
