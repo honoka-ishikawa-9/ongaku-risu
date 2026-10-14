@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget
 )
 
-from src.core.i18n import g_message, _load_message
+from src.core.i18n import g_i18n, _load_i18n
 from src.core.settings import g_settings, _LOG_LEVELS, _LANGUAGES, \
     _UI_COLOR_THEMES, _converter, SETTINGS_FILE
 
@@ -135,14 +135,14 @@ class SettingsWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("Settings")
         self.resize(560, 600)
-        self._ui_message = g_message
+        self._ui_message = g_i18n
         self.setup_ui()
 
     # ---------- event callbacks ----------
 
     def _on_language_changed(self, index: int) -> None:
         new_lang = _LANGUAGES[index]
-        self._ui_message = _load_message(new_lang)
+        self._ui_message = _load_i18n(new_lang)
         self.setup_ui()
 
     def _on_save_btn_clicked(self) -> None:

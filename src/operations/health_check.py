@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from src.core.console import c_print, c_ask, create_progress, with_track
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import Kanban, cached_arch_list, cached_arch_stats
 from src.core.settings import g_settings
 from src.core.storage import MAX_COVER_FILESIZE
@@ -40,12 +40,12 @@ def _check_cover_size(kanban: Kanban) -> bool:
                  if ak.cover_file_stat and ak.cover_file_stat.st_size >= MAX_COVER_FILESIZE]
 
     if not oversize_ps:
-        c_print("✅️ " + g_message.OP_20260128_092709)
+        c_print("✅️ " + g_i18n.OP_20260128_092709)
         return True
 
     c_print([os.path.join(parent, name) for parent, name in oversize_ps])
-    c_print(g_message.OP_20260128_092706)
-    if not c_ask(g_message.OP_20260128_092708, default="Y") == "Y":
+    c_print(g_i18n.OP_20260128_092706)
+    if not c_ask(g_i18n.OP_20260128_092708, default="Y") == "Y":
         return False
 
     for p in with_track(oversize_ps, desc="compress cover"):
@@ -59,7 +59,7 @@ def _check_cover_size(kanban: Kanban) -> bool:
             compress_png_file(cover)
             archive_add(p[0], [cover])
 
-    c_print("✅️ " + g_message.OP_20260128_092710)
+    c_print("✅️ " + g_i18n.OP_20260128_092710)
     return True
 
 
@@ -83,10 +83,10 @@ def _check_dirty_file(kanban: Kanban) -> bool:
 
     if dirties:
         c_print(dirties)
-        c_print(g_message.OP_20260128_092713)
+        c_print(g_i18n.OP_20260128_092713)
         return False
 
-    c_print("✅️ " + g_message.OP_20260128_092714)
+    c_print("✅️ " + g_i18n.OP_20260128_092714)
     return True
 
 
@@ -100,9 +100,9 @@ def _check_album_stemname_unique(kanban: Kanban) -> bool:
         if any(v > 1 for v in counter.values()):
             result = False
             c_print(tk.theme_metadata_file)
-            [c_print(" "*4 + g_message.OP_20260409_225400.format(k, v)) for k, v in counter.items() if v > 1]
+            [c_print(" "*4 + g_i18n.OP_20260409_225400.format(k, v)) for k, v in counter.items() if v > 1]
 
-    result and c_print("✅️ " + g_message.OP_20260409_225401)
+    result and c_print("✅️ " + g_i18n.OP_20260409_225401)
     return result
 
 
@@ -116,14 +116,14 @@ def _check_album_links_exist(kanban: Kanban) -> bool:
         if nolinks:
             result = False
             c_print(tk.theme_metadata_file)
-            [c_print(" "*4 + g_message.OP_20260410_203800.format(n)) for n in nolinks]
+            [c_print(" "*4 + g_i18n.OP_20260410_203800.format(n)) for n in nolinks]
 
-    result and c_print("✅️ " + g_message.OP_20260410_203801)
+    result and c_print("✅️ " + g_i18n.OP_20260410_203801)
     return result
 
 
 def health_check() -> tuple[bool, Kanban]:
-    c_print(g_message.OP_20260805_090000)
+    c_print(g_i18n.OP_20260805_090000)
 
     result = True
 

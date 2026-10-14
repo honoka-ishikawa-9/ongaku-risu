@@ -4,11 +4,11 @@ from pathlib import Path
 
 from src.core.basemodel_similarity import albums_assignment
 from src.core.console import c_print, c_ask, create_progress, with_track
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.storage import AUDIO_EXTS, album_stemname, track_stemnames, load_albums_from_toml
 from src.operations._common import analyze_album, analyze_track, interactively_match_albums
 
-OPERATION_TITLE = g_message.OP_20251204_190036
+OPERATION_TITLE = g_i18n.OP_20251204_190036
 
 
 def _shelve_audio(src_audio: Path, dst_dir: Path, dst_stemname: str, replace_same: bool) -> None:
@@ -52,9 +52,9 @@ def _clean_no_audio_dir(parent_dir: Path) -> None:
 
 
 def shelve_audios() -> None:
-    metadata_file = c_ask(g_message.OP_20251204_190038, return_type=Path)
-    audio_parent_dir = c_ask(g_message.OP_20251204_190039, return_type=Path)
-    theme_parent_dir = c_ask(g_message.OP_20251204_190040, return_type=Path)
+    metadata_file = c_ask(g_i18n.OP_20251204_190038, return_type=Path)
+    audio_parent_dir = c_ask(g_i18n.OP_20251204_190039, return_type=Path)
+    theme_parent_dir = c_ask(g_i18n.OP_20251204_190040, return_type=Path)
 
     theme_resource_dir = Path(theme_parent_dir, metadata_file.stem)
 
@@ -78,7 +78,7 @@ def shelve_audios() -> None:
     a2candidates = {albums[r]: [audio_albums[c]] for r, c in zip(row_ind, col_ind)}
     matched = interactively_match_albums(a2candidates)
 
-    replace_same = c_ask(g_message.OP_20251204_190044, choices=["Y", "N"], default="N") == "Y"
+    replace_same = c_ask(g_i18n.OP_20251204_190044, choices=["Y", "N"], default="N") == "Y"
 
     with create_progress() as progress:
         task_id = progress.add_task(description="shelve audios", total=None)
@@ -97,12 +97,12 @@ def shelve_audios() -> None:
                 _shelve_audio(track2audio[audio_album.tracks[i]], album_dir, stemnames[i], replace_same)
                 progress.advance(task_id)
 
-    if c_ask(g_message.OP_20260410_101600, choices=["Y", "N"], default="Y") == "Y":
+    if c_ask(g_i18n.OP_20260410_101600, choices=["Y", "N"], default="Y") == "Y":
         _clean_no_audio_dir(audio_parent_dir)
 
     src.operations._common.analyze_track = origin_analyze_track
 
-    c_print(g_message.OP_20251204_190045)
+    c_print(g_i18n.OP_20251204_190045)
 
 
 

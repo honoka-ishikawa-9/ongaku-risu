@@ -8,10 +8,10 @@ from PySide6.QtGui import (QPixmap, QPainter, QColor, QPaintEvent, QBrush, QShor
                            QGuiApplication, QFont)
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QLabel, QWidget
 
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import AlbumKanban, MetadataState
 from src.gui.helpers import with_busy_cursor
-from src.gui.notify import show_toast_msg
+from src.gui.main_window_notify import show_toast_msg
 
 OPACITY_CYCLE = itertools.cycle([0.2, 1, 0])
 
@@ -76,7 +76,7 @@ class CoverLabel(QLabel):
             self._set_geometry()
 
         self.update()
-        show_toast_msg(g_message.UI_20251224_210500.format(self.opacity))
+        show_toast_msg(g_i18n.UI_20251224_210500.format(self.opacity))
 
     # 重写方法
 

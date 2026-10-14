@@ -4,7 +4,7 @@ from pathlib import Path
 from src.core.basemodel_similarity import calc_album_similarity
 from src.core.basemodels import Album, Track
 from src.core.console import c_print, clear_screen, console, UserInputInterrupt
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.storage import dump_albums_to_toml, AUDIO_EXTS
 from src.utils import get_text_diff_table, read_keyboard, read_audio_tags
 
@@ -59,7 +59,7 @@ def interactively_match_albums(a2candidates: dict[Album, list[Album]]) -> dict[A
                   + "↓"
         c_print(get_text_diff_table(text1, text2, title=title, header1=header1, header2=header2))
 
-        c_print(g_message.UI_20260409_212301)
+        c_print(g_i18n.UI_20260409_212301)
 
         inp = read_keyboard()
 

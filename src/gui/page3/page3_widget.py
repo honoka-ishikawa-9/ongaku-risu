@@ -7,14 +7,14 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QWidget, QGridLayout, QLineEdit, QMenu
 
 from src.core.basemodels import TrackMark
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import ResourceState
 from src.core.settings import g_settings
 from src.external import convert_audio_bytes_to_wav
 from src.external import open_in_explorer
 from src.gui.app_context import app_context
 from src.gui.helpers import with_busy_cursor
-from src.gui.notify import show_toast_msg
+from src.gui.main_window_notify import show_toast_msg
 from src.gui.page3.music_player_bar import MusicPlayerBar
 from src.gui.page3.play_table_view import PlayTableView
 
@@ -29,23 +29,23 @@ class Page3Widget(QWidget):
         grid_layout.setContentsMargins(0, 0, 0, 0)
 
         self.title_field = QLineEdit()
-        self.title_field.setPlaceholderText(g_message.UI_20251231_180005)
+        self.title_field.setPlaceholderText(g_i18n.UI_20251231_180005)
         grid_layout.addWidget(self.title_field, 0, 1, 1, 1)
 
         self.artist_field = QLineEdit()
-        self.artist_field.setPlaceholderText(g_message.UI_20251231_180006)
+        self.artist_field.setPlaceholderText(g_i18n.UI_20251231_180006)
         grid_layout.addWidget(self.artist_field, 0, 2, 1, 1)
 
         self.album_field = QLineEdit()
-        self.album_field.setPlaceholderText(g_message.UI_20251231_180007)
+        self.album_field.setPlaceholderText(g_i18n.UI_20251231_180007)
         grid_layout.addWidget(self.album_field, 0, 3, 1, 1)
 
         self.date_field = QLineEdit()
-        self.date_field.setPlaceholderText(g_message.UI_20260403_083200)
+        self.date_field.setPlaceholderText(g_i18n.UI_20260403_083200)
         grid_layout.addWidget(self.date_field, 0, 4, 1, 1)
 
         self.mark_field = QLineEdit()
-        self.mark_field.setPlaceholderText(g_message.UI_20251231_180008)
+        self.mark_field.setPlaceholderText(g_i18n.UI_20251231_180008)
         grid_layout.addWidget(self.mark_field, 0, 5, 1, 1)
 
         self.play_table_view = PlayTableView()
@@ -121,7 +121,7 @@ class Page3Widget(QWidget):
         self._save_mdf_timer = QTimer(self)
         self._save_mdf_timer.setSingleShot(True)
         self._save_mdf_timer.setInterval(5000)
-        self._save_mdf_timer.timeout.connect(lambda: [show_toast_msg(g_message.UI_20260403_083201), 
+        self._save_mdf_timer.timeout.connect(lambda: [show_toast_msg(g_i18n.UI_20260403_083201), 
                                                   with_busy_cursor(app_context.current_tk.save_metadata_file)()])
 
         self.setup_ui()

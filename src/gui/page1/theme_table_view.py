@@ -8,7 +8,7 @@ from PySide6.QtGui import QPainter, QAction, QBrush
 from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptionViewItem, QTableView, QHeaderView,
                                QAbstractItemView, QStyle, )
 
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.gui.app_context import app_context
 from src.gui.color_theme import current_theme
 from src.gui.components.custom_table_item_model import CustomTableItemModel
@@ -19,8 +19,8 @@ class ThemeTableItemModel(CustomTableItemModel):
     def __init__(self, parent: QObject = None) -> None:
         super().__init__(parent)
 
-        self.headers: list[str] = [g_message.UI_20260101_112201, g_message.UI_20260101_112202, g_message.UI_20260101_112203, 
-                                   g_message.UI_20260101_112204, g_message.UI_20260101_112205, g_message.UI_20260101_112206]
+        self.headers: list[str] = [g_i18n.UI_20260101_112201, g_i18n.UI_20260101_112202, g_i18n.UI_20260101_112203, 
+                                   g_i18n.UI_20260101_112204, g_i18n.UI_20260101_112205, g_i18n.UI_20260101_112206]
 
     def reset_model(self) -> None:
         # 声明重置模型
@@ -193,7 +193,7 @@ class ThemeTableView(QTableView):
     def setup_context_menu(self) -> None:
         """初始化 右键菜单"""
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        action = QAction(g_message.UI_20260101_112226, self)
+        action = QAction(g_i18n.UI_20260101_112226, self)
         action.triggered.connect(self.action_edit_clicked.emit)
         self.addAction(action)
 

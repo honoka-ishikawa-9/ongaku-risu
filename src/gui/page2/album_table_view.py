@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptio
                                QAbstractItemView, QStyle)
 
 from src.core.basemodels import TrackMark
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import ResourceState, MetadataState
 from src.gui.app_context import app_context
 from src.gui.color_theme import current_theme
@@ -22,7 +22,7 @@ class AlbumTableItemModel(CustomTableItemModel):
     def __init__(self, parent: QObject = None) -> None:
         super().__init__(parent)
 
-        self.headers: list[str] = ["S", g_message.UI_20260101_112207, g_message.UI_20260101_112208, g_message.UI_20260101_112209]
+        self.headers: list[str] = ["S", g_i18n.UI_20260101_112207, g_i18n.UI_20260101_112208, g_i18n.UI_20260101_112209]
 
     def reset_model(self) -> None:
         # 声明重置模型
@@ -259,13 +259,13 @@ class AlbumTableView(QTableView):
     def setup_context_menu(self) -> None:
         """初始化 右键菜单"""
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        action = QAction(g_message.UI_20260101_112227, self)
+        action = QAction(g_i18n.UI_20260101_112227, self)
         action.triggered.connect(self.action_delete_clicked.emit)
         self.addAction(action)
-        action = QAction(g_message.UI_20260101_112228, self)
+        action = QAction(g_i18n.UI_20260101_112228, self)
         action.triggered.connect(self.action_locate_clicked.emit)
         self.addAction(action)
-        action = QAction(g_message.UI_20260101_112229, self)
+        action = QAction(g_i18n.UI_20260101_112229, self)
         action.triggered.connect(self.action_search_cover_clicked.emit)
         self.addAction(action)
 

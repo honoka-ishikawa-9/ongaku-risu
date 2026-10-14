@@ -1,11 +1,11 @@
 from pathlib import Path
 
 from src.core.console import c_print, c_ask, console, clear_screen
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.external import open_in_explorer
 from src.utils import read_keyboard
 
-OPERATION_TITLE = g_message.OP_20251204_194720
+OPERATION_TITLE = g_i18n.OP_20251204_194720
 
 
 TEXT_ENCODINGS = ["ascii", "big5", "big5hkscs", "cp037", "cp273", "cp424", "cp437", "cp500", "cp720", "cp737", "cp775", 
@@ -27,10 +27,10 @@ ENCODINGS = PREFERRED_ENCODINGS + list(set(TEXT_ENCODINGS) - set(PREFERRED_ENCOD
 
 
 def recode():
-    directory = c_ask(g_message.OP_20251204_194722, return_type=Path)
-    suffixs_str = c_ask(g_message.OP_20251204_194723, default=".cue")
+    directory = c_ask(g_i18n.OP_20251204_194722, return_type=Path)
+    suffixs_str = c_ask(g_i18n.OP_20251204_194723, default=".cue")
     suffixs = set(map(str.lower, map(str.strip, suffixs_str.split(","))))
-    result_prefix = c_ask(g_message.OP_20251204_194724, default="__recoded_utf_8__")
+    result_prefix = c_ask(g_i18n.OP_20251204_194724, default="__recoded_utf_8__")
 
     # 待处理文件
     files = [f for f in Path(directory).rglob("*") 
@@ -40,7 +40,7 @@ def recode():
              not (f.parent / f"{result_prefix}{f.name}").is_file()]
 
     if not files:
-        c_print(g_message.OP_20260413_155200)
+        c_print(g_i18n.OP_20260413_155200)
         return
 
     # 第 i 个 文件 第 j 个 编码
@@ -72,7 +72,7 @@ def recode():
         c_print(f"NO. [cyan]{i+1}[/] / {max_i+1} files:     {files[i]}", markup=True)
         c_print("")
         console.rule()
-        c_print(g_message.OP_20251204_194725)
+        c_print(g_i18n.OP_20251204_194725)
 
         inp = read_keyboard()
 

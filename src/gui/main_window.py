@@ -2,7 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QShortcut, QIcon
 from PySide6.QtWidgets import QWidget, QPushButton, QVBoxLayout, QStackedWidget
 
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.settings import g_settings
 from src.gui.app_context import app_context
 from src.gui.color_theme import BUTTON_QSS
@@ -36,17 +36,17 @@ class MainWindow(QWidget):
         self.stack.addWidget(self.page3)
 
         self.page_prev_btn = QPushButton(QIcon(f"./assets/{g_settings.ui_color_theme}/page_prev.png"), "", parent=self)
-        self.page_prev_btn.setToolTip(g_message.UI_20260101_112220)
+        self.page_prev_btn.setToolTip(g_i18n.UI_20260101_112220)
         self.page_prev_btn.setFixedSize(fh*1.5, fh*1.5)
         self.page_prev_btn.setIconSize(self.page_prev_btn.size())
 
         self.menu_btn = QPushButton(QIcon(f"./assets/{g_settings.ui_color_theme}/details.png"), "", parent=self)
-        self.menu_btn.setToolTip(g_message.UI_20260403_210001)
+        self.menu_btn.setToolTip(g_i18n.UI_20260403_210001)
         self.menu_btn.setFixedSize(fh*1.5, fh*1.5)
         self.menu_btn.setIconSize(self.menu_btn.size())
 
         self.page_next_btn = QPushButton(QIcon(f"./assets/{g_settings.ui_color_theme}/page_next.png"), "", parent=self)
-        self.page_next_btn.setToolTip(g_message.UI_20260101_112221)
+        self.page_next_btn.setToolTip(g_i18n.UI_20260101_112221)
         self.page_next_btn.setFixedSize(fh*1.5, fh*1.5)
         self.page_next_btn.setIconSize(self.page_next_btn.size())
 

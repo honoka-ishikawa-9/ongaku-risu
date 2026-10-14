@@ -3612,6 +3612,7 @@ yt-dlp 支持 https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md
 --------------------------【todo】每个数据库 pgdata 应该分开，这样提供压缩包就行，无需用户 restore 
 
 
+--------------------------【todo】把 toast notifier 做成 log notifier
 
 
 ## 2026.09.10
@@ -3694,5 +3695,17 @@ SELECT COUNT(*) FROM album WHERE _tracks_count = 0;
 5. GUI 设置仅显示基本的重要的配置，其他设置隐藏在 settings.json 中就行
 
 settings.json 允许错误值一直存在，因为 我会要求用户手动填写一些冷门配置项，并且程序仅会读取，不会修改
+
+
+已完成---【BUG】 不输入元数据目录和资源目录时展示空白看板
+--------------------------【BUG】注意 app_context.kanban = None 时的影响
+
+## 2026.10.14
+在现代 Python（特别是结合 attrs 或标准库 dataclasses）中，数据类定义自定义方法是完全被认可的，而且是非常推荐、符合领域驱动设计（DDD）的业内惯例。
+可能会听到“数据类应该只是纯数据容器（Data DTO / Anemic Domain Model）”的传统观点，但在实际工程中，这种看法已经发生了演变。
+
+如果把这些计算逻辑全部写在外部的 Service 或 Utility 函数中，你就会得到一堆孤立的数据结构和满天飞的工具函数（过程式编程）。而将这些与实体紧密相关的计算和缓存逻辑封装在类内部，能够极大地提高代码的封装性和可维护性。
+
+像 **attrs**（你代码中使用的）和 Python 标准库的 dataclasses，它们的**定位从来不是“只能存数据的结构体（C 语言的 struct）”**，而是 “帮开发者免去编写样板代码（如 __init__, __repr__, __eq__）的现代化类生成器”。
 
 

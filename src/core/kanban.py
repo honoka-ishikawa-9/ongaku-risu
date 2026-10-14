@@ -8,7 +8,7 @@ from enum import IntEnum, IntFlag
 from functools import cached_property
 from pathlib import Path
 
-from attrs import define, field
+from attrs import define, field, validators
 
 from src.core.basemodels import Album, TrackMark
 from src.core.cache import with_persistent_cache
@@ -60,17 +60,21 @@ class AlbumKanban:
     such as the album's metadata status and physical resource status.
     """
 
-    album: Album
+    album: Album = field(validator=validators.instance_of(Album))
 
-    album_dir: str = field(converter=os.path.abspath)
+    album_dir: str = field(validator=validators.and_(validators.instance_of(str), validators.min_len(1)))
     """
     The album directory to be scanned. 
     Store audio track files without subdirectories. 
     High priority.
     """
 
-    album_archive: str = field(converter=os.path.abspath)
+    album_archive: str = field(validator=validators.and_(validators.instance_of(str), validators.min_len(1)))
     """The archive file of album directory to be scanned."""
+
+    def __attrs_post_init__(self) -> None:
+        self.album_dir = os.path.abspath(self.album_dir)
+        self.album_archive = os.path.abspath(self.album_archive)
 
     @cached_property
     def cover_path(self) -> tuple[str, str]:
@@ -180,21 +184,24 @@ class AlbumKanban:
 
     def clear_cache(self) -> None:
         attrs = ("cover_path", "track_paths", "metadata_state", "track_resource_states", 
-                 "resource_state", "is_favourite", "track_stat_results", "cover_stat_result")
+                 "resource_state", "is_favourite", "track_file_stats", "cover_file_stat")
         [self.__dict__.pop(a, None) for a in attrs]
 
 
 @define(slots=False)
 class ThemeKanban:
 
-    theme_metadata_file: str = field(converter=os.path.abspath)
+    theme_metadata_file: str = field(validator=validators.and_(validators.instance_of(str), validators.min_len(1)))
 
-    theme_resource_dir: str = field(converter=os.path.abspath)
+    theme_resource_dir: str = field(validator=validators.and_(validators.instance_of(str), validators.min_len(1)))
     """Store album directory or album archive without subdirectories. """
 
     album_kanbans: tuple[AlbumKanban, ...] = field(init=False)
 
     def __attrs_post_init__(self) -> None:
+        self.theme_metadata_file = os.path.abspath(self.theme_metadata_file)
+        self.theme_resource_dir = os.path.abspath(self.theme_resource_dir)
+
         albums = load_albums_from_toml(self.theme_metadata_file)
         album_dirs = [os.path.join(self.theme_resource_dir, album_stemname(a)) for a in albums]
 
@@ -260,13 +267,16 @@ class ThemeKanban:
 @define(slots=False)
 class Kanban:
 
-    metadata_dir: str = field(converter=os.path.abspath)
+    metadata_dir: str = field(validator=validators.and_(validators.instance_of(str), validators.min_len(1)))
 
-    resource_dir: str = field(converter=os.path.abspath)
+    resource_dir: str = field(validator=validators.and_(validators.instance_of(str), validators.min_len(1)))
 
     theme_kanbans: tuple[ThemeKanban, ...] = field(init=False)
 
     def __attrs_post_init__(self) -> None:
+        self.metadata_dir = os.path.abspath(self.metadata_dir)
+        self.resource_dir = os.path.abspath(self.resource_dir)
+
         # nested directories are allowed
         # resource_dir and metadata_dir should have the same structure
         mdfs = list(Path(self.metadata_dir).rglob("*.toml")) if os.path.isdir(self.metadata_dir) else []

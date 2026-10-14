@@ -5,7 +5,7 @@ from pathlib import Path
 from src.core.basemodel_similarity import date_str_to_int, extract_track_titles
 from src.core.basemodels import Album
 from src.core.console import c_print, c_ask, with_track
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.settings import g_settings
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
 from src.external import pg_ctl_start, is_pgdata_inited, is_postgres_running
@@ -14,7 +14,7 @@ from src.scrape_metadata.scrapers import (VGMdbScraper, MusicBrainzScraper, Doji
                           QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
 from src.scrape_metadata.album_database import AlbumDatabase
 
-OPERATION_TITLE = g_message.OP_20260307_103500
+OPERATION_TITLE = g_i18n.OP_20260307_103500
 
 
 def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
@@ -23,7 +23,7 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
         return []
 
     if not all([VGMdbScraper.headers, VGMdbScraper.cookies]):
-        curl_json = c_ask(g_message.OP_20260811_083100)
+        curl_json = c_ask(g_i18n.OP_20260811_083100)
         VGMdbScraper.set_cookies_from_curl_json(curl_json)
 
     scraper = VGMdbScraper()
@@ -95,7 +95,7 @@ def _patch_vgmdb_albums(albums: list[Album]) -> None:
             a1.tracks = a2.tracks
         a1.links = a1.links + a2.links
 
-    c_print(g_message.OP_20260331_075205.format(len(matched), len(albums)))
+    c_print(g_i18n.OP_20260331_075205.format(len(matched), len(albums)))
 
 
 def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[Album]:
@@ -341,8 +341,8 @@ def _scrape_vocadb(urls: list[str], existing_albums: list[Album]) -> list[Album]
 
 
 def scrape_metadata():
-    input_urls = c_ask(g_message.OP_20260307_103501, return_type=str, markup=True)
-    input_path = c_ask(g_message.OP_20260307_103502, default=Path(g_settings.TMP_DIRECTORY), return_type=Path)
+    input_urls = c_ask(g_i18n.OP_20260307_103501, return_type=str, markup=True)
+    input_path = c_ask(g_i18n.OP_20260307_103502, default=Path(g_settings.TMP_DIRECTORY), return_type=Path)
 
     if input_path.is_file():
         metadata_file = input_path
@@ -362,15 +362,15 @@ def scrape_metadata():
                     _scrape_lastfm, _scrape_qqmusic, _scrape_neteasecloudmusic, 
                     _scrape_applemusic, _scrape_vocadb]
     new_albums = list(itertools.chain.from_iterable(func(urls, existing_albums) for func in scrape_funcs))
-    c_print(g_message.OP_20260307_103504.format(len(new_albums)))
+    c_print(g_i18n.OP_20260307_103504.format(len(new_albums)))
 
     # 补全 vgmdb 来源的专辑
     from_vgmdbs = [a for a in new_albums if a.links[0].startswith(VGMdbScraper.ROOT_URL)]
-    if from_vgmdbs and c_ask(g_message.OP_20260307_103506.format(len(from_vgmdbs)), choices=["Y", "N"], default="Y"):
+    if from_vgmdbs and c_ask(g_i18n.OP_20260307_103506.format(len(from_vgmdbs)), choices=["Y", "N"], default="Y"):
         _patch_vgmdb_albums(from_vgmdbs)
 
     dump_albums_to_toml(existing_albums + new_albums, metadata_file)
-    c_print(g_message.OP_20260307_103505.format(len(new_albums), metadata_file))
+    c_print(g_i18n.OP_20260307_103505.format(len(new_albums), metadata_file))
 
 
 if __name__ == "__main__":

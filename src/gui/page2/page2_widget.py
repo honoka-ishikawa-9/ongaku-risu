@@ -11,14 +11,14 @@ from PySide6.QtGui import QShortcut, QAction
 from PySide6.QtWidgets import QGridLayout, QLineEdit, QWidget, QMenu
 
 from src.core.basemodel_similarity import tracks_assignment
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import AlbumKanban
 from src.core.settings import g_settings
 from src.core.storage import COVER_FILENAME, AUDIO_EXTS, track_stemnames, MAX_COVER_FILESIZE, album_stemname
 from src.external import open_in_explorer, compress_png_file
 from src.gui.app_context import app_context
 from src.gui.helpers import with_busy_cursor
-from src.gui.notify import show_toast_msg, show_question_long_msg, show_dialog_msg
+from src.gui.main_window_notify import show_toast_msg, show_question_long_msg, show_dialog_msg
 from src.gui.page2.album_table_view import AlbumTableView
 from src.gui.page2.cover_label import CoverLabel
 from src.gui.page2.link_combo_box import LinkComboBox
@@ -37,19 +37,19 @@ class Page2Widget(QWidget):
         grid_layout.setContentsMargins(0, 0, 0, 0)
 
         self.album_field = QLineEdit()
-        self.album_field.setPlaceholderText(g_message.UI_20251231_180000)
+        self.album_field.setPlaceholderText(g_i18n.UI_20251231_180000)
         grid_layout.addWidget(self.album_field, 0, 0, 1, 1)
 
         self.catno_field = QLineEdit()
-        self.catno_field.setPlaceholderText(g_message.UI_20251231_180001)
+        self.catno_field.setPlaceholderText(g_i18n.UI_20251231_180001)
         grid_layout.addWidget(self.catno_field, 0, 1, 1, 1)
 
         self.date_field = QLineEdit()
-        self.date_field.setPlaceholderText(g_message.UI_20251231_180003)
+        self.date_field.setPlaceholderText(g_i18n.UI_20251231_180003)
         grid_layout.addWidget(self.date_field, 0, 2, 1, 1)
 
         self.track_field = QLineEdit()
-        self.track_field.setPlaceholderText(g_message.UI_20251231_180004)
+        self.track_field.setPlaceholderText(g_i18n.UI_20251231_180004)
         grid_layout.addWidget(self.track_field, 0, 3, 1, 1)
 
         self.link_box = LinkComboBox()
@@ -104,10 +104,10 @@ class Page2Widget(QWidget):
     def setup_menu(self) -> None:
         """初始化 浮窗菜单"""
         self.menu = QMenu(self)
-        action = QAction(g_message.UI_20260403_082000, self)
+        action = QAction(g_i18n.UI_20260403_082000, self)
         action.triggered.connect(self._action_edit)
         self.menu.addAction(action)
-        action = QAction(g_message.UI_20260403_082002, self)
+        action = QAction(g_i18n.UI_20260403_082002, self)
         action.triggered.connect(self._action_copy_metadata_filepath)
         self.menu.addAction(action)
 
@@ -118,7 +118,7 @@ class Page2Widget(QWidget):
         self._save_mdf_timer = QTimer(self)
         self._save_mdf_timer.setSingleShot(True)
         self._save_mdf_timer.setInterval(10000)
-        self._save_mdf_timer.timeout.connect(lambda: [show_toast_msg(g_message.UI_20251231_180010), 
+        self._save_mdf_timer.timeout.connect(lambda: [show_toast_msg(g_i18n.UI_20251231_180010), 
                                                   with_busy_cursor(app_context.current_tk.save_metadata_file)()])
 
         self.setup_ui()
@@ -198,7 +198,7 @@ class Page2Widget(QWidget):
         ps = self.album_table_view.get_selected_ps()
         if not ps:
             return
-        if not show_question_long_msg(g_message.UI_20260404_090301.format(len(ps))):
+        if not show_question_long_msg(g_i18n.UI_20260404_090301.format(len(ps))):
             return
         app_context.current_tk.album_kanbans = [ak for i, ak in enumerate(app_context.current_tk.album_kanbans) 
                                            if i not in ps]
@@ -245,7 +245,7 @@ class Page2Widget(QWidget):
         ps = self.album_table_view.get_selected_ps()
         # album view 至少 选中一个
         if not ps:
-            show_dialog_msg(g_message.UI_20260404_143700)
+            show_dialog_msg(g_i18n.UI_20260404_143700)
             return
 
         paths: list[Path] = list(map(Path, paths))
@@ -284,7 +284,7 @@ class Page2Widget(QWidget):
                 [self._shelve_cover_file(*args) for args in zip(paths, aks)]
             # 无效时
             else:
-                show_dialog_msg(g_message.UI_20260404_143700)
+                show_dialog_msg(g_i18n.UI_20260404_143700)
                 return
             # 刷新看板 更新视图
             [ak.clear_cache() for ak in aks]
@@ -319,7 +319,7 @@ class Page2Widget(QWidget):
             return
 
         # 无效时
-        show_dialog_msg(g_message.UI_20260404_143700)
+        show_dialog_msg(g_i18n.UI_20260404_143700)
 
     # 内部方法
 
@@ -355,7 +355,7 @@ class Page2Widget(QWidget):
                                     for r, c in zip(row_ind, col_ind)}
         _map = dict(sorted(_map.items(), key=lambda item: item[1].name))
 
-        text = g_message.UI_20260403_210000.format(src_files[0].parent.name, ak.album.album, str(round(aver_similarity, 2)))
+        text = g_i18n.UI_20260403_210000.format(src_files[0].parent.name, ak.album.album, str(round(aver_similarity, 2)))
         text += "\n"*2 + "\n".join(f"    {k.name}\n->  {v.name}\n" for k, v in _map.items())
         if not show_question_long_msg(text):
             return
@@ -374,7 +374,7 @@ class Page2Widget(QWidget):
         
         track2file = dict(zip(tracks, src_files))
 
-        text = g_message.UI_20260404_090300 + "\n" \
+        text = g_i18n.UI_20260404_090300 + "\n" \
             + "\n".join(json.dumps((t.tracknumber, t.title, t.artist), ensure_ascii=False) for t in tracks)
         if not show_question_long_msg(text):
             return

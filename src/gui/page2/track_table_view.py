@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptio
                                QHeaderView, QAbstractItemView, QStyle)
 
 from src.core.basemodels import TrackMark
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import AlbumKanban
 from src.gui.color_theme import current_theme
 from src.gui.components.custom_table_item_model import CustomTableItemModel
@@ -22,7 +22,7 @@ class TrackTableItemModel(CustomTableItemModel):
     def __init__(self, parent: QObject = None) -> None:
         super().__init__(parent)
 
-        self.headers: list[str] = ["S", g_message.UI_20260403_082700]
+        self.headers: list[str] = ["S", g_i18n.UI_20260403_082700]
 
         self.album_kanban: Optional[AlbumKanban] = None
 
@@ -214,7 +214,7 @@ class TrackTableView(QTableView):
     def setup_context_menu(self) -> None:
         """初始化 右键菜单"""
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        action = QAction(g_message.UI_20260101_112231, self)
+        action = QAction(g_i18n.UI_20260101_112231, self)
         action.triggered.connect(self.action_copy_filename_clicked.emit)
         self.addAction(action)
 

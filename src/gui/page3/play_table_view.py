@@ -6,7 +6,7 @@ from PySide6.QtGui import QAction, QBrush, QResizeEvent
 from PySide6.QtWidgets import QFrame, QWidget, QTableView, QHeaderView
 
 from src.core.basemodels import TrackMark
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import ResourceState
 from src.gui.app_context import app_context
 from src.gui.color_theme import current_theme
@@ -27,8 +27,8 @@ class PlayTableItemModel(CustomTableItemModel):
     def __init__(self, parent: QObject = None) -> None:
         super().__init__(parent)
 
-        self.headers: list[str] = [g_message.UI_20260101_112211, g_message.UI_20260101_112210, g_message.UI_20260101_112212, 
-                                   g_message.UI_20260403_082901, g_message.UI_20260403_082902, g_message.UI_20260403_082903]
+        self.headers: list[str] = [g_i18n.UI_20260101_112211, g_i18n.UI_20260101_112210, g_i18n.UI_20260101_112212, 
+                                   g_i18n.UI_20260403_082901, g_i18n.UI_20260403_082902, g_i18n.UI_20260403_082903]
 
         # 看板索引
         self.kanban_ij: list[tuple[int, int]] = []
@@ -218,19 +218,19 @@ class PlayTableView(QTableView):
     def setup_context_menu(self) -> None:
         """初始化 右键菜单"""
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        action = QAction(g_message.UI_20260101_112232, self)
+        action = QAction(g_i18n.UI_20260101_112232, self)
         action.triggered.connect(self.unfavourite_selected.emit)
         self.addAction(action)
-        action = QAction(g_message.UI_20260101_112233, self)
+        action = QAction(g_i18n.UI_20260101_112233, self)
         action.triggered.connect(self.favourite_selected.emit)
         self.addAction(action)
-        action = QAction(g_message.UI_20260101_112234, self)
+        action = QAction(g_i18n.UI_20260101_112234, self)
         action.triggered.connect(self.clear_selected.emit)
         self.addAction(action)
         action = QAction(self)
         action.setSeparator(True)
         self.addAction(action)
-        action = QAction(g_message.UI_20260101_112235, self)
+        action = QAction(g_i18n.UI_20260101_112235, self)
         action.triggered.connect(self.open_file_selected.emit)
         self.addAction(action)
 

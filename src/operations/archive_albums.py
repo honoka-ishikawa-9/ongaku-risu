@@ -3,12 +3,12 @@ import shutil
 from pathlib import Path
 
 from src.core.console import c_print
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import Kanban
 from src.core.settings import g_settings
 from src.external import make_archive, archive_add
 
-OPERATION_TITLE = g_message.OP_20251221_202001
+OPERATION_TITLE = g_i18n.OP_20251221_202001
 
 
 def archive_albums() -> None:
@@ -39,7 +39,7 @@ def archive_albums() -> None:
             else:
                 make_archive(ak.album_archive, ak.album_dir)
             shutil.rmtree(ak.album_dir)
-            c_print(g_message.OP_20251221_202003.format(current, total, ak.album_dir, ak.album_archive))
+            c_print(g_i18n.OP_20251221_202003.format(current, total, ak.album_dir, ak.album_archive))
 
         # 清理 空的 主题目录
         if os.path.isdir(tk.theme_resource_dir) and not os.listdir(tk.theme_resource_dir):

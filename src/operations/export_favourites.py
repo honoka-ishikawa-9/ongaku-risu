@@ -7,7 +7,7 @@ from pathlib import Path
 from src.core.basemodels import TrackMark
 from src.core.cache import with_persistent_cache
 from src.core.console import c_print, c_ask, create_progress, console
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import Kanban, MetadataState, ResourceState
 from src.core.logger import logger
 from src.core.storage import AUDIO_EXTS
@@ -15,7 +15,7 @@ from src.external import calculate_audio_md5, calculate_rar_audio_md5
 from src.operations.health_check import health_check
 from src.utils import write_audio_tags, read_audio_tags, read_audio_cover
 
-OPERATION_TITLE = g_message.OP_20251204_194420
+OPERATION_TITLE = g_i18n.OP_20251204_194420
 
 
 # 缓存方法
@@ -70,11 +70,11 @@ def _check_favourites(kanban: Kanban) -> bool:
                             if t.mark == TrackMark.FAVOURITE and s == ResourceState.MISSING)
 
     if missing_favs or missing_covers:
-        missing_favs and [c_print(f) for f in missing_favs] and c_print(g_message.OP_20251204_194427)
-        missing_covers and [c_print(f) for f in missing_covers] and c_print(g_message.OP_20251204_194428)
+        missing_favs and [c_print(f) for f in missing_favs] and c_print(g_i18n.OP_20251204_194427)
+        missing_covers and [c_print(f) for f in missing_covers] and c_print(g_i18n.OP_20251204_194428)
         return False
     else:
-        c_print(g_message.OP_20260128_092707)
+        c_print(g_i18n.OP_20260128_092707)
         return True
 
 
@@ -108,7 +108,7 @@ def _get_eported_map(export_dir: Path, kanban: Kanban) -> dict[tuple[int, int, i
 # 主函数
 
 def export_favourites() -> None:
-    export_dir = c_ask(g_message.OP_20251204_194421, return_type=Path)
+    export_dir = c_ask(g_i18n.OP_20251204_194421, return_type=Path)
 
     check_result, kanban = health_check()
     if not check_result:
@@ -127,7 +127,7 @@ def export_favourites() -> None:
     dirty_files = [f for f in export_dir.rglob("*") if f.is_file() and f.suffix.lower() in AUDIO_EXTS and f not in exported]
     if dirty_files:
         [c_print(str(f)) for f in dirty_files]
-        if c_ask(g_message.OP_20251204_194429, choices=["Y", "N"], default="Y")  == "Y":
+        if c_ask(g_i18n.OP_20251204_194429, choices=["Y", "N"], default="Y")  == "Y":
             [f.unlink() for f in dirty_files]
             [d.rmdir() for d in reversed(list(filter(Path.is_dir, export_dir.rglob("*")))) if not os.listdir(d)]
 
@@ -166,7 +166,7 @@ def export_favourites() -> None:
                         exported_dst.write_bytes(ak.read_path_bytes(src_path))
                         write_audio_tags(exported_dst, ak.read_path_bytes(ak.cover_path), album.catalognumber, album.date, album.album, 
                                         str(track.tracknumber), track.title, track.artist)
-                        console.log(g_message.OP_20251204_194423.format(exported_dst))
+                        console.log(g_i18n.OP_20251204_194423.format(exported_dst))
                         continue
 
                     if exported_dst not in (short_dst_path, long_dst_path):
@@ -181,10 +181,10 @@ def export_favourites() -> None:
                         logger.info(f"Metadata are not the same. {src_tags} {dst_tags}")
                         write_audio_tags(exported_dst, ak.read_path_bytes(ak.cover_path), album.catalognumber, album.date, album.album, 
                                         str(track.tracknumber), track.title, track.artist)
-                        console.log(g_message.OP_20251204_194425.format(exported_dst))
+                        console.log(g_i18n.OP_20251204_194425.format(exported_dst))
                         continue
 
-    c_print(g_message.OP_20251204_194432)
+    c_print(g_i18n.OP_20251204_194432)
 
 
 if __name__ == "__main__":

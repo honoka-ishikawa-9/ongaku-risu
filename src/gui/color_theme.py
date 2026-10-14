@@ -33,10 +33,9 @@ class DarkTheme:
     THEME_PROGRESS_COLL_COLOR = QColor(51, 102, 51)
     THEME_PROGRESS_MARK_COLOR = QColor(80, 80, 80)
 
+    @staticmethod
     def apply_theme(app: QApplication) -> None:
         dark_palette = QPalette()
-
-        # 背景和窗口
 
         dark_palette.setColor(QPalette.ColorRole.ButtonText, QColor(245, 245, 245))
         dark_palette.setColor(QPalette.ColorRole.Text, QColor(224, 224, 224))
@@ -68,10 +67,9 @@ class LightTheme:
     THEME_PROGRESS_COLL_COLOR = QColor(153, 204, 153)
     THEME_PROGRESS_MARK_COLOR = QColor(220, 220, 220)
 
+    @staticmethod
     def apply_theme(app: QApplication) -> None:
         light_palette = QPalette()
-
-        # 背景和窗口
 
         light_palette.setColor(QPalette.ColorRole.ButtonText, QColor(20, 20, 20))
         light_palette.setColor(QPalette.ColorRole.Text, QColor(30, 30, 30))

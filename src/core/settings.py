@@ -26,8 +26,8 @@ _converter = Converter()
 class _Settings:
     language: str = field(default="zh", validator=validators.in_(_LANGUAGES))
 
-    metadata_directory: str = field(default="")
-    resource_directory: str = field(default="")
+    metadata_directory: str = field(default="", validator=validators.instance_of(str))
+    resource_directory: str = field(default="", validator=validators.instance_of(str))
 
     ui_color_theme: str = field(default="light", validator=validators.in_(_UI_COLOR_THEMES))
 
@@ -42,13 +42,13 @@ class _Settings:
 
     lastfm_api_key: str = field(default="", validator=validators.instance_of(str))
 
-    ffmpeg_bin_path: str = field(default="")
-    ffprobe_bin_path: str = field(default="")
-    pngquant_bin_path: str = field(default="")
-    libarchive_bin_path: str = field(default="")
-    winrar_bin_path: str = field(default="")
-    pgsql_bin_path: str = field(default="")
-    winterm_bin_path: str = field(default="")
+    ffmpeg_bin_path: str = field(default="", validator=validators.instance_of(str))
+    ffprobe_bin_path: str = field(default="", validator=validators.instance_of(str))
+    pngquant_bin_path: str = field(default="", validator=validators.instance_of(str))
+    libarchive_bin_path: str = field(default="", validator=validators.instance_of(str))
+    winrar_bin_path: str = field(default="", validator=validators.instance_of(str))
+    pgsql_bin_path: str = field(default="", validator=validators.instance_of(str))
+    winterm_bin_path: str = field(default="", validator=validators.instance_of(str))
 
     @classmethod
     def structure_from(cls, data: dict) -> "_Settings":

@@ -11,14 +11,14 @@ import rtoml
 from src.core.settings import g_settings
 
 
-_LANG_DIRECTORY = os.path.abspath("./lang")
+_LANG_DIRECTORY = os.path.abspath("./locales")
 
 
 def _load_toml(p: Path) -> dict:
     return rtoml.load(p) if p.is_file() else {}
 
 
-def _load_message(lang: str) -> SimpleNamespace:
+def _load_i18n(lang: str) -> SimpleNamespace:
     data = {
         **_load_toml(Path(_LANG_DIRECTORY, "en.toml")),
         **_load_toml(Path(_LANG_DIRECTORY, f"{lang}.toml"))
@@ -27,7 +27,7 @@ def _load_message(lang: str) -> SimpleNamespace:
     return SimpleNamespace(**data)
 
 
-g_message = _load_message(g_settings.language)
+g_i18n = _load_i18n(g_settings.language)
 
 
 

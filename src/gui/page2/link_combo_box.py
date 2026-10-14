@@ -5,7 +5,7 @@ from PySide6.QtCore import (Qt, Signal)
 from PySide6.QtGui import (QWheelEvent, )
 from PySide6.QtWidgets import (QWidget, QComboBox, )
 
-from src.core.i18n import g_message
+from src.core.i18n import g_i18n
 from src.core.kanban import AlbumKanban
 
 
@@ -52,7 +52,7 @@ class LinkComboBox(QComboBox):
         if len(links) == 1:
             self.lineEdit().setPlaceholderText(links[0])
         else:
-            self.lineEdit().setPlaceholderText(g_message.UI_20251231_180009.format(len(links)))
+            self.lineEdit().setPlaceholderText(g_i18n.UI_20251231_180009.format(len(links)))
 
     # 事件动作
 
