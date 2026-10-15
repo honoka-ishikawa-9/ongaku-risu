@@ -58,7 +58,7 @@ class PlayTableItemModel(CustomTableItemModel):
         row = next((r for r, p in enumerate(self.layout_ps) if self.kanban_ij[p] == self.playing_ij), None)
         return row
 
-    # 重写方法
+    # ---------- event override ----------
 
     def data(self, index: QModelIndex, role: Qt.ItemDataRole = None) -> Any:
         row, col = index.row(), index.column()
@@ -184,7 +184,7 @@ class PlayTableItemModel(CustomTableItemModel):
         # 应用排序
         self._apply_sort()
 
-    # 内部方法
+    # ---------- helpers ----------
 
     def _get_data(self, col: int, i: int, j: int) -> Any:
         if col == 0:
@@ -296,7 +296,7 @@ class PlayTableView(QTableView):
         self.setCurrentIndex(ix)
         self.scrollTo(ix, QTableView.ScrollHint.PositionAtCenter)
 
-    # 重写方法
+    # ---------- event override ----------
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         # 还原默认列宽

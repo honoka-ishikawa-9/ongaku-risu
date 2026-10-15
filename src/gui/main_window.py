@@ -77,13 +77,13 @@ class MainWindow(QWidget):
         self.page2.reset_view_model()
         self.page3.reset_view_model()
 
-    # 重写方法
+    # ---------- event override ----------
 
     def resizeEvent(self, event) -> None:
         self._set_btns_geometry()
         super().resizeEvent(event)
 
-    # 内部方法
+    # ---------- helpers ----------
 
     def _set_btns_geometry(self) -> None:
         index = self.stack.currentIndex()
@@ -96,7 +96,7 @@ class MainWindow(QWidget):
             self.menu_btn.move(self.width() - self.page_prev_btn.width()*2, 0)
             self.page_prev_btn.move(self.width() - self.page_prev_btn.width()*3, 0)
 
-    # 事件动作
+    # ---------- event callbacks ----------
 
     @with_busy_cursor
     def _reload_kanban(self) -> None:

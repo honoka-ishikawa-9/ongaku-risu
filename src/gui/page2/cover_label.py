@@ -78,7 +78,7 @@ class CoverLabel(QLabel):
         self.update()
         show_toast_msg(g_i18n.UI_20251224_210500.format(self.opacity))
 
-    # 重写方法
+    # ---------- event override ----------
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
         # 父控件大小变化时，更新布局
@@ -138,7 +138,7 @@ class CoverLabel(QLabel):
             # 空白
             pass
 
-    # 内部方法
+    # ---------- helpers ----------
 
     @with_busy_cursor
     def _load_cover(self) -> None:
@@ -175,7 +175,7 @@ class CoverLabel(QLabel):
         y = parent.height() - self.height()
         self.move(x, y)
 
-    # 事件动作
+    # ---------- event callbacks ----------
 
     @with_busy_cursor
     def _on_image_pasted(self) -> None:

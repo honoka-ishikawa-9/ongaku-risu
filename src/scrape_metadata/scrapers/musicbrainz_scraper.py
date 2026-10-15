@@ -72,7 +72,7 @@ class MusicBrainzScraper(_Scraper):
         resp = self._scraper_get(url)
         return resp.json()
 
-    # 内部方法
+    # ---------- helpers ----------
 
     def _browse_recordings_of_release(self, release_id: str) -> list[dict]:
         """

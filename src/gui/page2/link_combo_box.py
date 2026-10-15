@@ -36,13 +36,13 @@ class LinkComboBox(QComboBox):
         self.album_kanban = album_kanban
         self._set_items()
 
-    # 重写方法
+    # ---------- event override ----------
 
     def wheelEvent(self, e: QWheelEvent) -> None:
         # 禁用鼠标滚轮选择
         return None
     
-    # 内部方法
+    # ---------- helpers ----------
 
     def _set_items(self) -> None:
         links = self.album_kanban.album.links
@@ -54,7 +54,7 @@ class LinkComboBox(QComboBox):
         else:
             self.lineEdit().setPlaceholderText(g_i18n.UI_20251231_180009.format(len(links)))
 
-    # 事件动作
+    # ---------- event callbacks ----------
 
     def _on_activated(self, index: int) -> None:
         webbrowser.open(self.album_kanban.album.links[index])

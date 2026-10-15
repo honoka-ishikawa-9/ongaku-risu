@@ -3680,6 +3680,7 @@ SELECT COUNT(*) FROM album WHERE _tracks_count = 0;
 # ============================================================
 
 # ---------- public API ----------
+# ---------- event override ----------
 # ---------- event callbacks ----------
 # ---------- menu actions ----------
 # ---------- helpers ----------

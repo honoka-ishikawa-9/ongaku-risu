@@ -68,7 +68,7 @@ class Page1Widget(QWidget):
         self.theme_table_view.item_model.reset_model()
         self.theme_table_view.hightlight_row(0)
 
-    # 内部方法
+    # ---------- helpers ----------
 
     def _change_current_tk(self) -> None:
         ps = self.theme_table_view.get_selected_ps()
@@ -80,7 +80,7 @@ class Page1Widget(QWidget):
         self.theme_table_view.verticalHeader().viewport().update()
         self.current_tk_changed.emit()
 
-    # 事件动作
+    # ---------- event callbacks ----------
 
     def _on_theme_table_double_clicked(self, index: QModelIndex) -> None:
         # 双击 Path 列 选择主题

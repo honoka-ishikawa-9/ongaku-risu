@@ -90,7 +90,7 @@ class DojinMusicInfoScraper(_Scraper):
         return Album(catalognumber="", date=date, album=album_title, 
                      tracks=self._get_tracks(html), links=[url])
 
-    # 内部方法
+    # ---------- helpers ----------
 
     @staticmethod
     def _get_tracks(html: etree._Element) -> list[Track]:

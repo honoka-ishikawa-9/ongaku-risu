@@ -138,7 +138,7 @@ class VGMdbScraper(_Scraper):
 
         return split_multi_disc_album([catalognumber], date, album_title, discs, url)
 
-    # 内部方法
+    # ---------- helpers ----------
 
     @staticmethod
     def _get_album_info(info_table: etree._Element) -> dict:

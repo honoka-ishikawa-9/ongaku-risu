@@ -137,7 +137,7 @@ class Page3Widget(QWidget):
         # 清空播放
         self.music_player_bar.set_media()
 
-    # 内部方法
+    # ---------- helpers ----------
 
     def _set_track_mark(self, rows: list[int] = [], mark: TrackMark = TrackMark.UNKNOWN, replace: bool = False) -> None:
         if rows:
@@ -178,7 +178,7 @@ class Page3Widget(QWidget):
         convert_audio_bytes_to_wav(data, outfile=tmpfile)
         self.music_player_bar.set_media(tmpfile)
 
-    # 事件动作
+    # ---------- event callbacks ----------
 
     def _search_no_mark_ix(self, direction: Literal[-1, 1]) -> None:
         if not app_context.current_tk:

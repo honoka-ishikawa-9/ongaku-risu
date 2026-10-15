@@ -134,7 +134,7 @@ class Page2Widget(QWidget):
         self.track_table_view.item_model.reset_album_kanban(None)
         self.album_table_view.hightlight_row(0)
 
-    # 事件动作
+    # ---------- event callbacks ----------
 
     @with_busy_cursor
     def _on_image_pasted(self, data: bytes) -> None:
@@ -321,7 +321,7 @@ class Page2Widget(QWidget):
         # 无效时
         show_dialog_msg(g_i18n.UI_20260404_143700)
 
-    # 内部方法
+    # ---------- helpers ----------
 
     @with_busy_cursor
     def _shelve_cover_file(self, src: Path, ak: AlbumKanban) -> None:

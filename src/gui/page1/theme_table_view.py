@@ -40,7 +40,7 @@ class ThemeTableItemModel(CustomTableItemModel):
         row = next((r for r, p in enumerate(self.layout_ps) if app_context.current_tk_p == p), None)
         return row
 
-    # 重写方法
+    # ---------- event override ----------
 
     def data(self, index: QModelIndex, role: Qt.ItemDataRole = None) -> Any:
         row, col = index.row(), index.column()
@@ -91,7 +91,7 @@ class ThemeTableItemModel(CustomTableItemModel):
             return
         super().set_filter(column, text)
 
-    # 内部方法
+    # ---------- helpers ----------
 
     def _apply_sort(self) -> None:
         if not self.layout_ps:

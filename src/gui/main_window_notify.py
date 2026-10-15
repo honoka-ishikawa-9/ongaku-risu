@@ -1,13 +1,17 @@
+import logging
 from datetime import datetime
 from typing import Literal
 
+
 from PySide6.QtCore import Qt, QTimer, QEvent, QObject
-from PySide6.QtGui import QFontMetrics, QShowEvent
+from PySide6.QtGui import QFontMetrics, QShowEvent, QTextCharFormat, QColor
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QSizePolicy, QMessageBox, QGridLayout, \
     QPlainTextEdit, QApplication
 
+from src.core.logger import logger
+
 ################################################################################
-### 弹窗消息
+### MainWindow's Toast Message
 ################################################################################
 
 
@@ -56,39 +60,67 @@ class ToastNotifier(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
 
-        # 监听父类
+        # listen to parent's event
         parent.installEventFilter(self)
 
-        # 初始化 0 大小
+        # resize to 0 to avoid blocking parent
         self.resize(0, 0)
+
+        self._history: list[tuple[str, int]] = []
+        self._history_window = QPlainTextEdit()
+        self._history_window.resize(400, 200)
+        self._history_window.setReadOnly(True)
+        self._history_window.setWindowTitle("History")
+        self._history_window.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
 
     _LABEL_QSS = [INFO_LABEL_QSS, WARNNING_LABEL_QSS, ERROR_LABEL_QSS]
 
     def show_message(self, text: str, level: Literal[0, 1, 2]) -> None:
-        label = QLabel(f"{datetime.now().strftime('%H:%M:%S')} {text}", self)
-        # 高度固定
-        label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        label.setStyleSheet(self._LABEL_QSS[level])
-        self.layout().addWidget(label)
-        # 展示，确定 label size
-        label.show()
+        logger.log((logging.INFO, logging.WARNING, logging.ERROR)[level], "GUI: " + text)
+        t = f"{datetime.now().strftime('%H:%M:%S')} {text}"
+        self._history.append((t, level))
+        text_label = QLabel(t, self)
 
-        # 5 秒后移除
-        QTimer.singleShot(8000, lambda: self._remove_message(label))
+        # remove message after
+        QTimer.singleShot(8000, lambda: self._remove_message(text_label))
 
+        # fixed height
+        text_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        text_label.setStyleSheet(self._LABEL_QSS[level])
+        self.layout().addWidget(text_label)
+
+        # show label before adjust size
+        text_label.show()
         self.adjustSize()
         self._set_geometry()
 
-    # 重写方法
+    def show_message_history(self) -> None:
+        self._history_window.clear()
+
+        levels = ("Info", "Warning", "Error")
+        colors = (QColor("#333333"), QColor("#b8860b"), QColor("#cc3333"))
+
+        cursor = self._history_window.textCursor()
+        cursor.beginEditBlock()
+        for t, l in self._history:
+            fmt = QTextCharFormat()
+            fmt.setForeground(colors[l])
+            cursor.insertText(f'[{levels[l]}] {t}\n', fmt)
+        cursor.endEditBlock()
+
+        self._history_window.verticalScrollBar().setValue(self._history_window.verticalScrollBar().maximum())
+        self._history_window.show()
+
+    # ---------- event override ----------
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
-        # 布局存在元素时才需要适应位置
+        # adjust geometry
         if self.layout().count() and obj == self.parent():
             if event.type() in (QEvent.Type.Resize, QEvent.Type.Move):
                 self._set_geometry()
         return super().eventFilter(obj, event)
 
-    # 内部方法
+    # ---------- helpers ----------
 
     def _remove_message(self, label: QLabel):
         self.layout().removeWidget(label)
@@ -98,14 +130,14 @@ class ToastNotifier(QWidget):
 
     def _set_geometry(self):
         parent: QWidget = self.parent()
-        # 坐标 是相对于父类的
+        # geometry relative to the parent
         x = parent.width() - self.width()
         y = parent.height() - self.height()
         self.move(x, y)
 
 
 ################################################################################
-### 长消息
+### Long Text QMessageBox
 ################################################################################
 
 
@@ -114,7 +146,7 @@ class LongMessageBox(QMessageBox):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
 
-        # 删除原有 QLabel
+        # remove original QLabel
         layout: QGridLayout = self.layout()
         for i in reversed(range(layout.count())):
             item = layout.itemAt(i)
@@ -126,10 +158,9 @@ class LongMessageBox(QMessageBox):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(3)
 
-        # 文本框
         self.text_edit = QPlainTextEdit()
         self.text_edit.setReadOnly(True)
-        # 不自动换行
+        # no wrap line
         self.text_edit.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
 
         layout.addWidget(self.text_edit, 0, 0)
@@ -140,18 +171,15 @@ class LongMessageBox(QMessageBox):
     def showEvent(self, event: QShowEvent) -> None:
         self._adjust_size()
         super().showEvent(event)
-        # 中心 展示
+        # show in the middle of screen
         self.move(QApplication.primaryScreen().availableGeometry().center() - self.rect().center())
 
-    # 内部方法
-
     def _adjust_size(self) -> None:
-        # 获取屏幕尺寸
         screen_geometry = QApplication.primaryScreen().availableGeometry()
         screen_width = screen_geometry.width()
         screen_height = screen_geometry.height()
 
-        # text_edit 自适应尺寸
+        # text_edit adjust size according to text content
         fm = QFontMetrics(self.text_edit.font())
         lines = self.text_edit.toPlainText().split("\n")
         text_width = max((fm.horizontalAdvance(l) for l in lines))
@@ -180,9 +208,10 @@ def init_notifier(main_window: QWidget) -> None:
 
 def show_toast_msg(text: str, level: Literal[0, 1, 2] = 0) -> None:
     """
-    窗口右下角弹窗消息。
+    Show the toast message in the lower right corner of the `_main_window`.
 
-    :param level: 级别。信息 0，警告 1，错误 2
+    :param text: 
+    :param level: info 0, warnning 1, error 2
     """
     if _toast_notifier is None:
         return
@@ -190,16 +219,21 @@ def show_toast_msg(text: str, level: Literal[0, 1, 2] = 0) -> None:
     _toast_notifier.show_message(text, level)
 
 
+def show_toast_msg_history() -> None:
+    _toast_notifier.show_message_history()
+
+
 def show_dialog_msg(text: str, level: Literal[0, 1, 2] = 0, title: str = "") -> None:
     """
-    :param level: 级别。信息 0，警告 1，错误 2。
+    :param text: 
+    :param level: info 0, warnning 1, error 2
     """
     msg = QMessageBox(_main_window)
     msg.setText(text)
     title = title or ("Info", "Warning", "Error")[level]
     msg.setWindowTitle(title)
     msg.setStandardButtons(QMessageBox.StandardButton.Ok)
-    # 对话框文字可选
+    # text selectable
     msg.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard)
     icon = (QMessageBox.Icon.Information, QMessageBox.Icon.Warning, QMessageBox.Icon.Critical)[level]
     msg.setIcon(icon)

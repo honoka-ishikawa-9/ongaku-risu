@@ -171,7 +171,7 @@ class AlbumTableItemModel(CustomTableItemModel):
         # 应用排序
         self._apply_sort()
 
-    # 内部方法
+    # ---------- helpers ----------
 
     def _get_data(self, col: int, p: int) -> str:
         if col == 0:
@@ -345,7 +345,7 @@ class AlbumTableView(QTableView):
         self.setCurrentIndex(ix)
         self.scrollTo(ix, QTableView.ScrollHint.PositionAtCenter)
 
-    # 重写方法
+    # ---------- event override ----------
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
         # 拖入内容时 激活窗口
