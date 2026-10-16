@@ -3,6 +3,7 @@ Defines the text format for storing data models
 and the file name format for storing audio resources.
 """
 
+import os
 import hashlib
 from pathlib import Path
 
@@ -63,11 +64,25 @@ def dump_albums_to_toml(albums: list[Album], filepath: str = "") -> str:
     obj = {}
     for a in sorted(albums, key=lambda a: a.date):
         d = asdict(a)
-        d["tracks"] = [[t["tracknumber"], t["title"], t["artist"], t["mark"]] for t in d["tracks"]]
+        d["tracks"] = [[t.tracknumber, t.title, t.artist, t.mark] for t in a.tracks]
         key = (a.catalognumber, a.date, a.album, *(t.title for t in a.tracks))
         obj[hashlib.md5((str(key)).encode()).hexdigest()] = d
 
-    return dump_toml(obj, filepath)
+    string = dump_toml(obj)
+
+    if filepath:
+        comment_lines = []
+        if os.path.isfile(filepath):
+            text = Path(filepath).read_text(encoding="utf-8")
+            for l in map(str.lstrip, text.splitlines()):
+                if l.startswith('#'):
+                    comment_lines.append(l.rstrip())
+                else:
+                    break
+        header_comment = "\n".join((comment_lines or ["#"*80, "### File Header Comment", "#"*80]) + ["", "", ""])
+        Path(filepath).write_text(header_comment + string)
+
+    return string
 
 
 def load_albums_from_toml(filepath: str) -> list[Album]:
