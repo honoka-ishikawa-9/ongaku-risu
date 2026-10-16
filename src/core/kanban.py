@@ -52,8 +52,7 @@ class MetadataState(IntFlag):
     ALL_EXIST    = 0b111111
 
 
-# slots=False to use cached_property
-@define(slots=False)
+@define(slots=True)
 class AlbumKanban:
     """
     This class is a collection of statistical attributes of album, 
@@ -182,13 +181,22 @@ class AlbumKanban:
         path = Path(*p)
         return path.read_bytes() if path.is_file() else b""
 
+    def reload(self) -> None:
+        self.__attrs_post_init__()
+        self.clear_cache()
+
     def clear_cache(self) -> None:
-        attrs = ("cover_path", "track_paths", "metadata_state", "track_resource_states", 
-                 "resource_state", "is_favourite", "track_file_stats", "cover_file_stat")
-        [self.__dict__.pop(a, None) for a in attrs]
+        _list = ("cover_path", "track_paths", "metadata_state", "track_metadata_states", 
+                 "track_resource_states", "resource_state", "is_favourite", 
+                 "track_file_stats", "cover_file_stat")
+        for name in _list:
+            try:
+                delattr(self, name)
+            except AttributeError:
+                pass
 
 
-@define(slots=False)
+@define(slots=True)
 class ThemeKanban:
 
     theme_metadata_file: str = field(validator=validators.and_(validators.instance_of(str), validators.min_len(1)))
@@ -258,13 +266,21 @@ class ThemeKanban:
         albums = [ak.album for ak in self.album_kanbans]
         dump_albums_to_toml(albums, self.theme_metadata_file)
 
+    def reload(self) -> None:
+        self.__attrs_post_init__()
+        self.clear_cache()
+
     def clear_cache(self) -> None:
         [ak.clear_cache() for ak in self.album_kanbans]
-        attrs = ("all_marked", "collecting_progress", "marking_progress", "start_date", "end_date")
-        [self.__dict__.pop(a, None) for a in attrs]
+        _list = ("all_marked", "collecting_progress", "marking_progress", "start_date", "end_date")
+        for name in _list:
+            try:
+                delattr(self, name)
+            except AttributeError:
+                pass
 
 
-@define(slots=False)
+@define(slots=True)
 class Kanban:
 
     metadata_dir: str = field(validator=validators.and_(validators.instance_of(str), validators.min_len(1)))
@@ -303,10 +319,18 @@ class Kanban:
         marks, totals = list(zip(*[tk.marking_progress for tk in self.theme_kanbans]))
         return sum(marks), sum(totals)
 
+    def reload(self) -> None:
+        self.__attrs_post_init__()
+        self.clear_cache()
+
     def clear_cache(self) -> None:
         [tk.clear_cache() for tk in self.theme_kanbans]
-        attrs = ("collecting_progress", "marking_progress")
-        [self.__dict__.pop(a, None) for a in attrs]
+        _list = ("collecting_progress", "marking_progress")
+        for name in _list:
+            try:
+                delattr(self, name)
+            except AttributeError:
+                pass
 
 
 

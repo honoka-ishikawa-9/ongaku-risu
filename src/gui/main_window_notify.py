@@ -1,6 +1,6 @@
 import logging
 from datetime import datetime
-from typing import Literal
+from typing import Literal, Optional
 
 
 from PySide6.QtCore import Qt, QTimer, QEvent, QObject
@@ -196,8 +196,8 @@ class LongMessageBox(QMessageBox):
 ################################################################################
 
 
-_main_window: QWidget = None
-_toast_notifier: ToastNotifier = None
+_main_window: Optional[QWidget] = None
+_toast_notifier: Optional[ToastNotifier] = None
 
 
 def init_notifier(main_window: QWidget) -> None:
@@ -220,6 +220,9 @@ def show_toast_msg(text: str, level: Literal[0, 1, 2] = 0) -> None:
 
 
 def show_toast_msg_history() -> None:
+    if _toast_notifier is None:
+        return
+
     _toast_notifier.show_message_history()
 
 

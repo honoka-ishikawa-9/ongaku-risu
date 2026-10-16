@@ -9,27 +9,16 @@ class _AppContext:
 
     def __init__(self) -> None:
         self.kanban: Kanban | None = None
+
         # current selected ThemeKanban index
         self.current_tk_p: int | None = None
 
     @property
     def current_tk(self) -> ThemeKanban | None:
         """current selected `ThemeKanban`"""
-        if self.current_tk_p is None:
+        if self.kanban is None or self.current_tk_p is None:
             return None
         return self.kanban.theme_kanbans[self.current_tk_p]
-
-    def reload_kanban(self) -> None:
-        if not self.kanban:
-            return
-        self.kanban = Kanban(self.kanban.metadata_dir, self.kanban.resource_dir)
-
-    def reload_theme_kanban(self) -> None:
-        if not self.current_tk_p:
-            return
-        tk = self.kanban.theme_kanbans[self.current_tk_p]
-        tk.__attrs_post_init__()
-        tk.clear_cache()
 
 
 app_context = _AppContext()
