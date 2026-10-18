@@ -10,45 +10,39 @@ from PySide6.QtWidgets import QGraphicsOpacityEffect, QLabel, QWidget
 
 from src.core.i18n import g_i18n
 from src.core.kanban import AlbumKanban, MetadataState
+from src.gui.app_context import app_context
 from src.gui.helpers import with_busy_cursor
 from src.gui.main_window_notify import show_toast_msg
 
-OPACITY_CYCLE = itertools.cycle([0.2, 1, 0])
+_OPACITY_CYCLE = itertools.cycle([0.2, 1, 0])
 
 
 class CoverLabel(QLabel):
 
     image_pasted = Signal(bytes)
 
-    def __init__(self, parent: QWidget = None) -> None:
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
 
-        self.album_kanban: Optional[AlbumKanban] = None
-        # 封面
         self.pix: Optional[QPixmap] = None
-        # 缩放的封面
         self.scaled_pix: Optional[QPixmap] = None
-        # 封面信息
         self.image_info: Optional[str] = None
 
-        # 透明效果
         self.opacity: Optional[float] = None
         self.opacity_effect = QGraphicsOpacityEffect(self)
         self.setGraphicsEffect(self.opacity_effect)
 
-        # 控件在最上层
+        # cover label stay on top
         self.raise_()
         self.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
         self.change_opacity()
 
-        # 监听父类大小变化
-        parent.installEventFilter(self)
+        # listen to parent's event
+        parent is not None and parent.installEventFilter(self)
 
-        # 快捷键
         QShortcut(QKeySequence("Ctrl+V"), self, activated=self._on_image_pasted)
 
-    def set_album_kanban(self, album_kanban: AlbumKanban | None) -> None:
-        self.album_kanban = album_kanban
+    def reload_cover(self) -> None:
         self.pix, self.scaled_pix, self.image_info = None, None, None
 
         # 不/半透明时 加载封面
@@ -60,7 +54,7 @@ class CoverLabel(QLabel):
         self.update()
 
     def change_opacity(self) -> None:
-        self.opacity = next(OPACITY_CYCLE)
+        self.opacity = next(_OPACITY_CYCLE)
 
         self.opacity_effect.setOpacity(self.opacity)
 
@@ -138,16 +132,33 @@ class CoverLabel(QLabel):
             # 空白
             pass
 
+    # ---------- event callbacks ----------
+
+    @with_busy_cursor
+    def _on_image_pasted(self) -> None:
+        # skip if transparent/translucent
+        if not self.opacity == 1:
+            return
+
+        img = QGuiApplication.clipboard().image()
+        if img.isNull():
+            return
+        img.bits()
+        ba = QByteArray()
+        buffer = QBuffer(ba)
+        buffer.open(QBuffer.OpenModeFlag.WriteOnly)
+        img.save(buffer, "PNG")
+        self.image_pasted.emit(bytes(ba))
+
     # ---------- helpers ----------
 
     @with_busy_cursor
     def _load_cover(self) -> None:
         self.pix = QPixmap()
         self.scaled_pix = None
-        cover_bytes = self.album_kanban.read_path_bytes(self.album_kanban.cover_path)
+        cover_bytes = app_context.current_ak.read_path_bytes(app_context.current_ak.cover_path)
         self.pix.loadFromData(cover_bytes)
 
-        # Image.open 是惰性操作
         with Image.open(BytesIO(cover_bytes)) as img:
             info = {"format": img.format, 
                     "mode": img.mode, "resolution": img.size, 
@@ -170,25 +181,8 @@ class CoverLabel(QLabel):
             l = min(parent.size().toTuple())
             self.resize(l, l)
 
-        # 坐标是相对于父类的
+        # geometry relative to the parent
         x = parent.width() - self.width()
         y = parent.height() - self.height()
         self.move(x, y)
 
-    # ---------- event callbacks ----------
-
-    @with_busy_cursor
-    def _on_image_pasted(self) -> None:
-        # 半/透明时 跳过
-        if not self.opacity == 1:
-            return
-        
-        img = QGuiApplication.clipboard().image()
-        if img.isNull():
-            return
-        img.bits()
-        ba = QByteArray()
-        buffer = QBuffer(ba)
-        buffer.open(QBuffer.OpenModeFlag.WriteOnly)
-        img.save(buffer, "PNG")
-        self.image_pasted.emit(bytes(ba))

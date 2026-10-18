@@ -76,9 +76,9 @@ _custom_logger = _CustomLogger("ongaku-risu", g_settings.log_level, _LOG_DIRECTO
 logger = _custom_logger.logger
 
 
-################################################################################
-### LOGGER UTILITY FUNCTIONS
-################################################################################
+# =============================================================================
+# LOGGER UTILITY FUNCTIONS
+# =============================================================================
 
 def logger_watched(level: int) -> Callable:
     """

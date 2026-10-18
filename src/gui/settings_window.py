@@ -20,7 +20,7 @@ class SettingsWindow(QMainWindow):
         main_layout.setContentsMargins(30, 15, 30, 15)
         main_layout.setSpacing(10)
 
-        # ---------- scroll area ----------
+        # --- scroll area ---
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
@@ -30,7 +30,7 @@ class SettingsWindow(QMainWindow):
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(10)
 
-        # ---------- group 1 ----------
+        # --- group 1 ---
         group_1 = QGroupBox()
         font = group_1.font()
         font.setPointSize(font.pointSize() + 1)
@@ -48,7 +48,7 @@ class SettingsWindow(QMainWindow):
 
         content_layout.addWidget(group_1)
 
-        # ---------- group 2 ----------
+        # --- group 2 ---
         group_2 = QGroupBox()
         group_2_layout = QFormLayout(group_2)
         group_2_layout.setSpacing(10)
@@ -61,7 +61,7 @@ class SettingsWindow(QMainWindow):
 
         content_layout.addWidget(group_2)
 
-        # ---------- group 3 ----------
+        # --- group 3 ---
         group_3 = QGroupBox()
         font = group_3.font()
         font.setPointSize(font.pointSize() - 1)
@@ -120,7 +120,7 @@ class SettingsWindow(QMainWindow):
         scroll_area.setWidget(content_widget)
         main_layout.addWidget(scroll_area)
 
-        # ---------- save button ----------
+        # --- save button ---
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
 

@@ -129,7 +129,7 @@ class Page2Widget(QWidget):
     def reset_view_model(self) -> None:
         # 清空搜索框
         [x.clear() for x in [self.album_field, self.catno_field, self.date_field, self.track_field]]
-        self.cover_label.set_album_kanban(None)
+        self.cover_label.reload_cover(None)
         self.album_table_view.item_model.reset_model()
         self.track_table_view.item_model.reset_album_kanban(None)
         self.album_table_view.hightlight_row(0)
@@ -145,7 +145,7 @@ class Page2Widget(QWidget):
         Path(self.cover_label.album_kanban.album_dir, COVER_FILENAME).write_bytes(convert_to_png(data))
         self.cover_label.album_kanban.clear_cache()
         self.album_table_view.viewport().update()
-        self.cover_label.set_album_kanban(self.cover_label.album_kanban)
+        self.cover_label.reload_cover(self.cover_label.album_kanban)
 
     def _on_album_view_selected(self, *args, **kwargs) -> None:
         ps = self.album_table_view.get_selected_ps()
@@ -159,7 +159,7 @@ class Page2Widget(QWidget):
         # 更新组件
         album_kanban = app_context.current_tk.album_kanbans[ps[0]]
         self.track_table_view.item_model.reset_album_kanban(album_kanban)
-        self.cover_label.set_album_kanban(album_kanban)
+        self.cover_label.reload_cover(album_kanban)
         self.link_box.set_album_kanban(album_kanban)
 
     def _action_copy_track_filename(self) -> None:
@@ -289,7 +289,7 @@ class Page2Widget(QWidget):
             # 刷新看板 更新视图
             [ak.clear_cache() for ak in aks]
             self.album_table_view.viewport().update()
-            self.cover_label.set_album_kanban(aks[0])
+            self.cover_label.reload_cover(aks[0])
             return
 
         # 选中一个 album item ，选中多个 track item ，拖入多个音频文件

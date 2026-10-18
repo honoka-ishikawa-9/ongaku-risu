@@ -79,7 +79,7 @@ def dump_albums_to_toml(albums: list[Album], filepath: str = "") -> str:
                     comment_lines.append(l.rstrip())
                 else:
                     break
-        header_comment = "\n".join((comment_lines or ["#"*80, "### File Header Comment", "#"*80]) + ["", "", ""])
+        header_comment = "\n".join((comment_lines or ["# "+"="*77, "# File Header Comment", "# "+"="*77]) + ["", "", ""])
         Path(filepath).write_text(header_comment + string)
 
     return string

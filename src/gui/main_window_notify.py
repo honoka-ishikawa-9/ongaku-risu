@@ -2,7 +2,6 @@ import logging
 from datetime import datetime
 from typing import Literal, Optional
 
-
 from PySide6.QtCore import Qt, QTimer, QEvent, QObject
 from PySide6.QtGui import QFontMetrics, QShowEvent, QTextCharFormat, QColor
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QSizePolicy, QMessageBox, QGridLayout, \
@@ -10,10 +9,9 @@ from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QSizePolicy, QMessag
 
 from src.core.logger import logger
 
-################################################################################
-### MainWindow's Toast Message
-################################################################################
-
+# =============================================================================
+# MainWindow's Toast Message
+# =============================================================================
 
 INFO_LABEL_QSS = """
     /* 边框 1像素 实线 灰色半透明 */
@@ -24,7 +22,7 @@ INFO_LABEL_QSS = """
     padding: 4px;
 """
 
-WARNNING_LABEL_QSS = """
+WARNING_LABEL_QSS = """
     /* 边框 1像素 实线 灰色半透明 */
     border: 1px solid rgba(192, 192, 192, 0.6);
     /* 圆角 */
@@ -73,7 +71,7 @@ class ToastNotifier(QWidget):
         self._history_window.setWindowTitle("History")
         self._history_window.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
 
-    _LABEL_QSS = [INFO_LABEL_QSS, WARNNING_LABEL_QSS, ERROR_LABEL_QSS]
+    _LABEL_QSS = [INFO_LABEL_QSS, WARNING_LABEL_QSS, ERROR_LABEL_QSS]
 
     def show_message(self, text: str, level: Literal[0, 1, 2]) -> None:
         logger.log((logging.INFO, logging.WARNING, logging.ERROR)[level], "GUI: " + text)
@@ -136,10 +134,9 @@ class ToastNotifier(QWidget):
         self.move(x, y)
 
 
-################################################################################
-### Long Text QMessageBox
-################################################################################
-
+# =============================================================================
+# Long Text QMessageBox
+# =============================================================================
 
 class LongMessageBox(QMessageBox):
 
@@ -191,9 +188,9 @@ class LongMessageBox(QMessageBox):
         self.adjustSize()
 
 
-################################################################################
-### Public API
-################################################################################
+# =============================================================================
+# Public API
+# =============================================================================
 
 
 _main_window: Optional[QWidget] = None

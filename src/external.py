@@ -69,10 +69,10 @@ def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIP
     return process
 
 
-################################################################################
-### FFMpeg
-### https://www.ffmpeg.org/documentation.html
-################################################################################
+# =============================================================================
+# FFMpeg
+# https://www.ffmpeg.org/documentation.html
+# =============================================================================
 
 def _require_ffmpeg() -> str:
     p = g_settings.ffmpeg_bin_path or os.path.join(_BIN_DIRECTORY, "ffmpeg", "ffmpeg.exe")
@@ -149,10 +149,10 @@ def calculate_audio_md5(audio_input: Union[str, bytes]) -> str:
     return process.stdout.decode("utf-8")
 
 
-################################################################################
-### PNGQuant
-### https://pngquant.org/
-################################################################################
+# =============================================================================
+# PNGQuant
+# https://pngquant.org/
+# =============================================================================
 
 def _require_pngquant() -> str:
     p = g_settings.pngquant_bin_path or os.path.join(_BIN_DIRECTORY, "pngquant", "pngquant.exe")
@@ -171,9 +171,9 @@ def compress_png_file(png_path: str) -> None:
     run_subprocess(cmd)
 
 
-################################################################################
-### WinRAR
-################################################################################
+# =============================================================================
+# WinRAR
+# =============================================================================
 
 def _require_winrar() -> str:
     p = g_settings.winrar_bin_path
@@ -225,10 +225,10 @@ def _add_rar(dstrar: str, srcfiles: list[str]) -> None:
     run_subprocess(cmd)
 
 
-################################################################################
-### libarchive
-### https://github.com/libarchive/libarchive/wiki/Examples
-################################################################################
+# =============================================================================
+# libarchive
+# https://github.com/libarchive/libarchive/wiki/Examples
+# =============================================================================
 
 def _require_libarchive() -> None:
     p = g_settings.libarchive_bin_path or os.path.join(_BIN_DIRECTORY, "libarchive", "archive.dll")
@@ -347,10 +347,10 @@ def archive_stats(dstarch: str) -> dict[str, os.stat_result]:
     return stats
 
 
-################################################################################
-### PostgreSQL
-### https://www.postgresql.org/docs/current/index.html
-################################################################################
+# =============================================================================
+# PostgreSQL
+# https://www.postgresql.org/docs/current/index.html
+# =============================================================================
 
 def _require_initdb() -> str:
     p = os.path.join(g_settings.pgsql_bin_path, "initdb.exe") or os.path.join(_BIN_DIRECTORY, "pgsql", "bin", "initdb.exe")
@@ -454,10 +454,10 @@ def pg_ctl_stop(pgdata: str, stopped_ok: bool = True) -> None:
     run_subprocess(cmd, encoding="utf-8")
 
 
-################################################################################
-### Windows
-### https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands
-################################################################################
+# =============================================================================
+# Windows
+# https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands
+# =============================================================================
 
 def open_in_explorer(path: str) -> None:
     """
@@ -476,9 +476,9 @@ def open_in_explorer(path: str) -> None:
     run_subprocess(cmd, check=False, shell=True)
 
 
-################################################################################
-### Extra
-################################################################################
+# =============================================================================
+# Extra
+# =============================================================================
 
 def calculate_rar_audio_md5(dstrar: str, filename: str) -> str:
     """
