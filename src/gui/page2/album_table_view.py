@@ -1,7 +1,10 @@
 import re
-from typing import Any
+import os
+import webbrowser
+from urllib.parse import quote
+from typing import Any, Optional, Union
 
-from PySide6.QtCore import QRect, QModelIndex, Qt, QObject, Signal, QMimeData
+from PySide6.QtCore import QRect, QModelIndex, Qt, QObject, Signal, QMimeData, QPersistentModelIndex
 from PySide6.QtGui import QPainter, QDragEnterEvent, QDropEvent, QAction, QPainterPath, QBrush, QFont
 from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptionViewItem, QTableView, QHeaderView,
                                QAbstractItemView, QStyle)
@@ -9,66 +12,59 @@ from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptio
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n
 from src.core.kanban import ResourceState, MetadataState
+from src.core.settings import g_settings
+from src.core.storage import dump_albums_to_toml
+from src.external import open_in_explorer
 from src.gui.app_context import app_context
 from src.gui.color_theme import current_theme
 from src.gui.components.custom_table_item_model import CustomTableItemModel
+from src.gui.main_window_notify import show_question_long_msg
 
 
 class AlbumTableItemModel(CustomTableItemModel):
 
-    LISTENED_BACKGROUND_QBRUSHES = QBrush(current_theme.LISTENED_BACKGROUND_COLOR)
-    LISTENED_FOREGROUND_QBRUSHES = QBrush(current_theme.LISTENED_FOREGROUND_COLOR)
+    _LISTENED_BACKGROUND_QBRUSHES = QBrush(current_theme.LISTENED_BACKGROUND_COLOR)
+    _LISTENED_FOREGROUND_QBRUSHES = QBrush(current_theme.LISTENED_FOREGROUND_COLOR)
 
-    def __init__(self, parent: QObject = None) -> None:
+    def setup_event(self) -> None:
+        app_context.pinned_ak_changed.connect(self.reset_model)
+
+    def __init__(self, parent: Optional[QObject] = None) -> None:
         super().__init__(parent)
 
         self.headers: list[str] = ["S", g_i18n.UI_20260101_112207, g_i18n.UI_20260101_112208, g_i18n.UI_20260101_112209]
 
+        self.setup_event()
+
     def reset_model(self) -> None:
-        # 声明重置模型
         self.beginResetModel()
 
-        # 默认 以 S 列 排序
+        # sort by State column by default
         self.sort_args = (0, Qt.SortOrder.DescendingOrder)
-        # 默认 无筛选
+        # no filter by default
         self.filters = {}
 
-        # 生成 layout_ps 、筛选、排序 
         self._apply_filters()
 
         self.endResetModel()
 
-    def data(self, index: QModelIndex, role: Qt.ItemDataRole = None) -> Any:
+    # ---------- override ----------
+
+    def data(self, index: Union[QModelIndex, QPersistentModelIndex], role: Optional[Qt.ItemDataRole] = None) -> Any:
         row, col = index.row(), index.column()
 
         if not index.isValid() or row >= len(self.layout_ps) or col >= len(self.headers):
             return None
 
         p = self.layout_ps[row]
+        tk = app_context.pinned_tk
 
-        # 前景
-        if role == Qt.ItemDataRole.ForegroundRole:
-            # 所有 track 都有 Mark 信息
-            if all(t.mark != TrackMark.UNKNOWN for t in app_context.current_tk.album_kanbans[p].album.tracks):
-                return self.LISTENED_FOREGROUND_QBRUSHES
- 
-        # 背景
-        if role == Qt.ItemDataRole.BackgroundRole:
-            # 所有 track 都有 Mark 信息
-            if all(t.mark != TrackMark.UNKNOWN for t in app_context.current_tk.album_kanbans[p].album.tracks):
-                return self.LISTENED_BACKGROUND_QBRUSHES
+        if app_context.render_mark and all(t.mark != TrackMark.UNKNOWN for t in tk.album_kanbans[p].album.tracks):
+            if role == Qt.ItemDataRole.ForegroundRole:
+                return self._LISTENED_FOREGROUND_QBRUSHES
+            if role == Qt.ItemDataRole.BackgroundRole:
+                return self._LISTENED_BACKGROUND_QBRUSHES
 
-        # 字体
-        if role == Qt.ItemDataRole.FontRole:
-            font = QFont()
-            # 无 links 字体 小一号 斜体
-            if not app_context.current_tk.album_kanbans[p].album.links:
-                font.setItalic(True)
-                font.setPointSize(font.pointSize() - 1)
-                return font
-            return font
-
-        # DisplayRole, EditRole
         if role in [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole]:
             return self._get_data(col, p)
 
@@ -80,50 +76,49 @@ class AlbumTableItemModel(CustomTableItemModel):
         if role == Qt.ItemDataRole.TextAlignmentRole and orientation == Qt.Orientation.Vertical:
             return Qt.AlignmentFlag.AlignLeft
 
+        p = self.layout_ps[section]
+        tk = app_context.pinned_tk
+
         if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Vertical:
-            if app_context.current_tk.album_kanbans[self.layout_ps[section]].is_favourite:
+            if tk.album_kanbans[p].is_favourite:
                 return f"🤍"
 
         return super().headerData(section, orientation, role)
 
-    def flags(self, index: QModelIndex) -> Qt.ItemFlag:
-        # S 列 只读
+    def flags(self, index: Union[QModelIndex, QPersistentModelIndex]) -> Qt.ItemFlag:
         if index.column() == 0:
             return Qt.ItemFlag.NoItemFlags
         
-        # 允许 拖入
         return (Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
                 | Qt.ItemFlag.ItemIsDropEnabled)
 
-    def setData(self, index: QModelIndex, value: Any, role: Qt.ItemDataRole = Qt.ItemDataRole.EditRole) -> bool:
+    def setData(self, index: Union[QModelIndex, QPersistentModelIndex], value: Any, role: Qt.ItemDataRole = Qt.ItemDataRole.EditRole) -> bool:
         row, col = index.row(), index.column()
 
         if not index.isValid() or row >= len(self.layout_ps) or col >= len(self.headers):
             return False
 
-        # 仅响应 EditRole
         if role != Qt.ItemDataRole.EditRole:
             return False
 
-        # 转字符串
         value = str(value)
 
-        # 更新数据
         p = self.layout_ps[row]
-        old_hash = hash(app_context.current_tk.album_kanbans[p].album)
+        tk = app_context.pinned_tk
+
+        old_hash = hash(tk.album_kanbans[p].album)
 
         if col == 1:
-            app_context.current_tk.album_kanbans[p].album.album = value
+            tk.album_kanbans[p].album.album = value
         if col == 2:
-            app_context.current_tk.album_kanbans[p].album.catalognumber = value
+            tk.album_kanbans[p].album.catalognumber = value
         if col == 3:
-            app_context.current_tk.album_kanbans[p].album.date = value
+            tk.album_kanbans[p].album.date = value
 
-        if old_hash == hash(app_context.current_tk.album_kanbans[p].album):
+        if old_hash == hash(tk.album_kanbans[p].album):
             return False
 
-        # 刷新看板 刷新视图
-        app_context.current_tk.album_kanbans[p].clear_cache()
+        tk.album_kanbans[p].clear_cache()
         self.dataChanged.emit(index.siblingAtColumn(0), index, [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole])
         return True
 
@@ -132,29 +127,22 @@ class AlbumTableItemModel(CustomTableItemModel):
     def supportedDropActions(self) -> Qt.DropAction:
         return Qt.DropAction.CopyAction | Qt.DropAction.MoveAction
     
-    def canDropMimeData(self, data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: QModelIndex) \
+    def canDropMimeData(self, data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: Union[QModelIndex, QPersistentModelIndex]) \
             -> bool:
         return True
 
     def set_filter(self, column: int, text: str) -> None:
-        if not app_context.current_tk:
+        if not app_context.pinned_tk:
             return
         super().set_filter(column, text)
 
-    def _apply_sort(self) -> None:
-        column, order = self.sort_args
-        l1 = [p for p in self.layout_ps if app_context.current_tk.album_kanbans[p].album.links]
-        l2 = [p for p in self.layout_ps if not app_context.current_tk.album_kanbans[p].album.links]
-        l1.sort(key=lambda p: self._get_sort_data(column, p), reverse=(order == Qt.SortOrder.DescendingOrder))
-        l2.sort(key=lambda p: self._get_sort_data(column, p), reverse=(order == Qt.SortOrder.DescendingOrder))
-        self.layout_ps = l1 + l2
-
     def _apply_filters(self) -> None:
+        tk = app_context.pinned_tk
         self.layout_ps = []
-        if not app_context.current_tk:
+        if not tk:
             return
         
-        for p in range(len(app_context.current_tk.album_kanbans)):
+        for p in range(len(tk.album_kanbans)):
             is_match = True
             for c, obj in self.filters.items():
                 if isinstance(obj, re.Pattern):
@@ -162,52 +150,61 @@ class AlbumTableItemModel(CustomTableItemModel):
                 else:
                     t, pat = obj, None
                 data = self._get_data(c, p)
-                # 全字包含 或 正则匹配
+                # including or match
                 if not (t.lower() in data.lower() or (pat and pat.search(data, re.IGNORECASE))):
                     is_match = False
             if is_match:
                 self.layout_ps.append(p)
 
-        # 应用排序
         self._apply_sort()
+
+    def _apply_sort(self) -> None:
+        if not self.layout_ps:
+            return
+
+        column, order = self.sort_args
+        self.layout_ps.sort(key=lambda p: self._get_sort_data(column, p), reverse=(order == Qt.SortOrder.DescendingOrder))
 
     # ---------- helpers ----------
 
-    def _get_data(self, col: int, p: int) -> str:
+    def _get_data(self, col: int, p: int) -> Any:
+        tk = app_context.pinned_tk
         if col == 0:
-            return (app_context.current_tk.album_kanbans[p].resource_state, 
-                    app_context.current_tk.album_kanbans[p].metadata_state)
+            return (tk.album_kanbans[p].resource_state, 
+                    tk.album_kanbans[p].metadata_state)
         elif col == 1:
-            return app_context.current_tk.album_kanbans[p].album.album
+            return tk.album_kanbans[p].album.album
         elif col == 2:
-            return app_context.current_tk.album_kanbans[p].album.catalognumber
+            return tk.album_kanbans[p].album.catalognumber
         elif col == 3:
-            return app_context.current_tk.album_kanbans[p].album.date
-        # 轨道标题数据
+            return tk.album_kanbans[p].album.date
+        # track titles join text for filter
         elif col == 100:
-            return "|".join(t.title for t in app_context.current_tk.album_kanbans[p].album.tracks)
+            return "|".join(t.title for t in tk.album_kanbans[p].album.tracks)
 
     def _get_sort_data(self, col: int, p: int) -> str:
         if col == 0:
             return self._get_data(col, p)
-        # 字符串 不区分 大小写
         return self._get_data(col, p).lower().strip()
 
 
 class AlbumStateItemDelegate(QStyledItemDelegate):
     """
-    根据 ResourceState 绘制不同颜色，根据 MetadataState 绘制不同圆心角的扇形。
+    Draw different colors according to `ResourceState`, 
+    and draw sectors with different central angles according to `MetadataState`.
     """
 
-    RESOURCE_STATE_COLORS = {
+    _RESOURCE_STATE_COLORS = {
         ResourceState.LOSSLESS: current_theme.LOSSLESS_COLOR,
         ResourceState.LOSSY: current_theme.LOSSY_COLOR,
         ResourceState.PARTIAL: current_theme.PARTIAL_COLOR,
         ResourceState.MISSING: current_theme.MISSING_COLOR,
     }
 
-    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
-        # 绘制背景
+    # ----------override ----------
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: Union[QModelIndex, QPersistentModelIndex]) -> None:
+        # draw background
         if option.state & QStyle.StateFlag.State_Selected:
             painter.fillRect(option.rect, option.palette.highlight())
         elif (bg := index.data(Qt.ItemDataRole.BackgroundRole)):
@@ -216,8 +213,7 @@ class AlbumStateItemDelegate(QStyledItemDelegate):
         painter.save()
         rs, ms = index.data(Qt.ItemDataRole.DisplayRole)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(self.RESOURCE_STATE_COLORS[rs])
-        # 抗锯齿
+        painter.setBrush(self._RESOURCE_STATE_COLORS[rs])
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         
         rect: QRect = option.rect
@@ -231,8 +227,8 @@ class AlbumStateItemDelegate(QStyledItemDelegate):
         path = QPainterPath()
         path.moveTo(center)
 
-        # 五种元数据状态 平分 360 度
-        # 正下方开始 顺时针旋转
+        # 360 degrees are divided equally to five metadata states
+        # rotate clockwise from directly below
         ms = ms & ~MetadataState.COVER_EXIST
         path.arcTo(left, top, diameter, diameter, 252, -(bin(ms).count("1")*72))
         path.lineTo(center)
@@ -247,70 +243,58 @@ class AlbumTableView(QTableView):
 
     paths_dropped = Signal(list)
 
-    action_delete_clicked = Signal()
-    action_locate_clicked = Signal()
-    action_search_cover_clicked = Signal()
-
     def setup_event(self) -> None:
-        """初始化 事件"""
-        # 布局变化时 选择第一行
+        # item_model event
         self.item_model.layoutChanged.connect(lambda: self.hightlight_row(0))
+        self.item_model.modelReset.connect(lambda: self.hightlight_row(0))
+        # self event
+        self.selectionModel().selectionChanged.connect(self._on_selection_changed)
+        self.item_model.dataChanged.connect(app_context.timer_save_pinned_tk_mdf.start)
 
     def setup_context_menu(self) -> None:
-        """初始化 右键菜单"""
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
         action = QAction(g_i18n.UI_20260101_112227, self)
-        action.triggered.connect(self.action_delete_clicked.emit)
+        action.triggered.connect(self._action_delete_albums)
         self.addAction(action)
         action = QAction(g_i18n.UI_20260101_112228, self)
-        action.triggered.connect(self.action_locate_clicked.emit)
+        action.triggered.connect(self._action_locate_album)
         self.addAction(action)
         action = QAction(g_i18n.UI_20260101_112229, self)
-        action.triggered.connect(self.action_search_cover_clicked.emit)
+        action.triggered.connect(self._action_search_covers)
         self.addAction(action)
 
-    def __init__(self, parent: QWidget = None) -> None:
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
 
-        # 设置模型
         self.item_model = AlbumTableItemModel(self)
         self.setModel(self.item_model)
-
         self.setItemDelegateForColumn(0, AlbumStateItemDelegate(self))
 
-        # 表格无边框
         self.setShowGrid(False)
         self.setFrameShape(QFrame.Shape.NoFrame)
-        # 可编辑
         self.setEditTriggers(QTableView.EditTrigger.DoubleClicked)
-        # 行选择
         self.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
-        # 可排序
         self.setSortingEnabled(True)
-        # 条目滚动 提高性能
         self.setVerticalScrollMode(QTableView.ScrollMode.ScrollPerItem)
-        # 隐藏水平滚动条
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        # 允许拖入
         self.setAcceptDrops(True)
         self.setDragDropMode(QAbstractItemView.DragDropMode.DropOnly)
         self.setDropIndicatorShown(True)
 
-        # 字体高度
         fh = self.fontMetrics().height()
 
         font = self.font()
         font.setPointSize(font.pointSize()+1)
         self.setFont(font)
 
-        # 设置行
+        # vertical header
         header = self.verticalHeader()
         header.setDefaultSectionSize(fh)
         header.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
         header.setSectionsClickable(False)
         header.setFrameShape(QFrame.Shape.NoFrame)
         
-        # 设置列
+        # horizontal header
         header = self.horizontalHeader()
         column_widths = [fh*1.5, 0, fh*7, fh*6]
         [self.setColumnWidth(i, w) for i, w in enumerate(column_widths)]
@@ -321,34 +305,33 @@ class AlbumTableView(QTableView):
         self.setup_context_menu()
 
     def get_selected_ps(self) -> list[int]:
-        # selectedIndexes 以索引为单位，一行多个
+        """
+        Get date pointers corresponding to the selected line.
+        """
         rows = list(sorted(set(i.row() for i in self.selectedIndexes())))
-        # 原始数据行指针
         ps = [self.item_model.layout_ps[r] for r in rows]
         return ps
 
-    def hightlight_row(self, row: int | None) -> None:
+    def hightlight_row(self, row: Optional[int]) -> None:
         """
-        高亮聚焦行。
+        Select and scroll to the row.
         """
         if row is None:
             return
         
         self.clearSelection()
-        
+
         if not (0 <= row < self.item_model.rowCount()):
             return
-        
-        # table 选中行
+
         self.selectRow(row)
         ix = self.item_model.createIndex(row, 1)
         self.setCurrentIndex(ix)
         self.scrollTo(ix, QTableView.ScrollHint.PositionAtCenter)
 
-    # ---------- event override ----------
+    # ----------override ----------
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        # 拖入内容时 激活窗口
         self.activateWindow()
         event.acceptProposedAction()
 
@@ -357,3 +340,63 @@ class AlbumTableView(QTableView):
         self.paths_dropped.emit(paths)
         event.acceptProposedAction()
 
+    # ---------- event callbacks ----------
+
+    def _on_selection_changed(self, *args, **kwargs) -> None:
+        ps = self.get_selected_ps()
+        if len(ps) != 1:
+            return
+
+        app_context.pinned_ak_p = ps[0]
+
+    def _action_delete_albums(self) -> None:
+        tk = app_context.pinned_tk
+        if not tk:
+            return
+
+        ps = self.get_selected_ps()
+        if not ps:
+            return
+
+        if not show_question_long_msg(g_i18n.UI_20260404_090301.format(len(ps))):
+            return
+
+        remain_albums = [ak.album for i, ak in enumerate(tk.album_kanbans) if i not in ps]
+        dump_albums_to_toml(remain_albums, tk.theme_metadata_file)
+        tk.reload()
+
+        app_context.pinned_tk_changed.emit()
+
+    def _action_locate_album(self) -> None:
+        tk = app_context.pinned_tk
+        if not tk:
+            return
+
+        ps = self.get_selected_ps()
+        if not ps:
+            return
+
+        p = ps[0]
+        if os.path.isfile(tk.album_kanbans[p].album_archive):
+            open_in_explorer(tk.album_kanbans[p].album_archive)
+        else:
+            open_in_explorer(tk.album_kanbans[p].album_dir)
+
+    def _action_search_covers(self) -> None:
+        tk = app_context.pinned_tk
+        if not tk:
+            return
+
+        ps = self.get_selected_ps()
+        if not ps:
+            return
+
+        sources = g_settings.cov_sources
+        country = g_settings.cov_country
+
+        for p in ps:
+            album = quote(tk.album_kanbans[p].album.album)
+            url = f"https://www.google.com/search?q={album}&udm=2"
+            webbrowser.open(url)
+            url = f"https://covers.musichoarders.xyz/?sources={sources}&country={country}&album={album}"
+            webbrowser.open(url)

@@ -1,3 +1,5 @@
+from typing import Optional
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QShortcut, QIcon
 from PySide6.QtWidgets import QWidget, QPushButton, QVBoxLayout, QStackedWidget
@@ -68,7 +70,7 @@ class MainWindow(QWidget):
         # F5 键 重新加载看板
         QShortcut(Qt.Key.Key_F5, self, activated=self._reload_kanban)
 
-    def __init__(self, parent: QWidget = None) -> None:
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.setup_ui()
         self.setup_event()
@@ -77,7 +79,7 @@ class MainWindow(QWidget):
         self.page2.reset_view_model()
         self.page3.reset_view_model()
 
-    # ---------- event override ----------
+    # ----------override ----------
 
     def resizeEvent(self, event) -> None:
         self._set_btns_geometry()
@@ -114,8 +116,8 @@ class MainWindow(QWidget):
     @with_busy_cursor
     def _change_page(self, index: int) -> None:
         # 切换至 page1 时 刷新当前主题看板缓存
-        if index == 0 and app_context.current_tk_p is not None:
-            app_context.current_tk.clear_cache()
+        if index == 0 and app_context.pinned_tk_p is not None:
+            app_context.pinned_tk.clear_cache()
         self.stack.setCurrentIndex(index)
         self._set_btns_geometry()
         # 切换页面 聚焦 view
@@ -126,7 +128,7 @@ class MainWindow(QWidget):
     def _on_current_tk_changed(self) -> None:
         self.page2.reset_view_model()
         self.page3.reset_view_model()
-        self.setWindowTitle(f"KanBan - {app_context.current_tk.theme_name}")
+        self.setWindowTitle(f"KanBan - {app_context.pinned_tk.theme_name}")
 
     def _on_menu_btn_clicked(self) -> None:
         page = [self.page1, self.page2, self.page3][self.stack.currentIndex()]

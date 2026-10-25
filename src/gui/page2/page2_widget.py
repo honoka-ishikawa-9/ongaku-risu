@@ -3,7 +3,7 @@ import os
 import shutil
 import webbrowser
 from pathlib import Path
-from urllib.parse import quote
+from typing import Optional
 
 import pyperclip
 from PySide6.QtCore import Qt, QTimer
@@ -30,7 +30,6 @@ from src.utils import convert_to_png, PILLOW_IMG_EXTS
 class Page2Widget(QWidget):
 
     def setup_ui(self) -> None:
-        """初始化 UI"""
         grid_layout = QGridLayout()
         self.setLayout(grid_layout)
         grid_layout.setSpacing(1)
@@ -67,42 +66,22 @@ class Page2Widget(QWidget):
         self.cover_label = CoverLabel(self)
 
     def setup_event(self) -> None:
-        """初始化 事件"""
-        # 搜索框
+        # search field event
         self.album_field.textChanged.connect(lambda t: self.album_table_view.item_model.set_filter(1, t))
         self.catno_field.textChanged.connect(lambda t: self.album_table_view.item_model.set_filter(2, t))
         self.date_field.textChanged.connect(lambda t: self.album_table_view.item_model.set_filter(3, t))
         self.track_field.textChanged.connect(lambda t: self.album_table_view.item_model.set_filter(100, t))
-        # album_table_view 布局变化时
-        self.album_table_view.item_model.layoutChanged.connect(self.track_table_view.item_model.reset_album_kanban)
-        self.album_table_view.item_model.layoutChanged.connect(lambda: self.album_table_view.hightlight_row(0))
-        self.album_table_view.selectionModel().selectionChanged.connect(self._on_album_view_selected)
-        # view 拖入路径
+        # drop event
         self.album_table_view.paths_dropped.connect(self._on_paths_dropped)
         self.track_table_view.paths_dropped.connect(self._on_paths_dropped)
-        # view 右键菜单动作
-        self.track_table_view.action_copy_filename_clicked.connect(self._action_copy_track_filename)
-        self.album_table_view.action_delete_clicked.connect(self._action_delete)
-        self.album_table_view.action_locate_clicked.connect(self._action_locate)
-        self.album_table_view.action_search_cover_clicked.connect(self._action_search_cover)
-        # view 编辑数据
-        self.track_table_view.item_model.dataChanged.connect(self._save_mdf_timer.start)
-        self.album_table_view.item_model.dataChanged.connect(self._save_mdf_timer.start)
-        # cover_label 输入封面
+        # cover_label event
         self.cover_label.image_pasted.connect(self._on_image_pasted)
-        # link_box 输入链接
-        self.link_box.link_added.connect(self._save_mdf_timer.start)
 
     def setup_shortcut(self) -> None:
-        """初始化 快捷键"""
-        # Esc 键 重置搜索
-        QShortcut(Qt.Key.Key_Escape, self, activated=
-            lambda: [x.clear() for x in [self.album_field, self.catno_field, self.date_field, self.track_field]])
-        # ~ 键 调节封面透明度
-        QShortcut(Qt.Key.Key_QuoteLeft, self, activated=self.cover_label.change_opacity)
+        QShortcut(Qt.Key.Key_Escape, self, lambda: [x.clear() for x in [self.album_field, self.catno_field, self.date_field, self.track_field]])
+        QShortcut(Qt.Key.Key_QuoteLeft, self, self.cover_label.change_opacity)
 
     def setup_menu(self) -> None:
-        """初始化 浮窗菜单"""
         self.menu = QMenu(self)
         action = QAction(g_i18n.UI_20260403_082000, self)
         action.triggered.connect(self._action_edit)
@@ -111,15 +90,8 @@ class Page2Widget(QWidget):
         action.triggered.connect(self._action_copy_metadata_filepath)
         self.menu.addAction(action)
 
-    def __init__(self, parent: QWidget = None) -> None:
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
-
-        # 保存元数据文件 防抖定时器 10 秒
-        self._save_mdf_timer = QTimer(self)
-        self._save_mdf_timer.setSingleShot(True)
-        self._save_mdf_timer.setInterval(10000)
-        self._save_mdf_timer.timeout.connect(lambda: [show_toast_msg(g_i18n.UI_20251231_180010), 
-                                                  with_busy_cursor(app_context.current_tk.save_metadata_file)()])
 
         self.setup_ui()
         self.setup_event()
@@ -129,10 +101,6 @@ class Page2Widget(QWidget):
     def reset_view_model(self) -> None:
         # 清空搜索框
         [x.clear() for x in [self.album_field, self.catno_field, self.date_field, self.track_field]]
-        self.cover_label.reload_cover(None)
-        self.album_table_view.item_model.reset_model()
-        self.track_table_view.item_model.reset_album_kanban(None)
-        self.album_table_view.hightlight_row(0)
 
     # ---------- event callbacks ----------
 
@@ -147,96 +115,21 @@ class Page2Widget(QWidget):
         self.album_table_view.viewport().update()
         self.cover_label.reload_cover(self.cover_label.album_kanban)
 
-    def _on_album_view_selected(self, *args, **kwargs) -> None:
-        ps = self.album_table_view.get_selected_ps()
-        if not ps:
-            return
-
-        # 多选行时不更新
-        if len(ps) > 1:
-            return
-
-        # 更新组件
-        album_kanban = app_context.current_tk.album_kanbans[ps[0]]
-        self.track_table_view.item_model.reset_album_kanban(album_kanban)
-        self.cover_label.reload_cover(album_kanban)
-        self.link_box.set_album_kanban(album_kanban)
-
-    def _action_copy_track_filename(self) -> None:
-        """
-        复制 track 文件名。
-        """
-        if not self.track_table_view.item_model.album_kanban:
-            return
-        ps = self.track_table_view.get_selected_ps()
-        filenames = track_stemnames(self.track_table_view.item_model.album_kanban.album)
-        text = "\n".join(filenames[p] for p in ps)
-        pyperclip.copy(text)
-
     def _action_edit(self) -> None:
         """
         打开 主题 元数据文件。
         """
-        if not app_context.current_tk:
+        if not app_context.pinned_tk:
             return
-        os.startfile(app_context.current_tk.theme_metadata_file)
+        os.startfile(app_context.pinned_tk.theme_metadata_file)
 
     def _action_copy_metadata_filepath(self) -> None:
         """
         复制 主题 元数据文件路径。
         """
-        if not app_context.current_tk:
+        if not app_context.pinned_tk:
             return
-        pyperclip.copy(app_context.current_tk.theme_metadata_file)
-
-    def _action_delete(self) -> None:
-        """
-        删除所选 album 。
-        """
-        if not app_context.current_tk:
-            return
-        ps = self.album_table_view.get_selected_ps()
-        if not ps:
-            return
-        if not show_question_long_msg(g_i18n.UI_20260404_090301.format(len(ps))):
-            return
-        app_context.current_tk.album_kanbans = [ak for i, ak in enumerate(app_context.current_tk.album_kanbans) 
-                                           if i not in ps]
-        app_context.current_tk.save_metadata_file()
-        self.reset_view_model()
-
-    def _action_locate(self) -> None:
-        """
-        打开所选 album 的资源位置。
-        """
-        if not app_context.current_tk:
-            return
-        ps = self.album_table_view.get_selected_ps()
-        if not ps:
-            return
-        p = ps[0]
-        if os.path.isfile(app_context.current_tk.album_kanbans[p].album_archive):
-            open_in_explorer(app_context.current_tk.album_kanbans[p].album_archive)
-        else:
-            open_in_explorer(app_context.current_tk.album_kanbans[p].album_dir)
-
-    def _action_search_cover(self) -> None:
-        """
-        搜索所选 album 的封面。
-        """
-        if not app_context.current_tk:
-            return
-        
-        sources = g_settings.cov_sources
-        country = g_settings.cov_country
-
-        ps = self.album_table_view.get_selected_ps()
-        for p in ps:
-            album = quote(app_context.current_tk.album_kanbans[p].album.album)
-            url = f"https://www.google.com/search?q={album}&udm=2"
-            webbrowser.open(url)
-            url = f"https://covers.musichoarders.xyz/?sources={sources}&country={country}&album={album}"
-            webbrowser.open(url)
+        pyperclip.copy(app_context.pinned_tk.theme_metadata_file)
 
     def _on_paths_dropped(self, paths: list[str]) -> None:
         """
@@ -249,7 +142,7 @@ class Page2Widget(QWidget):
             return
 
         paths: list[Path] = list(map(Path, paths))
-        aks: list[AlbumKanban] = [app_context.current_tk.album_kanbans[p] for p in ps]
+        aks: list[AlbumKanban] = [app_context.pinned_tk.album_kanbans[p] for p in ps]
 
         # 是否添加了新的 track 信息
         _add_track = False
@@ -270,7 +163,7 @@ class Page2Widget(QWidget):
             # 刷新看板 更新视图
             [ak.clear_cache() for ak in aks]
             self.album_table_view.viewport().update()
-            _add_track and self.track_table_view.item_model.reset_album_kanban(aks[0])
+            _add_track and self.track_table_view.item_model.reset_model(aks[0])
             return
 
         exts = set(p.suffix.lower() for p in paths)
@@ -313,7 +206,7 @@ class Page2Widget(QWidget):
             [ak.clear_cache() for ak in aks]
             self.album_table_view.viewport().update()
             if _add_track:
-                self.track_table_view.item_model.reset_album_kanban(aks[0])
+                self.track_table_view.item_model.reset_model(aks[0])
             else:
                 self.track_table_view.viewport().update()
             return

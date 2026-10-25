@@ -8,11 +8,9 @@ from PySide6.QtGui import (QPixmap, QPainter, QColor, QPaintEvent, QBrush, QShor
                            QGuiApplication, QFont)
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QLabel, QWidget
 
-from src.core.i18n import g_i18n
-from src.core.kanban import AlbumKanban, MetadataState
+from src.core.kanban import MetadataState
 from src.gui.app_context import app_context
 from src.gui.helpers import with_busy_cursor
-from src.gui.main_window_notify import show_toast_msg
 
 _OPACITY_CYCLE = itertools.cycle([0.2, 1, 0])
 
@@ -20,6 +18,12 @@ _OPACITY_CYCLE = itertools.cycle([0.2, 1, 0])
 class CoverLabel(QLabel):
 
     image_pasted = Signal(bytes)
+
+    def setup_event(self) -> None:
+        app_context.pinned_ak_changed.connect(self._on_current_ak_changed)
+
+    def setup_shortcut(self) -> None:
+        QShortcut(QKeySequence("Ctrl+V"), self, activated=self._on_image_pasted)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -40,42 +44,31 @@ class CoverLabel(QLabel):
         # listen to parent's event
         parent is not None and parent.installEventFilter(self)
 
-        QShortcut(QKeySequence("Ctrl+V"), self, activated=self._on_image_pasted)
-
-    def reload_cover(self) -> None:
-        self.pix, self.scaled_pix, self.image_info = None, None, None
-
-        # 不/半透明时 加载封面
-        if album_kanban and (album_kanban.metadata_state & MetadataState.COVER_EXIST) and self.opacity:
-            self._load_cover()
-
-        self._set_geometry()
-
-        self.update()
+        self.setup_shortcut()
+        self.setup_event()
 
     def change_opacity(self) -> None:
         self.opacity = next(_OPACITY_CYCLE)
 
         self.opacity_effect.setOpacity(self.opacity)
 
-        # 不透明时 拦截鼠标事件，半/透明时 鼠标事件透传
         if self.opacity == 1:
             self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, False)
         else:
             self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
 
-        # 切换 不/半透明时 加载封面
-        if self.album_kanban and (self.album_kanban.metadata_state & MetadataState.COVER_EXIST) and self.opacity and self.pix is None:
+        # change to translucent/opaque
+        ak = app_context.pinned_ak
+        if self.opacity and self.pix is None and ak and (ak.metadata_state & MetadataState.COVER_EXIST):
             self._load_cover()
             self._set_geometry()
 
         self.update()
-        show_toast_msg(g_i18n.UI_20251224_210500.format(self.opacity))
 
-    # ---------- event override ----------
+    # ----------override ----------
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
-        # 父控件大小变化时，更新布局
+        # update geometry following parent
         if obj == self.parent():
             if event.type() in (QEvent.Type.Resize, QEvent.Type.Move):
                 self._set_geometry()
@@ -84,14 +77,13 @@ class CoverLabel(QLabel):
     def paintEvent(self, event: QPaintEvent) -> None:
         super().paintEvent(event)
 
-        if not self.album_kanban:
+        if not app_context.pinned_ak:
             return
-        
+
         margin = 5
         text_rect = self.rect().adjusted(margin, margin, -margin, -margin)
         painter = QPainter(self)
 
-        # 有封面 不透明 时
         if self.pix and self.opacity == 1:
             painter.drawPixmap(0, 0, self.scaled_pix)
 
@@ -109,7 +101,6 @@ class CoverLabel(QLabel):
             painter.setFont(font)
             painter.drawText(text_rect, text_flags, self.image_info)
 
-        # 无封面 不透明 时
         elif not self.pix and self.opacity == 1:
             painter.fillRect(self.rect(), QColor(200, 200, 200))
             brush = QBrush(QColor(100, 100, 100), Qt.BrushStyle.FDiagPattern)
@@ -123,16 +114,24 @@ class CoverLabel(QLabel):
                              Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, 
                              "Ctrl + V to paste image")
 
-        # 有封面 半透明 时
         elif self.pix and self.opacity == 0.2:
             painter.drawPixmap(0, 0, self.scaled_pix)
 
-        # 其余情况
         else:
-            # 空白
             pass
 
     # ---------- event callbacks ----------
+
+    def _on_current_ak_changed(self) -> None:
+        self.pix, self.scaled_pix, self.image_info = None, None, None
+
+        ak = app_context.pinned_ak
+        if self.opacity and ak and (ak.metadata_state & MetadataState.COVER_EXIST):
+            self._load_cover()
+
+        self._set_geometry()
+
+        self.update()
 
     @with_busy_cursor
     def _on_image_pasted(self) -> None:
@@ -156,7 +155,7 @@ class CoverLabel(QLabel):
     def _load_cover(self) -> None:
         self.pix = QPixmap()
         self.scaled_pix = None
-        cover_bytes = app_context.current_ak.read_path_bytes(app_context.current_ak.cover_path)
+        cover_bytes = app_context.pinned_ak.read_path_bytes(app_context.pinned_ak.cover_path)
         self.pix.loadFromData(cover_bytes)
 
         with Image.open(BytesIO(cover_bytes)) as img:
@@ -171,7 +170,7 @@ class CoverLabel(QLabel):
         parent: QWidget = self.parent()
 
         if self.pix:
-            # 仅在需要时缩放封面
+            # scale pix
             if not self.scaled_pix or (self.scaled_pix.width() != parent.width() and self.scaled_pix.height() != parent.height()):
                 self.scaled_pix = self.pix.scaled(parent.size(), 
                                                 Qt.AspectRatioMode.KeepAspectRatio, 

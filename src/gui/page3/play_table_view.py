@@ -24,7 +24,7 @@ class PlayTableItemModel(CustomTableItemModel):
     LISTENED_BACKGROUND_QBRUSHES = QBrush(current_theme.LISTENED_BACKGROUND_COLOR)
     LISTENED_FOREGROUND_QBRUSHES = QBrush(current_theme.LISTENED_FOREGROUND_COLOR)
 
-    def __init__(self, parent: QObject = None) -> None:
+    def __init__(self, parent: Optional[QObject] = None) -> None:
         super().__init__(parent)
 
         self.headers: list[str] = [g_i18n.UI_20260101_112211, g_i18n.UI_20260101_112210, g_i18n.UI_20260101_112212, 
@@ -40,8 +40,8 @@ class PlayTableItemModel(CustomTableItemModel):
         self.beginResetModel()
 
         self.kanban_ij = [(i, j) 
-                          for i, ak in enumerate(app_context.current_tk.album_kanbans)
-                          for j, t in enumerate(ak.album.tracks)] if app_context.current_tk else []
+                          for i, ak in enumerate(app_context.pinned_tk.album_kanbans)
+                          for j, t in enumerate(ak.album.tracks)] if app_context.pinned_tk else []
         self.playing_ij = None
 
         # 默认 以 Title 列 排序
@@ -54,13 +54,13 @@ class PlayTableItemModel(CustomTableItemModel):
 
         self.endResetModel()
 
-    def playing_row(self) -> int | None:
+    def get_row_of_playing_ij(self) -> Optional[int]:
         row = next((r for r, p in enumerate(self.layout_ps) if self.kanban_ij[p] == self.playing_ij), None)
         return row
 
-    # ---------- event override ----------
+    # ----------override ----------
 
-    def data(self, index: QModelIndex, role: Qt.ItemDataRole = None) -> Any:
+    def data(self, index: Union[QModelIndex, QPersistentModelIndex], role: Optional[Qt.ItemDataRole] = None) -> Any:
         row, col = index.row(), index.column()
 
         if not index.isValid() or row >= len(self.layout_ps) or col >= len(self.headers):
@@ -72,15 +72,15 @@ class PlayTableItemModel(CustomTableItemModel):
         if role == Qt.ItemDataRole.ForegroundRole:
             # Size 列 资源状态
             if col == 0:
-                return self.RESOURCE_STATE_QBRUSHS[app_context.current_tk.album_kanbans[i].track_resource_states[j]]
+                return self.RESOURCE_STATE_QBRUSHS[app_context.pinned_tk.album_kanbans[i].track_resource_states[j]]
             # 已有 Mark 信息
-            if app_context.current_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
+            if app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
                 return self.LISTENED_FOREGROUND_QBRUSHES
  
         # 背景
         if role == Qt.ItemDataRole.BackgroundRole:
             # 已有 Mark 信息
-            if app_context.current_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
+            if app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
                 return self.LISTENED_BACKGROUND_QBRUSHES
 
         # 文本对齐
@@ -111,14 +111,14 @@ class PlayTableItemModel(CustomTableItemModel):
 
         return super().headerData(section, orientation, role)
 
-    def flags(self, index: QModelIndex) -> Qt.ItemFlag:
+    def flags(self, index: Union[QModelIndex, QPersistentModelIndex]) -> Qt.ItemFlag:
         # Size 列 不可编辑
         if index.column() == 0:
             return Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
         
         return super().flags(index)
 
-    def setData(self, index: QModelIndex, value: Any, role: Qt.ItemDataRole = Qt.ItemDataRole.EditRole) -> bool:
+    def setData(self, index: Union[QModelIndex, QPersistentModelIndex], value: Any, role: Qt.ItemDataRole = Qt.ItemDataRole.EditRole) -> bool:
         row, col = index.row(), index.column()
 
         if not index.isValid() or row >= len(self.layout_ps) or col >= len(self.headers):
@@ -130,29 +130,29 @@ class PlayTableItemModel(CustomTableItemModel):
 
         # 更新数据
         i, j = self.kanban_ij[self.layout_ps[row]]
-        old_hash = hash(app_context.current_tk.album_kanbans[i].album)
+        old_hash = hash(app_context.pinned_tk.album_kanbans[i].album)
 
         if col == 1:
-            app_context.current_tk.album_kanbans[i].album.tracks[j].title = value
+            app_context.pinned_tk.album_kanbans[i].album.tracks[j].title = value
         elif col == 2:
-            app_context.current_tk.album_kanbans[i].album.tracks[j].artist = value
+            app_context.pinned_tk.album_kanbans[i].album.tracks[j].artist = value
         elif col == 3:
-            app_context.current_tk.album_kanbans[i].album.album = value
+            app_context.pinned_tk.album_kanbans[i].album.album = value
         elif col == 4:
-            app_context.current_tk.album_kanbans[i].album.date = value
+            app_context.pinned_tk.album_kanbans[i].album.date = value
         elif col == 5:
-            app_context.current_tk.album_kanbans[i].album.tracks[j].mark = int(value)
+            app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark = int(value)
 
-        if old_hash == hash(app_context.current_tk.album_kanbans[i].album):
+        if old_hash == hash(app_context.pinned_tk.album_kanbans[i].album):
             return False
 
         # 刷新看板 刷新视图
-        app_context.current_tk.album_kanbans[i].clear_cache()
+        app_context.pinned_tk.album_kanbans[i].clear_cache()
         self.dataChanged.emit(index, index, [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole])
         return True
 
     def set_filter(self, column: int, text: str) -> None:
-        if not app_context.current_tk:
+        if not app_context.pinned_tk:
             return
         super().set_filter(column, text)
 
@@ -164,7 +164,7 @@ class PlayTableItemModel(CustomTableItemModel):
 
     def _apply_filters(self) -> None:
         self.layout_ps = []
-        if not app_context.current_tk:
+        if not app_context.pinned_tk:
             return
 
         for p, (i, j) in enumerate(self.kanban_ij):
@@ -188,19 +188,19 @@ class PlayTableItemModel(CustomTableItemModel):
 
     def _get_data(self, col: int, i: int, j: int) -> Any:
         if col == 0:
-            stat = app_context.current_tk.album_kanbans[i].track_file_stats[j]
+            stat = app_context.pinned_tk.album_kanbans[i].track_file_stats[j]
             size = "{:.2f} MiB".format(stat.st_size / 1024 / 1024) if stat else ""
             return size
         elif col == 1:
-            return app_context.current_tk.album_kanbans[i].album.tracks[j].title
+            return app_context.pinned_tk.album_kanbans[i].album.tracks[j].title
         elif col == 2:
-            return app_context.current_tk.album_kanbans[i].album.tracks[j].artist
+            return app_context.pinned_tk.album_kanbans[i].album.tracks[j].artist
         elif col == 3:
-            return app_context.current_tk.album_kanbans[i].album.album
+            return app_context.pinned_tk.album_kanbans[i].album.album
         elif col == 4:
-            return app_context.current_tk.album_kanbans[i].album.date
+            return app_context.pinned_tk.album_kanbans[i].album.date
         elif col == 5:
-            return app_context.current_tk.album_kanbans[i].album.tracks[j].mark
+            return app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark
 
 
 class PlayTableView(QTableView):
@@ -278,7 +278,7 @@ class PlayTableView(QTableView):
         self.setup_event()
         self.setup_context_menu()
 
-    def hightlight_row(self, row: int | None) -> None:
+    def hightlight_row(self, row: Optional[int]) -> None:
         """
         高亮聚焦行。
         """
@@ -296,7 +296,7 @@ class PlayTableView(QTableView):
         self.setCurrentIndex(ix)
         self.scrollTo(ix, QTableView.ScrollHint.PositionAtCenter)
 
-    # ---------- event override ----------
+    # ----------override ----------
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         # 还原默认列宽

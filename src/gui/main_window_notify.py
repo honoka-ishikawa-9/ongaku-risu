@@ -109,7 +109,7 @@ class ToastNotifier(QWidget):
         self._history_window.verticalScrollBar().setValue(self._history_window.verticalScrollBar().maximum())
         self._history_window.show()
 
-    # ---------- event override ----------
+    # ----------override ----------
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
         # adjust geometry
@@ -140,7 +140,7 @@ class ToastNotifier(QWidget):
 
 class LongMessageBox(QMessageBox):
 
-    def __init__(self, parent=None) -> None:
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
 
         # remove original QLabel

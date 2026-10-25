@@ -1,4 +1,5 @@
 import re
+from typing import Optional
 
 from lxml import etree
 
@@ -71,7 +72,7 @@ class DojinMusicInfoScraper(_Scraper):
         logger.info(f"Got {len(cd_ids)} cd ids from circle {circle_id}.")
         return cd_ids
 
-    def get_album_from_cd(self, cd_id: str) -> Album | None:
+    def get_album_from_cd(self, cd_id: str) -> Optional[Album]:
         """
         从 cd 页面获取 Album 模型。
         """

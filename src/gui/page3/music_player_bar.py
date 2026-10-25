@@ -1,3 +1,5 @@
+from typing import Optional
+
 from PySide6.QtCore import Qt, QTime, QUrl, Signal
 from PySide6.QtGui import QMouseEvent, QIcon
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
@@ -86,7 +88,7 @@ class MusicPlayerBar(QWidget):
         self.player.positionChanged.connect(self._on_player_position_changed)
         self.player.mediaStatusChanged.connect(self._on_media_status_changed)
 
-    def __init__(self, parent: QWidget = None) -> None:
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
 
         # 播放器

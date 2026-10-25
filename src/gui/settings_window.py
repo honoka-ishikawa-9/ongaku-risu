@@ -1,4 +1,5 @@
 import json
+from typing import Optional
 
 from PySide6.QtWidgets import (
     QComboBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
@@ -131,8 +132,8 @@ class SettingsWindow(QMainWindow):
 
         main_layout.addLayout(btn_layout)
 
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
         self.setWindowTitle("Settings")
         self.resize(560, 600)
         self._ui_message = g_i18n

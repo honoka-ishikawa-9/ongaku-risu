@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Optional
 
 from PySide6.QtCore import Qt, QModelIndex, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -108,21 +108,20 @@ class Page3Widget(QWidget):
         QShortcut(Qt.Key.Key_Escape, self, activated=
                   lambda: [x.clear() for x in [self.title_field, self.artist_field, self.album_field, self.date_field, self.mark_field]])
         # . 键 定位当前播放行
-        QShortcut(Qt.Key.Key_Period, self, activated=lambda: self.play_table_view.hightlight_row(self.play_table_view.item_model.playing_row()))
+        QShortcut(Qt.Key.Key_Period, self, activated=lambda: self.play_table_view.hightlight_row(self.play_table_view.item_model.get_row_of_playing_ij()))
 
     def setup_menu(self) -> None:
         """初始化 浮窗菜单"""
         self.menu = QMenu(self)
 
-    def __init__(self, parent: QWidget = None) -> None:
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
 
-        # 保存元数据文件 防抖定时器 5 秒
         self._save_mdf_timer = QTimer(self)
         self._save_mdf_timer.setSingleShot(True)
         self._save_mdf_timer.setInterval(5000)
         self._save_mdf_timer.timeout.connect(lambda: [show_toast_msg(g_i18n.UI_20260403_083201), 
-                                                  with_busy_cursor(app_context.current_tk.save_metadata_file)()])
+                                                  with_busy_cursor(app_context.pinned_tk.save_metadata_file)()])
 
         self.setup_ui()
         self.setup_event()
@@ -169,11 +168,11 @@ class Page3Widget(QWidget):
         # 更新 track mark
         self._set_track_mark([row], TrackMark.LISTENED, replace=False)
         # 文件不存在时
-        if not app_context.current_tk.album_kanbans[i].track_resource_states[j]:
+        if not app_context.pinned_tk.album_kanbans[i].track_resource_states[j]:
             self._on_playback_finished()
             return
         # 播放
-        data = app_context.current_tk.album_kanbans[i].read_path_bytes(app_context.current_tk.album_kanbans[i].track_paths[j])
+        data = app_context.pinned_tk.album_kanbans[i].read_path_bytes(app_context.pinned_tk.album_kanbans[i].track_paths[j])
         tmpfile = Path(g_settings.TMP_DIRECTORY, ".kanban_playing.wav")
         convert_audio_bytes_to_wav(data, outfile=tmpfile)
         self.music_player_bar.set_media(tmpfile)
@@ -181,7 +180,7 @@ class Page3Widget(QWidget):
     # ---------- event callbacks ----------
 
     def _search_no_mark_ix(self, direction: Literal[-1, 1]) -> None:
-        if not app_context.current_tk:
+        if not app_context.pinned_tk:
             return
 
         layout_ps = self.play_table_view.item_model.layout_ps
@@ -192,8 +191,8 @@ class Page3Widget(QWidget):
             p = layout_ps[row]
             i, j = self.play_table_view.item_model.kanban_ij[p]
 
-            if (app_context.current_tk.album_kanbans[i].album.tracks[j].mark == TrackMark.UNKNOWN
-                and app_context.current_tk.album_kanbans[i].track_resource_states[j] != ResourceState.MISSING):
+            if (app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark == TrackMark.UNKNOWN
+                and app_context.pinned_tk.album_kanbans[i].track_resource_states[j] != ResourceState.MISSING):
                 self.play_table_view.hightlight_row(row)
                 break
 
@@ -209,7 +208,7 @@ class Page3Widget(QWidget):
         # 清空播放器
         self.music_player_bar.set_media()
         # 高光下一行
-        playing_row = self.play_table_view.item_model.playing_row()
+        playing_row = self.play_table_view.item_model.get_row_of_playing_ij()
         playing_row is not None and self.play_table_view.hightlight_row(playing_row + 1)
 
     def _play_selected(self) -> None:
@@ -231,12 +230,12 @@ class Page3Widget(QWidget):
         p = self.play_table_view.item_model.layout_ps[row]
         i, j = self.play_table_view.item_model.kanban_ij[p]
 
-        if app_context.current_tk.album_kanbans[i].track_resource_states[j] == ResourceState.MISSING:
+        if app_context.pinned_tk.album_kanbans[i].track_resource_states[j] == ResourceState.MISSING:
             return
 
-        if os.path.isfile(app_context.current_tk.album_kanbans[i].album_archive):
-            open_in_explorer(app_context.current_tk.album_kanbans[i].album_archive)
+        if os.path.isfile(app_context.pinned_tk.album_kanbans[i].album_archive):
+            open_in_explorer(app_context.pinned_tk.album_kanbans[i].album_archive)
         else:
-            open_in_explorer(os.path.join(*app_context.current_tk.album_kanbans[i].track_paths[j]))
+            open_in_explorer(os.path.join(*app_context.pinned_tk.album_kanbans[i].track_paths[j]))
 
 

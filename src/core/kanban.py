@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from enum import IntEnum, IntFlag
 from functools import cached_property
 from pathlib import Path
+from typing import Optional
 
 from attrs import define, field, validators
 
@@ -157,13 +158,13 @@ class AlbumKanban:
         return any(t.mark == TrackMark.FAVOURITE for t in self.album.tracks)
 
     @cached_property
-    def track_file_stats(self) -> tuple[os.stat_result | None, ...]:
+    def track_file_stats(self) -> tuple[Optional[os.stat_result], ...]:
         arch_stats = cached_arch_stats(self.album_archive) if os.path.isfile(self.album_archive) else {}
         dir_stats = {p.name: p.stat() for p in Path(self.album_dir).iterdir()} if os.path.isdir(self.album_dir) else {}
         return tuple(arch_stats.get(p[1]) if p[0] == self.album_archive else dir_stats.get(p[1]) for p in self.track_paths)
 
     @cached_property
-    def cover_file_stat(self) -> os.stat_result | None:
+    def cover_file_stat(self) -> Optional[os.stat_result]:
         if self.cover_path[0] == self.album_archive:
             return cached_arch_stats(self.album_archive)[self.cover_path[1]]
         p = Path(*self.cover_path)

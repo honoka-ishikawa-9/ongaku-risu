@@ -1,52 +1,51 @@
 import webbrowser
 from typing import Optional
 
-from PySide6.QtCore import (Qt, Signal)
-from PySide6.QtGui import (QWheelEvent, )
-from PySide6.QtWidgets import (QWidget, QComboBox, )
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QWheelEvent
+from PySide6.QtWidgets import QWidget, QComboBox
 
 from src.core.i18n import g_i18n
-from src.core.kanban import AlbumKanban
+from src.gui.app_context import app_context
 
 
 class LinkComboBox(QComboBox):
 
-    link_added = Signal()
+    def setup_event(self) -> None:
+        app_context.pinned_ak_changed.connect(self._on_current_ak_changed)
+        self.activated.connect(self._on_activated)
 
-    def __init__(self, parent: QWidget = None) -> None:
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
 
-        self.album_kanban: Optional[AlbumKanban] = None
-
-        # 设置默认文本
+        # editable to create QlineEdit
         self.setEditable(True)
         self.lineEdit().clear()
 
-        # 设置文本省略模式
         view = self.view()
         view.setTextElideMode(Qt.TextElideMode.ElideRight)
 
-        # 取消监听 鼠标移动
         view.setMouseTracking(False)
         self.setMouseTracking(False)
 
-        self.activated.connect(self._on_activated)
+        self.setup_event()
 
-    def set_album_kanban(self, album_kanban: AlbumKanban | None) -> None:
-        self.album_kanban = album_kanban
-        self._set_items()
-
-    # ---------- event override ----------
+    # ----------override ----------
 
     def wheelEvent(self, e: QWheelEvent) -> None:
-        # 禁用鼠标滚轮选择
+        # disable mouse wheel selection
         return None
     
-    # ---------- helpers ----------
+    # ---------- event callbacks ----------
 
-    def _set_items(self) -> None:
-        links = self.album_kanban.album.links
+    def _on_current_ak_changed(self) -> None:
+        ak = app_context.pinned_ak
+        links = ak.album.links if ak else []
         self.clear()
+
+        if not links:
+            return
+
         self.addItems(links)
         self.lineEdit().clear()
         if len(links) == 1:
@@ -54,9 +53,10 @@ class LinkComboBox(QComboBox):
         else:
             self.lineEdit().setPlaceholderText(g_i18n.UI_20251231_180009.format(len(links)))
 
-    # ---------- event callbacks ----------
-
     def _on_activated(self, index: int) -> None:
-        webbrowser.open(self.album_kanban.album.links[index])
+        ak = app_context.pinned_ak
+        if not ak:
+            return
+        webbrowser.open(ak.album.links[index])
         self.lineEdit().clear()
 
