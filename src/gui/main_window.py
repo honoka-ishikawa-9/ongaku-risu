@@ -17,9 +17,8 @@ from src.gui.page3.page3_widget import Page3Widget
 class MainWindow(QWidget):
 
     def setup_ui(self) -> None:
-        """初始化 UI"""
         self.setWindowTitle("Kanban")
-        # 字体高度
+
         fh = self.fontMetrics().height()
 
         layout = QVBoxLayout()
@@ -56,34 +55,52 @@ class MainWindow(QWidget):
         [b.setStyleSheet(btn_qss) for b in [self.page_prev_btn, self.menu_btn, self.page_next_btn]]
 
     def setup_event(self) -> None:
-        """初始化 事件"""
         self.menu_btn.clicked.connect(self._on_menu_btn_clicked)
         self.page_prev_btn.clicked.connect(lambda: self._change_page((self.stack.currentIndex()-1)%3))
         self.page_next_btn.clicked.connect(lambda: self._change_page((self.stack.currentIndex()+1)%3))
-        self.page1.current_tk_changed.connect(self._on_current_tk_changed)
 
     def setup_shortcut(self) -> None:
-        """初始化 快捷键"""
-        # Tab 键 切换页面
-        shortcut = QShortcut(Qt.Key.Key_Tab, self, activated=lambda: self._change_page((self.stack.currentIndex()+1)%3))
+        shortcut = QShortcut(Qt.Key.Key_Tab, self, lambda: self._change_page((self.stack.currentIndex()+1)%3))
         shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
-        # F5 键 重新加载看板
-        QShortcut(Qt.Key.Key_F5, self, activated=self._reload_kanban)
+        QShortcut(Qt.Key.Key_F5, self, self._on_shortcut_key_f5)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.setup_ui()
         self.setup_event()
         self.setup_shortcut()
-        self.page1.reset_view_model()
-        self.page2.reset_view_model()
-        self.page3.reset_view_model()
 
     # ----------override ----------
 
     def resizeEvent(self, event) -> None:
         self._set_btns_geometry()
         super().resizeEvent(event)
+
+    # ---------- event callbacks ----------
+
+    @with_busy_cursor
+    def _on_shortcut_key_f5(self) -> None:
+        index = self.stack.currentIndex()
+        if index == 0 and app_context.kanban:
+            app_context.kanban.reload()
+            app_context.kanban_changed.emit()
+        elif index in (1, 2) and app_context.pinned_tk:
+            app_context.pinned_tk.reload()
+            app_context.pinned_tk_changed.emit()
+
+    @with_busy_cursor
+    def _change_page(self, index: int) -> None:
+        if index == 0 and app_context.pinned_tk is not None:
+            app_context.pinned_tk.clear_cache()
+        self.stack.setCurrentIndex(index)
+        self._set_btns_geometry()
+        views = [self.page1.theme_table_view, self.page2.album_table_view, self.page3.play_table_view]
+        views[index].setFocus()
+
+    def _on_menu_btn_clicked(self) -> None:
+        page = [self.page1, self.page2, self.page3][self.stack.currentIndex()]
+        pos = self.menu_btn.mapToGlobal(self.menu_btn.rect().bottomLeft())
+        page.menu.exec(pos)
 
     # ---------- helpers ----------
 
@@ -97,42 +114,4 @@ class MainWindow(QWidget):
             self.page_next_btn.move(self.width() - self.page_prev_btn.width(), 0)
             self.menu_btn.move(self.width() - self.page_prev_btn.width()*2, 0)
             self.page_prev_btn.move(self.width() - self.page_prev_btn.width()*3, 0)
-
-    # ---------- event callbacks ----------
-
-    @with_busy_cursor
-    def _reload_kanban(self) -> None:
-        index = self.stack.currentIndex()
-        if index == 0:
-            app_context.reload_kanban()
-            self.page1.reset_view_model()
-            self.page2.reset_view_model()
-            self.page3.reset_view_model()
-        elif index in (1, 2):
-            app_context.reload_theme_kanban()
-            self.page2.reset_view_model()
-            self.page3.reset_view_model()
-
-    @with_busy_cursor
-    def _change_page(self, index: int) -> None:
-        # 切换至 page1 时 刷新当前主题看板缓存
-        if index == 0 and app_context.pinned_tk_p is not None:
-            app_context.pinned_tk.clear_cache()
-        self.stack.setCurrentIndex(index)
-        self._set_btns_geometry()
-        # 切换页面 聚焦 view
-        views = [self.page1.theme_table_view, self.page2.album_table_view, self.page3.play_table_view]
-        views[index].setFocus()
-
-    @with_busy_cursor
-    def _on_current_tk_changed(self) -> None:
-        self.page2.reset_view_model()
-        self.page3.reset_view_model()
-        self.setWindowTitle(f"KanBan - {app_context.pinned_tk.theme_name}")
-
-    def _on_menu_btn_clicked(self) -> None:
-        page = [self.page1, self.page2, self.page3][self.stack.currentIndex()]
-        pos = self.menu_btn.mapToGlobal(self.menu_btn.rect().bottomLeft())
-        page.menu.exec(pos)
-
 

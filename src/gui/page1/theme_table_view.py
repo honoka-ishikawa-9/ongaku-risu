@@ -73,10 +73,12 @@ class ThemeTableItemModel(CustomTableItemModel):
 
     def headerData(self, section: int, orientation: Qt.Orientation,
                    role: Qt.ItemDataRole = Qt.ItemDataRole.DisplayRole) -> Any:
+        if not self.layout_ps:
+            return
 
         # vertical header playing row
         if orientation == Qt.Orientation.Vertical and self.layout_ps and self.layout_ps[section] == app_context.pinned_tk_p:
-            return "📍"
+            return "📌"
 
         return super().headerData(section, orientation, role)
 
@@ -193,9 +195,7 @@ class ThemeTableView(QTableView):
 
     def setup_context_menu(self) -> None:
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        action = QAction(g_i18n.UI_20260101_112226, self)
-        action.triggered.connect(self._action_open_mdf)
-        self.addAction(action)
+        self.addAction(g_i18n.UI_20260101_112226, self._action_open_mdf)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)

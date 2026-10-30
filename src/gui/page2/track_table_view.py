@@ -14,6 +14,7 @@ from src.gui.color_theme import current_theme
 from src.gui.app_context import app_context
 from src.gui.components.custom_table_item_model import CustomTableItemModel
 from src.gui.page2.album_table_view import AlbumStateItemDelegate
+from src.gui.main_window_notify import show_question_long_msg
 
 
 class TrackTableItemModel(CustomTableItemModel):
@@ -68,6 +69,8 @@ class TrackTableItemModel(CustomTableItemModel):
 
     def headerData(self, section: int, orientation: Qt.Orientation,
                    role: Qt.ItemDataRole = Qt.ItemDataRole.DisplayRole) -> Any:
+        if not self.layout_ps:
+            return
 
         if role == Qt.ItemDataRole.TextAlignmentRole and orientation == Qt.Orientation.Vertical:
             return Qt.AlignmentFlag.AlignLeft
@@ -85,8 +88,7 @@ class TrackTableItemModel(CustomTableItemModel):
         if index.column() == 0:
             return Qt.ItemFlag.NoItemFlags
 
-        return (Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
-                | Qt.ItemFlag.ItemIsDropEnabled)
+        return (Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
     
     def setData(self, index: Union[QModelIndex, QPersistentModelIndex], value: Any, role: Qt.ItemDataRole = Qt.ItemDataRole.EditRole) -> bool:
         row, col = index.row(), index.column()
@@ -116,13 +118,6 @@ class TrackTableItemModel(CustomTableItemModel):
 
         ak.clear_cache()
         self.dataChanged.emit(index.siblingAtRow(0), index, [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole])
-        return True
-
-    def supportedDropActions(self) -> Qt.DropAction:
-        return Qt.DropAction.CopyAction | Qt.DropAction.MoveAction
-
-    def canDropMimeData(self, data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: Union[QModelIndex, QPersistentModelIndex]) \
-            -> bool:
         return True
 
     # ---------- helpers ----------
@@ -204,16 +199,13 @@ class TrackTitleItemDelegate(QStyledItemDelegate):
 
 class TrackTableView(QTableView):
 
-    paths_dropped = Signal(list)
-
     def setup_event(self) -> None:
         self.item_model.dataChanged.connect(app_context.timer_save_pinned_tk_mdf.start)
 
     def setup_context_menu(self) -> None:
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        action = QAction(g_i18n.UI_20260101_112231, self)
-        action.triggered.connect(self._action_copy_stemnames)
-        self.addAction(action)
+        self.addAction(g_i18n.UI_20260101_112231, self._action_copy_stemnames)
+        self.addAction(g_i18n.UI_20260101_112478, self._action_delete_tracks)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -228,9 +220,6 @@ class TrackTableView(QTableView):
         self.setEditTriggers(QTableView.EditTrigger.DoubleClicked)
         self.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
         self.setVerticalScrollMode(QTableView.ScrollMode.ScrollPerItem)
-        self.setAcceptDrops(True)
-        self.setDragDropMode(QAbstractItemView.DragDropMode.DropOnly)
-        self.setDropIndicatorShown(True)
 
         fh = self.fontMetrics().height()
 
@@ -254,22 +243,11 @@ class TrackTableView(QTableView):
 
     def get_selected_ps(self) -> list[int]:
         """
-        Get date pointers corresponding to the selected line.
+        Get data pointers corresponding to the selected line.
         """
         rows = list(sorted(set(i.row() for i in self.selectedIndexes())))
         ps = [self.item_model.layout_ps[r] for r in rows]
         return ps
-
-    # ----------override ----------
-
-    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        self.activateWindow()
-        event.acceptProposedAction()
-
-    def dropEvent(self, event: QDropEvent) -> None:
-        paths = [u.toLocalFile() for u in event.mimeData().urls()]
-        self.paths_dropped.emit(paths)
-        event.acceptProposedAction()
 
     # ---------- event callbacks ----------
 
@@ -282,3 +260,19 @@ class TrackTableView(QTableView):
         stemnames = track_stemnames(ak.album)
         text = "\n".join(stemnames[p] for p in ps)
         pyperclip.copy(text)
+
+    def _action_delete_tracks(self) -> None:
+        ak = app_context.pinned_ak
+        if not ak:
+            return
+
+        ps = self.get_selected_ps()
+        if not ps:
+            return
+
+        if not show_question_long_msg(g_i18n.UI_20260404_090425.format(len(ps))):
+            return
+
+        ak.album.tracks = tuple(t for i, t in enumerate(ak.album.tracks) if i not in ps)
+        app_context.pinned_tk.save_metadata_file()
+        app_context.pinned_ak_changed.emit()

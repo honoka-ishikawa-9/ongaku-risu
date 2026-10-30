@@ -22,7 +22,6 @@ from src.gui.page3.play_table_view import PlayTableView
 class Page3Widget(QWidget):
 
     def setup_ui(self) -> None:
-        """初始化 UI"""
         grid_layout = QGridLayout()
         self.setLayout(grid_layout)
         grid_layout.setSpacing(5)
@@ -61,125 +60,56 @@ class Page3Widget(QWidget):
         [s and grid_layout.setColumnStretch(i, s) for i, s in enumerate(col_stretch)]
 
     def setup_event(self) -> None:
-        """初始化 事件"""
-        # 搜索框
+        # pinned_tk_changed event
+        _fields = (self.title_field, self.artist_field, self.album_field, self.date_field, self.mark_field)
+        app_context.pinned_tk_changed.connect(lambda: [[x.blockSignals(True), x.clear(), x.blockSignals(False)] 
+                                                       for x in _fields])
+        app_context.pinned_tk_changed.connect(self.music_player_bar.set_media)
+        # search field event
         self.title_field.textChanged.connect(lambda t: self.play_table_view.item_model.set_filter(1, t))
         self.artist_field.textChanged.connect(lambda t: self.play_table_view.item_model.set_filter(2, t))
         self.album_field.textChanged.connect(lambda t: self.play_table_view.item_model.set_filter(3, t))
         self.date_field.textChanged.connect(lambda t: self.play_table_view.item_model.set_filter(4, t))
         self.mark_field.textChanged.connect(lambda t: self.play_table_view.item_model.set_filter(5, t))
-        # play_table_view 双击
-        self.play_table_view.doubleClicked.connect(self._on_track_table_double_clicked)
-        # play_table_view 右键菜单动作
-        self.play_table_view.favourite_selected.connect(lambda: self._set_track_mark([], TrackMark.FAVOURITE, replace=True))
-        self.play_table_view.unfavourite_selected.connect(lambda: self._set_track_mark([], TrackMark.LISTENED, replace=True))
-        self.play_table_view.clear_selected.connect(lambda: self._set_track_mark([], TrackMark.UNKNOWN, replace=True))
-        self.play_table_view.open_file_selected.connect(self._action_open_file)
-        # play_table_view 编辑
-        self.play_table_view.item_model.dataChanged.connect(self._save_mdf_timer.start)
-        # 播放器事件
+        # play_table_view event
+        self.play_table_view.doubleClicked.connect(self._on_play_table_double_clicked)
+        # music_player_bar event
         self.music_player_bar.playback_finished.connect(self._on_playback_finished)
-        self.music_player_bar.prev_btn.clicked.connect(lambda: self._search_no_mark_ix(-1))
-        self.music_player_bar.next_btn.clicked.connect(lambda: self._search_no_mark_ix(1))
+        self.music_player_bar.prev_btn.clicked.connect(lambda: self._jump_to_row_without_mark(-1))
+        self.music_player_bar.next_btn.clicked.connect(lambda: self._jump_to_row_without_mark(1))
 
     def setup_shortcut(self) -> None:
-        """初始化 快捷键"""
-        # 空格键 播放/暂停
-        QShortcut(Qt.Key.Key_Space, self, activated=self.music_player_bar.toggle_play)
-        # 方向键 播放进度左右快进
-        QShortcut(Qt.Key.Key_Left, self, activated=lambda: self.music_player_bar.skip(-3000))
-        QShortcut(Qt.Key.Key_Right, self, activated=lambda: self.music_player_bar.skip(3000))
-        # Enter 键 播放当前行
-        for key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-            QShortcut(key, self, activated=self._play_selected)
-        # Alt+Up 键 播放上一首未听过歌曲
-        QShortcut(QKeySequence("Alt+Up"), self, activated=lambda: self._search_no_mark_ix(-1))
-        # Alt+Down 键 播放下一首未听过歌曲
-        QShortcut(QKeySequence("Alt+Down"), self, activated=lambda: self._search_no_mark_ix(1))
-        # - 键 标记听过
-        QShortcut(QKeySequence("-"), self, activated=
-                  lambda: [self._set_track_mark([], TrackMark.LISTENED, replace=True), 
-                           self.play_table_view.hightlight_row(self._index_below_selected().row())])
-        # + 键 标记喜欢
-        QShortcut(QKeySequence("+"), self, activated=
-                  lambda: [self._set_track_mark([], TrackMark.FAVOURITE, replace=True), 
-                           self.play_table_view.hightlight_row(self._index_below_selected().row())])
-        # Esc 键 重置搜索
-        QShortcut(Qt.Key.Key_Escape, self, activated=
+        QShortcut(Qt.Key.Key_Space, self, self.music_player_bar.toggle_play)
+        QShortcut(Qt.Key.Key_Left, self, lambda: self.music_player_bar.skip(-3000))
+        QShortcut(Qt.Key.Key_Right, self, lambda: self.music_player_bar.skip(3000))
+        for k in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            QShortcut(k, self, self._on_shortcut_key_enter)
+        QShortcut(QKeySequence("Alt+Up"), self, lambda: self._jump_to_row_without_mark(-1))
+        QShortcut(QKeySequence("Alt+Down"), self, lambda: self._jump_to_row_without_mark(1))
+        QShortcut(QKeySequence("-"), self, 
+                  lambda: [self.play_table_view.mark_row([], TrackMark.LISTENED, replace=True), 
+                           self.play_table_view.hightlight_row(self.play_table_view.next_row_of_selected())])
+        QShortcut(QKeySequence("+"), self, 
+                  lambda: [self.play_table_view.mark_row([], TrackMark.FAVOURITE, replace=True), 
+                           self.play_table_view.hightlight_row(self.play_table_view.next_row_of_selected())])
+        QShortcut(Qt.Key.Key_Escape, self, 
                   lambda: [x.clear() for x in [self.title_field, self.artist_field, self.album_field, self.date_field, self.mark_field]])
-        # . 键 定位当前播放行
-        QShortcut(Qt.Key.Key_Period, self, activated=lambda: self.play_table_view.hightlight_row(self.play_table_view.item_model.get_row_of_playing_ij()))
+        QShortcut(Qt.Key.Key_Period, self, lambda: self.play_table_view.hightlight_row(self.play_table_view.item_model.get_row_of_playing_ij()))
 
     def setup_menu(self) -> None:
-        """初始化 浮窗菜单"""
         self.menu = QMenu(self)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
-
-        self._save_mdf_timer = QTimer(self)
-        self._save_mdf_timer.setSingleShot(True)
-        self._save_mdf_timer.setInterval(5000)
-        self._save_mdf_timer.timeout.connect(lambda: [show_toast_msg(g_i18n.UI_20260403_083201), 
-                                                  with_busy_cursor(app_context.pinned_tk.save_metadata_file)()])
 
         self.setup_ui()
         self.setup_event()
         self.setup_shortcut()
         self.setup_menu()
 
-    def reset_view_model(self) -> None:
-        # 清空搜索框
-        [x.clear() for x in [self.title_field, self.artist_field, self.album_field, self.date_field, self.mark_field]]
-        self.play_table_view.item_model.reset_model()
-        self.play_table_view.hightlight_row(0)
-        # 清空播放
-        self.music_player_bar.set_media()
-
-    # ---------- helpers ----------
-
-    def _set_track_mark(self, rows: list[int] = [], mark: TrackMark = TrackMark.UNKNOWN, replace: bool = False) -> None:
-        if rows:
-            model_indexs = [self.play_table_view.item_model.createIndex(r, 5) for r in rows]
-        else:
-            model_indexs = list(ix for ix in self.play_table_view.selectedIndexes() if ix.column() == 5)
-        for ix in model_indexs:
-            if int(self.play_table_view.item_model.data(ix, Qt.ItemDataRole.EditRole)) != TrackMark.UNKNOWN and not replace:
-                continue
-            self.play_table_view.item_model.setData(ix, mark, Qt.ItemDataRole.EditRole)
-
-    def _index_below_selected(self) -> QModelIndex:
-        ixs = self.play_table_view.selectedIndexes()
-        if not ixs:
-            return
-        ix = ixs[-1]
-        next_ix = ix.siblingAtRow(ix.row() + 1)
-
-        return next_ix if next_ix.isValid() else ix
-
-    @with_busy_cursor
-    def _play(self, row: int) -> None:
-        p = self.play_table_view.item_model.layout_ps[row]
-        i, j = self.play_table_view.item_model.kanban_ij[p]
-        # 更新播放图标
-        self.play_table_view.hightlight_row(row)
-        self.play_table_view.item_model.playing_ij = (i, j)
-        self.play_table_view.verticalHeader().viewport().update()
-        # 更新 track mark
-        self._set_track_mark([row], TrackMark.LISTENED, replace=False)
-        # 文件不存在时
-        if not app_context.pinned_tk.album_kanbans[i].track_resource_states[j]:
-            self._on_playback_finished()
-            return
-        # 播放
-        data = app_context.pinned_tk.album_kanbans[i].read_path_bytes(app_context.pinned_tk.album_kanbans[i].track_paths[j])
-        tmpfile = Path(g_settings.TMP_DIRECTORY, ".kanban_playing.wav")
-        convert_audio_bytes_to_wav(data, outfile=tmpfile)
-        self.music_player_bar.set_media(tmpfile)
-
     # ---------- event callbacks ----------
 
-    def _search_no_mark_ix(self, direction: Literal[-1, 1]) -> None:
+    def _jump_to_row_without_mark(self, direction: Literal[-1, 1]) -> None:
         if not app_context.pinned_tk:
             return
 
@@ -196,46 +126,49 @@ class Page3Widget(QWidget):
                 self.play_table_view.hightlight_row(row)
                 break
 
+        # jump to last row
         self.play_table_view.hightlight_row(row)
 
-    def _on_track_table_double_clicked(self, index: QModelIndex) -> None:
-        # 双击 Size 列 播放
+    def _on_play_table_double_clicked(self, index: QModelIndex) -> None:
+        if not app_context.pinned_tk:
+            return
+
         if index.column() != 0:
             return
         self._play(index.row())
 
     def _on_playback_finished(self) -> None:
-        # 清空播放器
         self.music_player_bar.set_media()
-        # 高光下一行
         playing_row = self.play_table_view.item_model.get_row_of_playing_ij()
         playing_row is not None and self.play_table_view.hightlight_row(playing_row + 1)
 
-    def _play_selected(self) -> None:
+    def _on_shortcut_key_enter(self) -> None:
+        if not app_context.pinned_tk:
+            return
+
         ixs = self.play_table_view.selectedIndexes()
         if not ixs:
             return
-        # 播放选择的第一个
         self._play(ixs[0].row())
 
-    def _action_open_file(self) -> None:
-        """
-        资源管理器打开 track 。
-        """
-        ixs = self.play_table_view.selectedIndexes()
-        if not ixs:
-            return
-        # 选择的第一个
-        row = ixs[0].row()
+    # ---------- helpers ----------
+
+    @with_busy_cursor
+    def _play(self, row: int) -> None:
         p = self.play_table_view.item_model.layout_ps[row]
         i, j = self.play_table_view.item_model.kanban_ij[p]
+        self.play_table_view.hightlight_row(row)
+        self.play_table_view.item_model.playing_ij = (i, j)
+        self.play_table_view.verticalHeader().viewport().update()
+        self.play_table_view.mark_row([row], TrackMark.LISTENED, replace=False)
 
-        if app_context.pinned_tk.album_kanbans[i].track_resource_states[j] == ResourceState.MISSING:
+        if not app_context.pinned_tk.album_kanbans[i].track_resource_states[j]:
+            self._on_playback_finished()
             return
 
-        if os.path.isfile(app_context.pinned_tk.album_kanbans[i].album_archive):
-            open_in_explorer(app_context.pinned_tk.album_kanbans[i].album_archive)
-        else:
-            open_in_explorer(os.path.join(*app_context.pinned_tk.album_kanbans[i].track_paths[j]))
+        data = app_context.pinned_tk.album_kanbans[i].read_path_bytes(app_context.pinned_tk.album_kanbans[i].track_paths[j])
+        tmpfile = Path("./_kanban_playing.wav")
+        convert_audio_bytes_to_wav(data, outfile=tmpfile)
+        self.music_player_bar.set_media(tmpfile)
 
 

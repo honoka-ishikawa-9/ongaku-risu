@@ -27,7 +27,7 @@ class AlbumTableItemModel(CustomTableItemModel):
     _LISTENED_FOREGROUND_QBRUSHES = QBrush(current_theme.LISTENED_FOREGROUND_COLOR)
 
     def setup_event(self) -> None:
-        app_context.pinned_ak_changed.connect(self.reset_model)
+        app_context.pinned_tk_changed.connect(self.reset_model)
 
     def __init__(self, parent: Optional[QObject] = None) -> None:
         super().__init__(parent)
@@ -59,10 +59,12 @@ class AlbumTableItemModel(CustomTableItemModel):
         p = self.layout_ps[row]
         tk = app_context.pinned_tk
 
-        if app_context.render_mark and all(t.mark != TrackMark.UNKNOWN for t in tk.album_kanbans[p].album.tracks):
-            if role == Qt.ItemDataRole.ForegroundRole:
+        if role == Qt.ItemDataRole.ForegroundRole and app_context.render_mark:
+            if all(t.mark != TrackMark.UNKNOWN for t in tk.album_kanbans[p].album.tracks):
                 return self._LISTENED_FOREGROUND_QBRUSHES
-            if role == Qt.ItemDataRole.BackgroundRole:
+
+        if role == Qt.ItemDataRole.BackgroundRole and app_context.render_mark:
+            if all(t.mark != TrackMark.UNKNOWN for t in tk.album_kanbans[p].album.tracks):
                 return self._LISTENED_BACKGROUND_QBRUSHES
 
         if role in [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole]:
@@ -72,6 +74,8 @@ class AlbumTableItemModel(CustomTableItemModel):
 
     def headerData(self, section: int, orientation: Qt.Orientation,
                    role: Qt.ItemDataRole = Qt.ItemDataRole.DisplayRole) -> Any:
+        if not self.layout_ps:
+            return
 
         if role == Qt.ItemDataRole.TextAlignmentRole and orientation == Qt.Orientation.Vertical:
             return Qt.AlignmentFlag.AlignLeft
@@ -89,8 +93,7 @@ class AlbumTableItemModel(CustomTableItemModel):
         if index.column() == 0:
             return Qt.ItemFlag.NoItemFlags
         
-        return (Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
-                | Qt.ItemFlag.ItemIsDropEnabled)
+        return (Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
 
     def setData(self, index: Union[QModelIndex, QPersistentModelIndex], value: Any, role: Qt.ItemDataRole = Qt.ItemDataRole.EditRole) -> bool:
         row, col = index.row(), index.column()
@@ -120,15 +123,6 @@ class AlbumTableItemModel(CustomTableItemModel):
 
         tk.album_kanbans[p].clear_cache()
         self.dataChanged.emit(index.siblingAtColumn(0), index, [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole])
-        return True
-
-    # drop 支持
-
-    def supportedDropActions(self) -> Qt.DropAction:
-        return Qt.DropAction.CopyAction | Qt.DropAction.MoveAction
-    
-    def canDropMimeData(self, data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: Union[QModelIndex, QPersistentModelIndex]) \
-            -> bool:
         return True
 
     def set_filter(self, column: int, text: str) -> None:
@@ -241,8 +235,6 @@ class AlbumStateItemDelegate(QStyledItemDelegate):
 
 class AlbumTableView(QTableView):
 
-    paths_dropped = Signal(list)
-
     def setup_event(self) -> None:
         # item_model event
         self.item_model.layoutChanged.connect(lambda: self.hightlight_row(0))
@@ -253,15 +245,9 @@ class AlbumTableView(QTableView):
 
     def setup_context_menu(self) -> None:
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        action = QAction(g_i18n.UI_20260101_112227, self)
-        action.triggered.connect(self._action_delete_albums)
-        self.addAction(action)
-        action = QAction(g_i18n.UI_20260101_112228, self)
-        action.triggered.connect(self._action_locate_album)
-        self.addAction(action)
-        action = QAction(g_i18n.UI_20260101_112229, self)
-        action.triggered.connect(self._action_search_covers)
-        self.addAction(action)
+        self.addAction(g_i18n.UI_20260101_112227, self._action_delete_albums)
+        self.addAction(g_i18n.UI_20260101_112228, self._action_locate_album)
+        self.addAction(g_i18n.UI_20260101_112229, self._action_search_covers)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -277,9 +263,6 @@ class AlbumTableView(QTableView):
         self.setSortingEnabled(True)
         self.setVerticalScrollMode(QTableView.ScrollMode.ScrollPerItem)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.setAcceptDrops(True)
-        self.setDragDropMode(QAbstractItemView.DragDropMode.DropOnly)
-        self.setDropIndicatorShown(True)
 
         fh = self.fontMetrics().height()
 
@@ -306,7 +289,7 @@ class AlbumTableView(QTableView):
 
     def get_selected_ps(self) -> list[int]:
         """
-        Get date pointers corresponding to the selected line.
+        Get data pointers corresponding to the selected line.
         """
         rows = list(sorted(set(i.row() for i in self.selectedIndexes())))
         ps = [self.item_model.layout_ps[r] for r in rows]
@@ -328,17 +311,6 @@ class AlbumTableView(QTableView):
         ix = self.item_model.createIndex(row, 1)
         self.setCurrentIndex(ix)
         self.scrollTo(ix, QTableView.ScrollHint.PositionAtCenter)
-
-    # ----------override ----------
-
-    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        self.activateWindow()
-        event.acceptProposedAction()
-
-    def dropEvent(self, event: QDropEvent) -> None:
-        paths = [u.toLocalFile() for u in event.mimeData().urls()]
-        self.paths_dropped.emit(paths)
-        event.acceptProposedAction()
 
     # ---------- event callbacks ----------
 

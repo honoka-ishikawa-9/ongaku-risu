@@ -12,7 +12,7 @@ from src.gui.app_context import app_context
 class LinkComboBox(QComboBox):
 
     def setup_event(self) -> None:
-        app_context.pinned_ak_changed.connect(self._on_current_ak_changed)
+        app_context.pinned_ak_changed.connect(self._on_pinned_ak_changed)
         self.activated.connect(self._on_activated)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
@@ -38,7 +38,7 @@ class LinkComboBox(QComboBox):
     
     # ---------- event callbacks ----------
 
-    def _on_current_ak_changed(self) -> None:
+    def _on_pinned_ak_changed(self) -> None:
         ak = app_context.pinned_ak
         links = ak.album.links if ak else []
         self.clear()

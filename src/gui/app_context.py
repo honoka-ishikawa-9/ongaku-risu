@@ -30,9 +30,8 @@ class _AppContext(QObject):
         """timer for pinned `ThemeKanban` `save_metadata_file` method"""
 
         self.timer_save_pinned_tk_mdf.setSingleShot(True)
-        self.timer_save_pinned_tk_mdf.setInterval(10000)
+        self.timer_save_pinned_tk_mdf.setInterval(5 * 1000)
         self.timer_save_pinned_tk_mdf.timeout.connect(lambda: self.pinned_tk and self.pinned_tk.save_metadata_file())
-
 
     # ---------- getter/setter ----------
 
@@ -60,6 +59,11 @@ class _AppContext(QObject):
     def pinned_tk_p(self, v: Optional[int]) -> None:
         """pinned `ThemeKanban` index"""
         self.pinned_ak_p = None
+
+        if self.timer_save_pinned_tk_mdf.isActive() and self.pinned_tk:
+            self.timer_save_pinned_tk_mdf.stop()
+            self.pinned_tk.save_metadata_file()
+
         del self.pinned_tk
         self._pinned_tk_p = v
         self.pinned_tk_changed.emit()

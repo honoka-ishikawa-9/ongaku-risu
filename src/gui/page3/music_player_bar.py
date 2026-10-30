@@ -27,8 +27,6 @@ class MusicPlayerBar(QWidget):
     playback_finished = Signal()
 
     def setup_ui(self) -> None:
-        """初始化 UI"""
-        # 字体高度
         fh = self.fontMetrics().height()
 
         self.slider = ClickableSlider(Qt.Orientation.Horizontal)
@@ -70,7 +68,6 @@ class MusicPlayerBar(QWidget):
         h_layout.addWidget(self.play_btn)
         h_layout.addWidget(self.prev_btn)
 
-        # 居中
         h_layout.insertStretch(0)
         h_layout.insertStretch(-1)
         layout.addLayout(h_layout)
@@ -91,24 +88,23 @@ class MusicPlayerBar(QWidget):
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
 
-        # 播放器
         self.player = QMediaPlayer(self)
         self.output = QAudioOutput(self)
         self.player.setAudioOutput(self.output)
-        # 播放结束后暂停
         self.player.setLoops(QMediaPlayer.Loops.Once)
 
         self.setup_ui()
         self.setup_event()
 
     def set_media(self, file: str = "") -> None:
-        # 播放器状态重置
         self.player.stop()
         self.player.setSource(QUrl())
         url = QUrl.fromLocalFile(file)
         self.player.setSource(url)
-        file and self.toggle_play()
-        not file and self.time_label.clear()
+        if file:
+            self.toggle_play()
+        else:
+            self.time_label.clear()
 
     def toggle_play(self) -> None:
         if self.player.isPlaying():
@@ -122,8 +118,8 @@ class MusicPlayerBar(QWidget):
         pos = self.player.position() + delta
         pos = max(0, min(pos, self.player.duration()))
         self.player.setPosition(pos)
-    
-    # ---------- helpers ----------
+
+    # ---------- event callbacks ----------
 
     def _on_player_position_changed(self, position: int) -> None:
         if not self.slider.isSliderDown():

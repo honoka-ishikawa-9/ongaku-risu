@@ -182,10 +182,6 @@ class AlbumKanban:
         path = Path(*p)
         return path.read_bytes() if path.is_file() else b""
 
-    def reload(self) -> None:
-        self.__attrs_post_init__()
-        self.clear_cache()
-
     def clear_cache(self) -> None:
         _list = ("cover_path", "track_paths", "metadata_state", "track_metadata_states", 
                  "track_resource_states", "resource_state", "is_favourite", 

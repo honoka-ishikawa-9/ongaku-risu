@@ -11,7 +11,7 @@ from functools import wraps
 from io import BytesIO
 from pathlib import Path
 from threading import Lock
-from typing import Callable, Mapping, Any
+from typing import Callable, Mapping, Any, Optional
 
 from PIL import Image
 from mutagen.flac import FLAC, Picture
@@ -23,10 +23,10 @@ from rich.text import Text
 
 def retry(retries: int = 3, delay: int | float = 5) -> Callable:
     """
-    重试装饰器。
+    Function retry decorator.
 
-    :param retries: 重试次数
-    :param delay: 重试间隔秒
+    :param retries: retry times
+    :param delay: retry delay
     """
     def decorator(func: Callable) -> Callable:
         @wraps(func)
@@ -47,9 +47,9 @@ def retry(retries: int = 3, delay: int | float = 5) -> Callable:
 
 class RateLimiter:
     """
-    函数调用频率限制装饰器。
+    Function calls frequency limit decorator.
 
-    :param interval: 调用间隔秒
+    :param interval: call interval
     """
 
     def __init__(self, interval: int | float) -> None:
@@ -71,11 +71,12 @@ class RateLimiter:
 
 def legalize_filename(name: str) -> str:
     """
-    1. 用全角符号替换路径中的非法符号
-    2. 去除路径结尾空格
+    1. Replace illegal symbols in the path with full-width symbols.
+    2. Remove the spaces at the end of the path
 
-    :param name: 文件名，如 1.txt
-    :raises ValueError: 文件名超出 256 字符
+    :param name: filename, such as 1.txt
+
+    :raises ValueError: filename exceeds 256 characters.
     """
     name = str(name)
     if len(name) > 256:
@@ -87,12 +88,12 @@ def legalize_filename(name: str) -> str:
     return name
 
 
-def dump_toml(obj: Mapping[str, Any], file: str = None) -> str:
+def dump_toml(obj: Mapping[str, Any], file: Optional[str] = None) -> str:
     """
-    1. 扁平列表不换行缩进
+    1. Flat list does not break and indent.
 
-    :param obj: 字典
-    :param file: 可选，保存的文件路径
+    :param obj: 
+    :param file: save filepath
     :return text: 
     """
     from tomli_w._writer import Context, format_literal, ARRAY_TYPES
@@ -128,9 +129,9 @@ def dump_toml(obj: Mapping[str, Any], file: str = None) -> str:
 
 def read_audio_cover(audio: str) -> bytes:
     """
-    读取音频封面。
+    Read the audio cover data.
 
-    :param audio: 音频文件，格式 [".mp3", ".flac"]
+    :param audio: audio file, format [".mp3", ".flac"].
     """
     audio = Path(audio)
     if audio.suffix.lower() == ".flac":
@@ -151,14 +152,14 @@ def read_audio_cover(audio: str) -> bytes:
 
 def read_audio_tags(audio: str, standard: bool = True) -> dict[str, str]:
     """
-    读取音频标准元数据标签。
-    
-    标准化标签：
-    1. 包含键 ["catalognumber", "date", "album", "tracknumber", "title", "artist"]
-    2. 值为字符串，以 // 为多值连接符
+    Read the audio `standard metadata tag`.
 
-    :param audio: 音频文件，格式 [".mp3", ".flac"]
-    :param standard: 是否返回标准化标签
+    `standard metadata tag`:
+    1. include keys ["catalog number", "date", "album", "track number", "title", "artist"].
+    2. The value is a string and // is a multivalued connector.
+
+    :param audio: audio file, format [".mp3", ".flac"].
+    :param standard: whether to return the `standard metadata tag`
     """
     audio = Path(audio)
     if audio.suffix.lower() == ".flac":
@@ -179,9 +180,10 @@ def write_audio_tags(audio: str,
                      catalognumber: str = "", date: str = "", album: str = "",
                      tracknumber: str = "", title: str = "", artist: str = "") -> None:
     """
-    写入音频元数据标签。仅更新传入的非空值。
+    Write audio metadata tags. 
+    Update only incoming non-null labels.
 
-    :param audio: 音频文件，格式 [".mp3", ".flac"]
+    :param audio: Audio file, format [".mp3", ".flac"]
     """
     audio = Path(audio)
 
@@ -221,9 +223,9 @@ PILLOW_IMG_EXTS = {".jpg", ".jpeg", ".png", ".gif", ".bmp",
 
 def convert_to_png(data: bytes) -> bytes:
     """
-    将图片字节数据转换为 PNG 格式字节数据。
+    Convert picture byte data into PNG format byte data.
 
-    :param data: 原始图片 bytes
+    :param data: original picture bytes
     """
     input_buffer = BytesIO(data)
     with Image.open(input_buffer) as img:
@@ -236,11 +238,12 @@ def convert_to_png(data: bytes) -> bytes:
 def get_text_diff_table(text1: str, text2: str, 
                     title: str = "", header1: str = "", header2: str = "") -> Table:
     """
-    字符级比较差异，以表格形式并排输出。
+    Compare the differences between two strings character by character, 
+    and output them side by side in tabular form.
 
-    :param title: 表格标题
-    :param header1: text1 标题
-    :param header2: text2 标题
+    :param title: table title
+    :param header1: text1 title
+    :param header2: text2 title
     """
     # 创建并排表格
     table = Table(show_header=bool(header1 or header2), title=title)
@@ -285,7 +288,7 @@ def get_text_diff_table(text1: str, text2: str,
 
 def read_keyboard() -> bytes:
     """
-    获取键盘按下释放一次按键。
+    Blocking to get a keyboard key.
     """
     first = msvcrt.getch()
     if first in (b'\x00', b'\xe0'):

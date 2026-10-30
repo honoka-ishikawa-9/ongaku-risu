@@ -109,7 +109,7 @@ _TRACK_PAT_1 = re.compile(r"^(\d{1,3})\s*[._-]\s*(.+)$")
 _TRACK_PAT_2 = re.compile(r"^(\d{1,3})\s*(.+)$")
 
 
-def analyze_track(track_file: str) -> Track:
+def analyze_track(track_file) -> Track:
     track_file: Path = Path(track_file)
 
     if not track_file.is_file():

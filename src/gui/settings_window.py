@@ -1,10 +1,11 @@
 import json
 from typing import Optional
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
     QLineEdit, QMainWindow, QPushButton, QScrollArea, QSpinBox,
-    QVBoxLayout, QWidget
+    QVBoxLayout, QWidget, QLabel
 )
 
 from src.core.i18n import g_i18n, _load_i18n
@@ -12,12 +13,10 @@ from src.core.settings import g_settings, _LOG_LEVELS, _LANGUAGES, \
     _UI_COLOR_THEMES, _converter, SETTINGS_FILE
 
 
-class SettingsWindow(QMainWindow):
+class SettingsWindow(QWidget):
 
     def setup_ui(self) -> None:
-        central_widget = QWidget()
-        self.setCentralWidget(central_widget)
-        main_layout = QVBoxLayout(central_widget)
+        main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(30, 15, 30, 15)
         main_layout.setSpacing(10)
 
@@ -125,6 +124,10 @@ class SettingsWindow(QMainWindow):
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
 
+        restart_hint = QLabel(self._ui_message.SET_20260101_119962)
+        restart_hint.setStyleSheet("color: gray;")
+        btn_layout.addWidget(restart_hint)
+
         save_btn = QPushButton("OK")
         save_btn.setFixedWidth(100)
         save_btn.clicked.connect(self._on_save_btn_clicked)
@@ -133,7 +136,7 @@ class SettingsWindow(QMainWindow):
         main_layout.addLayout(btn_layout)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
-        super().__init__(parent)
+        super().__init__(parent, f=Qt.WindowType.Tool)
         self.setWindowTitle("Settings")
         self.resize(560, 600)
         self._ui_message = g_i18n
@@ -144,7 +147,12 @@ class SettingsWindow(QMainWindow):
     def _on_language_changed(self, index: int) -> None:
         new_lang = _LANGUAGES[index]
         self._ui_message = _load_i18n(new_lang)
+        QWidget().setLayout(self.layout())
+        self.setLayout(None)
         self.setup_ui()
+        self.lang_combo.blockSignals(True)
+        self.lang_combo.setCurrentIndex(_LANGUAGES.index(new_lang))
+        self.lang_combo.blockSignals(False)
 
     def _on_save_btn_clicked(self) -> None:
 

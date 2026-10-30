@@ -29,6 +29,7 @@ from src.utils import read_keyboard
 
 
 if __name__ == "__main__":
+    
     if g_settings.metadata_directory and g_settings.resource_directory:
         hwnd = ctypes.windll.kernel32.GetConsoleWindow()
         if hwnd:

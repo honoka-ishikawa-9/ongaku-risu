@@ -1,7 +1,8 @@
 import re
-from typing import Any, Optional
+import os
+from typing import Any, Optional, Union
 
-from PySide6.QtCore import QModelIndex, Qt, QObject, Signal
+from PySide6.QtCore import QModelIndex, Qt, QObject, Signal, QPersistentModelIndex
 from PySide6.QtGui import QAction, QBrush, QResizeEvent
 from PySide6.QtWidgets import QFrame, QWidget, QTableView, QHeaderView
 
@@ -11,18 +12,22 @@ from src.core.kanban import ResourceState
 from src.gui.app_context import app_context
 from src.gui.color_theme import current_theme
 from src.gui.components.custom_table_item_model import CustomTableItemModel
+from src.external import open_in_explorer
 
 
 class PlayTableItemModel(CustomTableItemModel):
 
-    RESOURCE_STATE_QBRUSHS = {
+    _RESOURCE_STATE_QBRUSHS = {
         ResourceState.LOSSLESS: QBrush(current_theme.LOSSLESS_COLOR),
         ResourceState.LOSSY: QBrush(current_theme.LOSSY_COLOR),
         ResourceState.MISSING: QBrush(current_theme.MISSING_COLOR),
     }
 
-    LISTENED_BACKGROUND_QBRUSHES = QBrush(current_theme.LISTENED_BACKGROUND_COLOR)
-    LISTENED_FOREGROUND_QBRUSHES = QBrush(current_theme.LISTENED_FOREGROUND_COLOR)
+    _LISTENED_BACKGROUND_QBRUSHES = QBrush(current_theme.LISTENED_BACKGROUND_COLOR)
+    _LISTENED_FOREGROUND_QBRUSHES = QBrush(current_theme.LISTENED_FOREGROUND_COLOR)
+
+    def setup_event(self) -> None:
+        app_context.pinned_tk_changed.connect(self.reset_model)
 
     def __init__(self, parent: Optional[QObject] = None) -> None:
         super().__init__(parent)
@@ -30,13 +35,13 @@ class PlayTableItemModel(CustomTableItemModel):
         self.headers: list[str] = [g_i18n.UI_20260101_112211, g_i18n.UI_20260101_112210, g_i18n.UI_20260101_112212, 
                                    g_i18n.UI_20260403_082901, g_i18n.UI_20260403_082902, g_i18n.UI_20260403_082903]
 
-        # 看板索引
+        # AlbumKanban i Track j
         self.kanban_ij: list[tuple[int, int]] = []
-        # 播放中索引
         self.playing_ij: Optional[tuple[int, int]] = None
 
+        self.setup_event()
+
     def reset_model(self) -> None:
-        # 声明重置模型
         self.beginResetModel()
 
         self.kanban_ij = [(i, j) 
@@ -44,12 +49,11 @@ class PlayTableItemModel(CustomTableItemModel):
                           for j, t in enumerate(ak.album.tracks)] if app_context.pinned_tk else []
         self.playing_ij = None
 
-        # 默认 以 Title 列 排序
+        # sort by Title column by default
         self.sort_args = (1, Qt.SortOrder.AscendingOrder)
-        # 默认 无筛选
+        # no filter by default
         self.filters = {}
 
-        # 生成 layout_ps 、筛选、排序 
         self._apply_filters()
 
         self.endResetModel()
@@ -68,33 +72,25 @@ class PlayTableItemModel(CustomTableItemModel):
 
         i, j = self.kanban_ij[self.layout_ps[row]]
 
-        # 前景
         if role == Qt.ItemDataRole.ForegroundRole:
-            # Size 列 资源状态
             if col == 0:
-                return self.RESOURCE_STATE_QBRUSHS[app_context.pinned_tk.album_kanbans[i].track_resource_states[j]]
-            # 已有 Mark 信息
-            if app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
-                return self.LISTENED_FOREGROUND_QBRUSHES
+                return self._RESOURCE_STATE_QBRUSHS[app_context.pinned_tk.album_kanbans[i].track_resource_states[j]]
+            if app_context.render_mark and app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
+                return self._LISTENED_FOREGROUND_QBRUSHES
  
-        # 背景
-        if role == Qt.ItemDataRole.BackgroundRole:
-            # 已有 Mark 信息
+        if role == Qt.ItemDataRole.BackgroundRole and app_context.render_mark:
             if app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
-                return self.LISTENED_BACKGROUND_QBRUSHES
+                return self._LISTENED_BACKGROUND_QBRUSHES
 
-        # 文本对齐
         if role == Qt.ItemDataRole.TextAlignmentRole:
-            # Size 列 文本右对齐
-            if col in [0]:
+            if col == 0:
                 return Qt.AlignmentFlag.AlignRight
-            # Date, Mark 列 文本居中
             if col in [4, 5]:
                 return Qt.AlignmentFlag.AlignCenter
 
         if role == Qt.ItemDataRole.DisplayRole and col == 5:
             mark = self._get_data(col, i, j)
-            return "🤍" if mark == TrackMark.FAVOURITE else str(mark)
+            return {TrackMark.UNKNOWN: "", TrackMark.LISTENED: "1", TrackMark.FAVOURITE: "❤️"}[mark]
 
         # DisplayRole, EditRole
         if role in [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole]:
@@ -104,15 +100,15 @@ class PlayTableItemModel(CustomTableItemModel):
 
     def headerData(self, section: int, orientation: Qt.Orientation,
                    role: Qt.ItemDataRole = Qt.ItemDataRole.DisplayRole) -> Any:
+        if not self.layout_ps:
+            return
 
-        # 列表头 播放中 仅展示装饰图标
         if orientation == Qt.Orientation.Vertical and self.layout_ps and self.kanban_ij[self.layout_ps[section]] == self.playing_ij:
-            return "🎧"
+            return "🎵"
 
         return super().headerData(section, orientation, role)
 
     def flags(self, index: Union[QModelIndex, QPersistentModelIndex]) -> Qt.ItemFlag:
-        # Size 列 不可编辑
         if index.column() == 0:
             return Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
         
@@ -124,11 +120,9 @@ class PlayTableItemModel(CustomTableItemModel):
         if not index.isValid() or row >= len(self.layout_ps) or col >= len(self.headers):
             return False
 
-        # 仅响应 EditRole
         if role != Qt.ItemDataRole.EditRole:
             return False
 
-        # 更新数据
         i, j = self.kanban_ij[self.layout_ps[row]]
         old_hash = hash(app_context.pinned_tk.album_kanbans[i].album)
 
@@ -146,7 +140,6 @@ class PlayTableItemModel(CustomTableItemModel):
         if old_hash == hash(app_context.pinned_tk.album_kanbans[i].album):
             return False
 
-        # 刷新看板 刷新视图
         app_context.pinned_tk.album_kanbans[i].clear_cache()
         self.dataChanged.emit(index, index, [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole])
         return True
@@ -155,12 +148,6 @@ class PlayTableItemModel(CustomTableItemModel):
         if not app_context.pinned_tk:
             return
         super().set_filter(column, text)
-
-    def _apply_sort(self) -> None:
-        column, order = self.sort_args
-        # 忽略大小写，首尾空字符
-        self.layout_ps.sort(key=lambda p: str(self._get_data(column, *self.kanban_ij[p])).lower().strip(), 
-                            reverse=(order == Qt.SortOrder.DescendingOrder))
 
     def _apply_filters(self) -> None:
         self.layout_ps = []
@@ -175,14 +162,21 @@ class PlayTableItemModel(CustomTableItemModel):
                 else:
                     t, pat = obj, None
                 data = str(self._get_data(c, i, j))
-                # 全字包含 或 正则匹配
+                # including or match
                 if not (t.lower() in data.lower() or (pat and pat.search(data, re.IGNORECASE))):
                     is_match = False
             if is_match:
                 self.layout_ps.append(p)
 
-        # 应用排序
         self._apply_sort()
+
+    def _apply_sort(self) -> None:
+        if not self.layout_ps:
+            return
+
+        column, order = self.sort_args
+        self.layout_ps.sort(key=lambda p: str(self._get_data(column, *self.kanban_ij[p])).lower().strip(), 
+                            reverse=(order == Qt.SortOrder.DescendingOrder))
 
     # ---------- helpers ----------
 
@@ -205,71 +199,48 @@ class PlayTableItemModel(CustomTableItemModel):
 
 class PlayTableView(QTableView):
 
-    favourite_selected = Signal()
-    unfavourite_selected = Signal()
-    clear_selected = Signal()
-    open_file_selected = Signal()
-
     def setup_event(self) -> None:
-        """初始化 事件"""
-        # 布局变化时 选择第一行
+        # item_model event
         self.item_model.layoutChanged.connect(lambda: self.hightlight_row(0))
+        self.item_model.modelReset.connect(lambda: self.hightlight_row(0))
+        # self event
+        self.item_model.dataChanged.connect(app_context.timer_save_pinned_tk_mdf.start)
 
     def setup_context_menu(self) -> None:
-        """初始化 右键菜单"""
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        action = QAction(g_i18n.UI_20260101_112232, self)
-        action.triggered.connect(self.unfavourite_selected.emit)
-        self.addAction(action)
-        action = QAction(g_i18n.UI_20260101_112233, self)
-        action.triggered.connect(self.favourite_selected.emit)
-        self.addAction(action)
-        action = QAction(g_i18n.UI_20260101_112234, self)
-        action.triggered.connect(self.clear_selected.emit)
-        self.addAction(action)
+        self.addAction(g_i18n.UI_20260101_112232, lambda: self.mark_row([], TrackMark.LISTENED, replace=True))
+        self.addAction(g_i18n.UI_20260101_112233, lambda: self.mark_row([], TrackMark.FAVOURITE, replace=True))
+        self.addAction(g_i18n.UI_20260101_112234, lambda: self.mark_row([], TrackMark.UNKNOWN, replace=True))
         action = QAction(self)
         action.setSeparator(True)
         self.addAction(action)
-        action = QAction(g_i18n.UI_20260101_112235, self)
-        action.triggered.connect(self.open_file_selected.emit)
-        self.addAction(action)
+        self.addAction(g_i18n.UI_20260101_112235, self._action_open_file)
 
     def __init__(self, parent: QWidget = None) -> None:
         super().__init__(parent)
 
-        # 设置模型
         self.item_model = PlayTableItemModel(self)
         self.setModel(self.item_model)
-        # 重置、排序、筛选 后 滚动至开头
-        self.item_model.layoutChanged.connect(self.scrollToTop)
 
-        # 表格无边框
         self.setShowGrid(False)
         self.setFrameShape(QFrame.Shape.NoFrame)
-        # 可编辑
         self.setEditTriggers(QTableView.EditTrigger.DoubleClicked)
-        # 多选
         self.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
-        # 可排序
         self.setSortingEnabled(True)
-        # 条目滚动 提高性能
         self.setVerticalScrollMode(QTableView.ScrollMode.ScrollPerItem)
-        # 隐藏滚动条
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         
-        # 字体高度
         fh = self.fontMetrics().height()
 
-        # 设置行
+        # vertical header
         header = self.verticalHeader()
         header.setDefaultSectionSize(fh)
         header.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
         header.setSectionsClickable(False)
         header.setFrameShape(QFrame.Shape.NoFrame)
 
-        # 设置 列
+        # horizontal header
         header = self.horizontalHeader()
-        # ResizeMode
         column_modes = [QHeaderView.ResizeMode.Fixed, 
                         QHeaderView.ResizeMode.Interactive, QHeaderView.ResizeMode.Interactive, QHeaderView.ResizeMode.Interactive, 
                         QHeaderView.ResizeMode.Fixed, QHeaderView.ResizeMode.Fixed]
@@ -280,7 +251,7 @@ class PlayTableView(QTableView):
 
     def hightlight_row(self, row: Optional[int]) -> None:
         """
-        高亮聚焦行。
+        Select and scroll to the row.
         """
         if row is None:
             return
@@ -290,22 +261,72 @@ class PlayTableView(QTableView):
         if not (0 <= row < self.item_model.rowCount()):
             return
         
-        # table 选中行
         self.selectRow(row)
         ix = self.item_model.createIndex(row, 1)
         self.setCurrentIndex(ix)
         self.scrollTo(ix, QTableView.ScrollHint.PositionAtCenter)
 
+    def next_row_of_selected(self) -> Optional[int]:
+        """
+        The next row of the currently selected row.
+        """
+        ixs = self.selectedIndexes()
+        if not ixs:
+            return
+
+        ix = ixs[-1]
+        next_row_ix = ix.siblingAtRow(ix.row() + 1)
+
+        return next_row_ix.row() if next_row_ix.isValid() else None
+
+    def mark_row(self, rows: list[int] = [], mark: TrackMark = TrackMark.UNKNOWN, replace: bool = False) -> None:
+        """
+        Mark track of the specified row.
+        """
+        if not app_context.pinned_tk:
+            return
+
+        if rows:
+            model_indexs = [self.item_model.createIndex(r, 5) for r in rows]
+        else:
+            model_indexs = list(ix for ix in self.selectedIndexes() if ix.column() == 5)
+
+        for ix in model_indexs:
+            if int(self.item_model.data(ix, Qt.ItemDataRole.EditRole)) != TrackMark.UNKNOWN and not replace:
+                continue
+            self.item_model.setData(ix, mark, Qt.ItemDataRole.EditRole)
+
     # ----------override ----------
 
     def resizeEvent(self, event: QResizeEvent) -> None:
-        # 还原默认列宽
+        # set column width
         fh = self.fontMetrics().height()
         column_widths = [fh*5, 0, fh*18, fh*20, fh*5, fh*2.5]
         [w and self.setColumnWidth(i, w) for i, w in enumerate(column_widths)]
-        # Title 占据剩余宽度
+        # Title column occupy the remaining width
         self.setColumnWidth(1, self.width() - sum(column_widths) - self.verticalHeader().width() - self.verticalScrollBar().width() - 1)
         return super().resizeEvent(event)
 
+    # ---------- event callbacks ----------
+
+    def _action_open_file(self) -> None:
+        if not app_context.pinned_tk:
+            return
+
+        ixs = self.selectedIndexes()
+        if not ixs:
+            return
+
+        row = ixs[0].row()
+        p = self.item_model.layout_ps[row]
+        i, j = self.item_model.kanban_ij[p]
+
+        if app_context.pinned_tk.album_kanbans[i].track_resource_states[j] == ResourceState.MISSING:
+            return
+
+        if os.path.isfile(app_context.pinned_tk.album_kanbans[i].album_archive):
+            open_in_explorer(app_context.pinned_tk.album_kanbans[i].album_archive)
+        else:
+            open_in_explorer(os.path.join(*app_context.pinned_tk.album_kanbans[i].track_paths[j]))
 
 

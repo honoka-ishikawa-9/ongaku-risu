@@ -3587,6 +3587,7 @@ GUI 必要的是健康检查
 yt-dlp 支持 https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md
 
 
+--------------------------【todo】拖入音频数据入库，应该做个小界面
 --------------------------【BUG】 page 2 拖入音频无法写入元数据文件，实现丑陋
     def _add_new_tracks(self, src_files: list[Path], ak: AlbumKanban) -> None:
 

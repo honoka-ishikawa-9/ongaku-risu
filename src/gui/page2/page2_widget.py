@@ -7,8 +7,8 @@ from typing import Optional
 
 import pyperclip
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QShortcut, QAction
-from PySide6.QtWidgets import QGridLayout, QLineEdit, QWidget, QMenu
+from PySide6.QtGui import QShortcut, QAction, QDragEnterEvent, QDropEvent
+from PySide6.QtWidgets import QGridLayout, QLineEdit, QWidget, QMenu, QDialog
 
 from src.core.basemodel_similarity import tracks_assignment
 from src.core.i18n import g_i18n
@@ -23,6 +23,7 @@ from src.gui.page2.album_table_view import AlbumTableView
 from src.gui.page2.cover_label import CoverLabel
 from src.gui.page2.link_combo_box import LinkComboBox
 from src.gui.page2.track_table_view import TrackTableView
+from src.gui.components.kv_check_dialog import KVCheckDialog
 from src.operations._common import analyze_track
 from src.utils import convert_to_png, PILLOW_IMG_EXTS
 
@@ -66,172 +67,165 @@ class Page2Widget(QWidget):
         self.cover_label = CoverLabel(self)
 
     def setup_event(self) -> None:
+        # pinned_tk_changed event
+        _fields= (self.album_field, self.catno_field, self.date_field, self.track_field)
+        app_context.pinned_tk_changed.connect(lambda: [[x.blockSignals(True), x.clear(), x.blockSignals(False)] 
+                                                       for x in _fields])
         # search field event
         self.album_field.textChanged.connect(lambda t: self.album_table_view.item_model.set_filter(1, t))
         self.catno_field.textChanged.connect(lambda t: self.album_table_view.item_model.set_filter(2, t))
         self.date_field.textChanged.connect(lambda t: self.album_table_view.item_model.set_filter(3, t))
         self.track_field.textChanged.connect(lambda t: self.album_table_view.item_model.set_filter(100, t))
-        # drop event
-        self.album_table_view.paths_dropped.connect(self._on_paths_dropped)
-        self.track_table_view.paths_dropped.connect(self._on_paths_dropped)
         # cover_label event
-        self.cover_label.image_pasted.connect(self._on_image_pasted)
+        self.cover_label.image_pasted.connect(self._on_cover_image_pasted)
 
     def setup_shortcut(self) -> None:
         QShortcut(Qt.Key.Key_Escape, self, lambda: [x.clear() for x in [self.album_field, self.catno_field, self.date_field, self.track_field]])
-        QShortcut(Qt.Key.Key_QuoteLeft, self, self.cover_label.change_opacity)
+        QShortcut(Qt.Key.Key_QuoteLeft, self, self.cover_label.toggle_opacity)
 
     def setup_menu(self) -> None:
         self.menu = QMenu(self)
         action = QAction(g_i18n.UI_20260403_082000, self)
-        action.triggered.connect(self._action_edit)
+        action.triggered.connect(self._action_open_mdf)
         self.menu.addAction(action)
         action = QAction(g_i18n.UI_20260403_082002, self)
-        action.triggered.connect(self._action_copy_metadata_filepath)
+        action.triggered.connect(self._action_copy_mdf_path)
         self.menu.addAction(action)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
+
+        self.setAcceptDrops(True)
 
         self.setup_ui()
         self.setup_event()
         self.setup_shortcut()
         self.setup_menu()
 
-    def reset_view_model(self) -> None:
-        # 清空搜索框
-        [x.clear() for x in [self.album_field, self.catno_field, self.date_field, self.track_field]]
+    # ----------override ----------
+
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
+        self.activateWindow()
+        if event.mimeData().hasUrls():
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dropEvent(self, event: QDropEvent) -> None:
+        paths = list(map(Path, (u.toLocalFile() for u in event.mimeData().urls())))
+        event.acceptProposedAction()
+
+        if not paths:
+            show_dialog_msg(g_i18n.UI_20261024_083900, level=2)
+            return
+
+        self._shelve_paths(paths)
 
     # ---------- event callbacks ----------
 
     @with_busy_cursor
-    def _on_image_pasted(self, data: bytes) -> None:
-        if not self.cover_label.album_kanban:
+    def _on_cover_image_pasted(self, data: bytes) -> None:
+        ak = app_context.pinned_ak
+        if not ak:
             return
 
-        os.makedirs(self.cover_label.album_kanban.album_dir, exist_ok=True)
-        Path(self.cover_label.album_kanban.album_dir, COVER_FILENAME).write_bytes(convert_to_png(data))
-        self.cover_label.album_kanban.clear_cache()
+        os.makedirs(ak.album_dir, exist_ok=True)
+        Path(ak.album_dir, COVER_FILENAME).write_bytes(convert_to_png(data))
+        ak.clear_cache()
+        app_context.pinned_ak_changed.emit()
         self.album_table_view.viewport().update()
-        self.cover_label.reload_cover(self.cover_label.album_kanban)
 
-    def _action_edit(self) -> None:
-        """
-        打开 主题 元数据文件。
-        """
+    def _action_open_mdf(self) -> None:
         if not app_context.pinned_tk:
             return
         os.startfile(app_context.pinned_tk.theme_metadata_file)
 
-    def _action_copy_metadata_filepath(self) -> None:
-        """
-        复制 主题 元数据文件路径。
-        """
+    def _action_copy_mdf_path(self) -> None:
         if not app_context.pinned_tk:
             return
         pyperclip.copy(app_context.pinned_tk.theme_metadata_file)
 
-    def _on_paths_dropped(self, paths: list[str]) -> None:
-        """
-        响应路径拖入。
-        """
+    # ---------- helpers ----------
+
+    def _shelve_paths(self, paths: list[Path]) -> None:
         ps = self.album_table_view.get_selected_ps()
-        # album view 至少 选中一个
+
+        # if select 0 album
         if not ps:
             show_dialog_msg(g_i18n.UI_20260404_143700)
             return
 
-        paths: list[Path] = list(map(Path, paths))
+        exts = set(p.suffix.lower() for p in paths)
         aks: list[AlbumKanban] = [app_context.pinned_tk.album_kanbans[p] for p in ps]
 
-        # 是否添加了新的 track 信息
-        _add_track = False
-
-        # 选中多个 album item ，拖入多个文件夹，路径数量必须等于 album item 选中数
-        if all(p.is_dir() for p in paths) and len(paths) == len(ps):
-            # 按顺序匹配 album item 和文件夹
+        # if select X album, drop X folder
+        if all(p.is_dir() for p in paths) and len(paths) == len(aks):
             for p, ak in zip(paths, aks):
                 src_files = [f for f in p.rglob("*") if f.suffix.lower() in AUDIO_EXTS]
-                # album tracks 信息为空时
+                # if 0 tracks in album
                 if not len(ak.album.tracks):
-                    self._add_new_tracks(src_files, ak)
-                    self._save_mdf_timer.start()
-                    _add_track = True
-                # 音频文件数量等于 tracks 数量时
+                    self._shelve_audios_without_track(src_files, ak)
                 elif len(src_files) == len(ak.album.tracks):
-                    self._shelve_track_files(src_files, ak)                
-            # 刷新看板 更新视图
-            [ak.clear_cache() for ak in aks]
+                    self._shelve_audios(src_files, ak)                
             self.album_table_view.viewport().update()
-            _add_track and self.track_table_view.item_model.reset_model(aks[0])
+            self.track_table_view.item_model.reset_model()
             return
 
-        exts = set(p.suffix.lower() for p in paths)
-        # 选中多个 album item ，拖入多个图片
+        # if drop X image
         if exts.issubset(PILLOW_IMG_EXTS):
-            # 路径数量为一个时
+            # if select X album, drop 1 image
             if len(paths) == 1:
-                [self._shelve_cover_file(paths[0], ak) for ak in aks]
-            # 路径数量等于 album view 选中数时
+                [self._shelve_image(paths[0], ak) for ak in aks]
+            # if select X album, drop X image
             elif len(paths) == len(ps):
-                [self._shelve_cover_file(*args) for args in zip(paths, aks)]
-            # 无效时
+                [self._shelve_image(*args) for args in zip(paths, aks)]
             else:
                 show_dialog_msg(g_i18n.UI_20260404_143700)
                 return
-            # 刷新看板 更新视图
-            [ak.clear_cache() for ak in aks]
             self.album_table_view.viewport().update()
-            self.cover_label.reload_cover(aks[0])
+            self.cover_label.toggle_opacity(self.cover_label.opacity)
             return
 
-        # 选中一个 album item ，选中多个 track item ，拖入多个音频文件
-        track_ps = self.track_table_view.get_selected_ps()
+        # if select 1 album, drop X aduio
         if exts.issubset(AUDIO_EXTS) and len(ps) == 1:
-            # album tracks 信息为空时
+            track_ps = self.track_table_view.get_selected_ps()
+            # if 0 tracks in album
             if not len(aks[0].album.tracks):
-                self._add_new_tracks(paths, aks[0])
-                self._save_mdf_timer.start()
-                _add_track = True
-            # 路径数量为一个 且 选中一个 track item 时
+                self._shelve_audios_without_track(paths, aks[0])
+            # if select 1 track, drop 1 audio
             elif len(paths) == 1 and len(track_ps) == 1:
-                self._shelve_track_file(paths[0], aks[0], track_ps[0])
-            # 路径数量为一个 且 album 只有一个 track 时
+                self._shelve_audio(paths[0], aks[0], track_ps[0])
+            # if select 0 track, drop 1 audio
             elif len(paths) == 1 and len(aks[0].album.tracks) == 1:
-                self._shelve_track_file(paths[0], aks[0], 0)
-            # 路径数量为多个时
+                self._shelve_audio(paths[0], aks[0], 0)
+            # if select Y track, drop X audio
             else:
-                self._shelve_track_files(paths, aks[0], track_ps)
-            # 刷新看板 更新视图
-            [ak.clear_cache() for ak in aks]
+                self._shelve_audios(paths, aks[0], track_ps)
             self.album_table_view.viewport().update()
-            if _add_track:
-                self.track_table_view.item_model.reset_model(aks[0])
-            else:
-                self.track_table_view.viewport().update()
+            self.track_table_view.item_model.reset_model()
             return
 
-        # 无效时
+        # invalid condition
         show_dialog_msg(g_i18n.UI_20260404_143700)
 
-    # ---------- helpers ----------
-
     @with_busy_cursor
-    def _shelve_cover_file(self, src: Path, ak: AlbumKanban) -> None:
+    def _shelve_image(self, src: Path, ak: AlbumKanban) -> None:
         os.makedirs(ak.album_dir, exist_ok=True)
         dst = Path(ak.album_dir, COVER_FILENAME)
         dst.write_bytes(convert_to_png(src.read_bytes()))
         if dst.stat().st_size >= MAX_COVER_FILESIZE:
             compress_png_file(dst)
+        ak.clear_cache()
 
     @with_busy_cursor
-    def _shelve_track_file(self, src: Path, ak: AlbumKanban, track_p: int) -> None:
+    def _shelve_audio(self, src: Path, ak: AlbumKanban, track_p: int) -> None:
         os.makedirs(ak.album_dir, exist_ok=True)
         dst = Path(ak.album_dir, track_stemnames(ak.album)[track_p] + src.suffix.lower())
         shutil.move(src, dst)
+        ak.clear_cache()
 
     @with_busy_cursor
-    def _shelve_track_files(self, src_files: list[Path], ak: AlbumKanban, track_ps: list[int] = None) -> None:
+    def _shelve_audios(self, src_files: list[Path], ak: AlbumKanban, track_ps: list[int] = []) -> None:
         os.makedirs(ak.album_dir, exist_ok=True)
 
         if not track_ps:
@@ -244,45 +238,50 @@ class Page2Widget(QWidget):
         dst_names = track_stemnames(ak.album)
         dst_names = [dst_names[p] for p in track_ps]
 
-        _map: dict[Path, Path] = {src_files[r]: Path(ak.album_dir, dst_names[c] + src_files[r].suffix.lower())
-                                    for r, c in zip(row_ind, col_ind)}
-        _map = dict(sorted(_map.items(), key=lambda item: item[1].name))
-
-        text = g_i18n.UI_20260403_210000.format(src_files[0].parent.name, ak.album.album, str(round(aver_similarity, 2)))
-        text += "\n"*2 + "\n".join(f"    {k.name}\n->  {v.name}\n" for k, v in _map.items())
-        if not show_question_long_msg(text):
+        _map: dict[str, str] = {dst_names[c]: Path(src_files[r]).name for r, c in zip(row_ind, col_ind)}
+        dialog = KVCheckDialog(self, _map, "Track", "File")
+        if dialog.exec() == QDialog.DialogCode.Rejected:
             return
 
-        [shutil.move(src, dst) for src, dst in _map.items()]
+        for check, r, c in zip(dialog.check_results, row_ind, col_ind):
+            if not check:
+                continue
+            src = src_files[r]
+            dst = Path(ak.album_dir, dst_names[c] + src.suffix.lower())
+            shutil.move(src, dst)
+
+        ak.clear_cache()
 
     @with_busy_cursor
-    def _add_new_tracks(self, src_files: list[Path], ak: AlbumKanban) -> None:
+    def _shelve_audios_without_track(self, src_files: list[Path], ak: AlbumKanban) -> None:
         src_files = list(sorted(src_files))
         tracks = tuple(map(analyze_track, src_files))
 
-        # 自动分配 tracknumber
+        # assign tracknumber
         if not any(t.tracknumber for t in tracks):
             for i, t in enumerate(tracks):
                 t.tracknumber = i + 1
-        
-        track2file = dict(zip(tracks, src_files))
 
-        text = g_i18n.UI_20260404_090300 + "\n" \
-            + "\n".join(json.dumps((t.tracknumber, t.title, t.artist), ensure_ascii=False) for t in tracks)
-        if not show_question_long_msg(text):
+        _map: dict[str, str] = {f"{t.tracknumber} {t.title}": f.name for t, f in zip(tracks, src_files)}
+        dialog = KVCheckDialog(self, _map, "Track", "File")
+        if dialog.exec() == QDialog.DialogCode.Rejected:
             return
 
-        # 更新 专辑看板
+        track2file = dict(zip(tracks, src_files))
+
+        # update AlbumKanban
         ak.album.tracks = tracks
         ak.album_dir = str(Path(ak.album_dir).with_name(album_stemname(ak.album)))
         ak.album_archive = str(Path(ak.album_archive).with_stem(album_stemname(ak.album)))
+        ak.clear_cache()
 
         os.makedirs(ak.album_dir, exist_ok=True)
 
-        for i, name in enumerate(track_stemnames(ak.album)):
+        for i, stem in enumerate(track_stemnames(ak.album)):
             src = track2file[ak.album.tracks[i]]
-            dst = Path(ak.album_dir, name + src.suffix.lower())
+            dst = Path(ak.album_dir, stem + src.suffix.lower())
             shutil.move(src, dst)
 
-
+        # save metadata file
+        app_context.timer_save_pinned_tk_mdf.start()
 

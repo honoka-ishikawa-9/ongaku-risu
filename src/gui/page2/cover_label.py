@@ -12,7 +12,11 @@ from src.core.kanban import MetadataState
 from src.gui.app_context import app_context
 from src.gui.helpers import with_busy_cursor
 
-_OPACITY_CYCLE = itertools.cycle([0.2, 1, 0])
+
+_TRANSPARENT = 0.0
+_TRANSLUCENT = 0.2
+_OPAQUE = 1.0
+_OPACITY_CYCLE = {_TRANSPARENT: _TRANSLUCENT, _TRANSLUCENT: _OPAQUE, _OPAQUE: _TRANSPARENT}
 
 
 class CoverLabel(QLabel):
@@ -20,10 +24,10 @@ class CoverLabel(QLabel):
     image_pasted = Signal(bytes)
 
     def setup_event(self) -> None:
-        app_context.pinned_ak_changed.connect(self._on_current_ak_changed)
+        app_context.pinned_ak_changed.connect(self._on_pinned_ak_changed)
 
     def setup_shortcut(self) -> None:
-        QShortcut(QKeySequence("Ctrl+V"), self, activated=self._on_image_pasted)
+        QShortcut(QKeySequence("Ctrl+V"), self, self._on_shortcut_key_ctrl_v)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -32,14 +36,14 @@ class CoverLabel(QLabel):
         self.scaled_pix: Optional[QPixmap] = None
         self.image_info: Optional[str] = None
 
-        self.opacity: Optional[float] = None
+        self.opacity: float = _TRANSLUCENT
         self.opacity_effect = QGraphicsOpacityEffect(self)
         self.setGraphicsEffect(self.opacity_effect)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
 
         # cover label stay on top
         self.raise_()
         self.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
-        self.change_opacity()
 
         # listen to parent's event
         parent is not None and parent.installEventFilter(self)
@@ -47,18 +51,21 @@ class CoverLabel(QLabel):
         self.setup_shortcut()
         self.setup_event()
 
-    def change_opacity(self) -> None:
-        self.opacity = next(_OPACITY_CYCLE)
+    def toggle_opacity(self, val: Optional[float] = None) -> None:
+        ak = app_context.pinned_ak
 
+        # only toggle to translucent if no pinned_ak
+        if not ak and val != _TRANSLUCENT:
+            return
+
+        self.opacity = _OPACITY_CYCLE.get(self.opacity, _TRANSLUCENT) if val is None else val
         self.opacity_effect.setOpacity(self.opacity)
-
         if self.opacity == 1:
             self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, False)
         else:
             self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
 
-        # change to translucent/opaque
-        ak = app_context.pinned_ak
+        # when change to translucent/opaque
         if self.opacity and self.pix is None and ak and (ak.metadata_state & MetadataState.COVER_EXIST):
             self._load_cover()
             self._set_geometry()
@@ -84,7 +91,7 @@ class CoverLabel(QLabel):
         text_rect = self.rect().adjusted(margin, margin, -margin, -margin)
         painter = QPainter(self)
 
-        if self.pix and self.opacity == 1:
+        if self.pix and self.opacity == _OPAQUE:
             painter.drawPixmap(0, 0, self.scaled_pix)
 
             font = painter.font()
@@ -101,7 +108,7 @@ class CoverLabel(QLabel):
             painter.setFont(font)
             painter.drawText(text_rect, text_flags, self.image_info)
 
-        elif not self.pix and self.opacity == 1:
+        elif not self.pix and self.opacity == _OPAQUE:
             painter.fillRect(self.rect(), QColor(200, 200, 200))
             brush = QBrush(QColor(100, 100, 100), Qt.BrushStyle.FDiagPattern)
             painter.fillRect(self.rect(), brush)
@@ -114,7 +121,7 @@ class CoverLabel(QLabel):
                              Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, 
                              "Ctrl + V to paste image")
 
-        elif self.pix and self.opacity == 0.2:
+        elif self.pix and self.opacity == _TRANSLUCENT:
             painter.drawPixmap(0, 0, self.scaled_pix)
 
         else:
@@ -122,11 +129,14 @@ class CoverLabel(QLabel):
 
     # ---------- event callbacks ----------
 
-    def _on_current_ak_changed(self) -> None:
+    def _on_pinned_ak_changed(self) -> None:
         self.pix, self.scaled_pix, self.image_info = None, None, None
 
         ak = app_context.pinned_ak
-        if self.opacity and ak and (ak.metadata_state & MetadataState.COVER_EXIST):
+
+        if not ak:
+            self.toggle_opacity(_TRANSLUCENT)
+        elif self.opacity and (ak.metadata_state & MetadataState.COVER_EXIST):
             self._load_cover()
 
         self._set_geometry()
@@ -134,7 +144,7 @@ class CoverLabel(QLabel):
         self.update()
 
     @with_busy_cursor
-    def _on_image_pasted(self) -> None:
+    def _on_shortcut_key_ctrl_v(self) -> None:
         # skip if transparent/translucent
         if not self.opacity == 1:
             return
