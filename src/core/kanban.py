@@ -292,8 +292,8 @@ class Kanban:
 
         # nested directories are allowed
         # resource_dir and metadata_dir should have the same structure
-        mdfs = list(Path(self.metadata_dir).rglob("*.toml")) if os.path.isdir(self.metadata_dir) else []
-        paths = [os.path.join(self.resource_dir, f.relative_to(self.metadata_dir).with_suffix("")) for f in mdfs]
+        mdfs = list(map(str, Path(self.metadata_dir).rglob("*.toml"))) if os.path.isdir(self.metadata_dir) else []
+        paths = [os.path.join(self.resource_dir, Path(f).relative_to(self.metadata_dir).with_suffix("")) for f in mdfs]
 
         if mdfs:
             # default max_workers = process_cpu_count + 4

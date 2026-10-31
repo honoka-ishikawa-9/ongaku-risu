@@ -25,7 +25,6 @@ from src.gui.main_window import MainWindow
 from src.gui.color_theme import current_theme
 from src.gui.app_context import app_context
 from src.operations.health_check import health_check
-from src.utils import read_keyboard
 
 
 if __name__ == "__main__":
@@ -34,9 +33,6 @@ if __name__ == "__main__":
         hwnd = ctypes.windll.kernel32.GetConsoleWindow()
         if hwnd:
             check_result, kanban = health_check()
-            if not check_result:
-                c_print(g_i18n.OP_20260805_090001)
-                read_keyboard()
             ctypes.windll.user32.ShowWindow(hwnd, 0)
         else:
             kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
@@ -65,6 +61,8 @@ if __name__ == "__main__":
 
     main_window.show()
     main_window.showMaximized()
+
+    app_context.kanban_changed.emit()
 
     sys.exit(app.exec())
 

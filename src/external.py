@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from types import ModuleType
 from typing import Union, Optional
 
 from src.core.logger import logger
@@ -225,17 +226,74 @@ def _add_rar(dstrar: str, srcfiles: list[str]) -> None:
     run_subprocess(cmd)
 
 
+def _rar_list(dstrar: str) -> list[str]:
+    """
+    lb       lists bare file names with path, one per line, without any additional information.
+    -scf     specify UTF-8 charset
+    """
+    dstrar = os.path.abspath(dstrar)
+    logger.info(f"List rar files. {dstrar}")
+
+    cmd = [_require_winrar(), "lb", "-scf", dstrar]
+    process = run_subprocess(cmd, encoding="utf-8")
+    files = [l for l in process.stdout.split("\n") if l]
+    logger.debug(f"files: {files}")
+    return files
+
+
+def _rar_stats(dstrar: str) -> dict[str, os.stat_result]:
+    """
+    lt       displays the detailed file information in multiline mode.
+    -scf     specify UTF-8 charset
+    """
+    dstrar = os.path.abspath(dstrar)
+    logger.info(f"Stat file from rar. {dstrar}")
+
+    cmd = [_require_winrar(), "lt", "-scf", dstrar]
+    process = run_subprocess(cmd, encoding="utf-8")
+
+    _dict = {}
+    for block in process.stdout.split("\n\n"):
+        lines = block.strip().split("\n")
+        if len(lines) < 12:
+            continue
+        name = lines[0].split(": ", maxsplit=1)[-1]
+        size = lines[2].split(": ", maxsplit=1)[-1]
+
+        if name and size:
+            _dict[name] = os.stat_result((0,)*6 + (int(size),) + (0,)*3)
+
+    logger.debug(f"stats: {_dict}")
+    return _dict
+
+
+def _rar_read(dstrar: str, filename: str) -> bytes:
+    """
+    p       print file to stdout
+    """
+    dstrar = os.path.abspath(dstrar)
+    logger.info(f"Read rar's file. {dstrar} {filename}")
+
+    if not filename:
+        return b""
+
+    cmd = ([_require_winrar(), "p", dstrar, filename])
+    process = run_subprocess(cmd)
+    return process.stdout
+
+
 # =============================================================================
 # libarchive
 # https://github.com/libarchive/libarchive/wiki/Examples
 # =============================================================================
 
-def _require_libarchive() -> None:
+def _require_libarchive() -> ModuleType:
     p = g_settings.libarchive_bin_path or os.path.join(_BIN_DIRECTORY, "libarchive", "archive.dll")
     if not os.path.isfile(p):
         raise FileNotFoundError("libarchive binary file not exist.")
     os.environ["LIBARCHIVE"] = p
     import libarchive
+    return libarchive
 
 
 def _get_archive_format(dstarch: str) -> tuple:
@@ -255,7 +313,10 @@ def _get_archive_format(dstarch: str) -> tuple:
 
 
 def make_archive(dstarch: str, srcdir: str) -> None:
-    _require_libarchive()
+    if Path(dstarch).suffix.lower() == ".rar":
+        return _make_rar(dstarch, srcdir)
+
+    libarchive = _require_libarchive()
 
     if not os.path.isdir(srcdir):
         raise NotADirectoryError(f"path is not a directory. {srcdir}")
@@ -263,26 +324,23 @@ def make_archive(dstarch: str, srcdir: str) -> None:
     srcdir, dstarch = os.path.abspath(srcdir), os.path.abspath(dstarch)
     logger.info(f"Archive directory. {srcdir} -> {dstarch}")
 
-    if Path(dstarch).suffix.lower() == ".rar":
-        return _make_rar(dstarch, srcdir)
-
     fmt, flt = _get_archive_format(dstarch)
     with libarchive.file_writer(dstarch, fmt, flt) as aw:
         aw.add_files(srcdir)
 
 
 def archive_add(dstarch: str, srcfiles: list[str]) -> None:
+    if Path(dstarch).suffix.lower() == ".rar":
+        return _add_rar(dstarch, srcfiles)
+
     # formats like .tar.gz or .7z require rewriting the whole file to add new data
-    _require_libarchive()
+    libarchive = _require_libarchive()
 
     if not all(map(os.path.isfile, srcfiles)):
         raise FileNotFoundError(f"paths are not all files. {srcfiles}")
     
     srcfiles, dstarch = list(map(os.path.abspath, srcfiles)), os.path.abspath(dstarch)
     logger.info(f"Add to archive. {srcfiles} -> {dstarch}")
-
-    if Path(dstarch).suffix.lower() == ".rar":
-        return _add_rar(dstarch, srcfiles)
 
     fmt, flt = _get_archive_format(dstarch)
 
@@ -300,7 +358,10 @@ def archive_add(dstarch: str, srcfiles: list[str]) -> None:
 
 
 def archive_list(dstarch: str) -> list[str]:
-    _require_libarchive()
+    if Path(dstarch).suffix.lower() == ".rar":
+        return _rar_list(dstarch)
+
+    libarchive = _require_libarchive()
 
     dstarch = os.path.abspath(dstarch)
     logger.info(f"List archive files. {dstarch}")
@@ -317,7 +378,10 @@ def archive_read(dstarch: str, filename: str) -> bytes:
     Read the file byte data from `dstarch`.
     Returns empty bytes when the `filename` does not exist.
     """
-    _require_libarchive()
+    if Path(dstarch).suffix.lower() == ".rar":
+        return _rar_read(dstarch, filename)
+
+    libarchive = _require_libarchive()
 
     dstarch = os.path.abspath(dstarch)
     logger.info(f"Read file from archive. {dstarch, filename}")
@@ -332,7 +396,10 @@ def archive_read(dstarch: str, filename: str) -> bytes:
 
 
 def archive_stats(dstarch: str) -> dict[str, os.stat_result]:
-    _require_libarchive()
+    if Path(dstarch).suffix.lower() == ".rar":
+        return _rar_stats(dstarch)
+
+    libarchive = _require_libarchive()
 
     dstarch = os.path.abspath(dstarch)
     logger.info(f"Stat file from archive. {dstarch}")

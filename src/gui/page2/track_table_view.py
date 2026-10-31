@@ -69,7 +69,7 @@ class TrackTableItemModel(CustomTableItemModel):
 
     def headerData(self, section: int, orientation: Qt.Orientation,
                    role: Qt.ItemDataRole = Qt.ItemDataRole.DisplayRole) -> Any:
-        if not self.layout_ps:
+        if section >= len(self.layout_ps) :
             return
 
         if role == Qt.ItemDataRole.TextAlignmentRole and orientation == Qt.Orientation.Vertical:
@@ -80,7 +80,7 @@ class TrackTableItemModel(CustomTableItemModel):
 
         if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Vertical:
             if ak.album.tracks[p].mark == TrackMark.FAVOURITE:
-                return f"🤍"
+                return f"❤️"
 
         return super().headerData(section, orientation, role)
 

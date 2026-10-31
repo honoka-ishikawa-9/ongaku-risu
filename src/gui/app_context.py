@@ -60,18 +60,23 @@ class _AppContext(QObject):
         """pinned `ThemeKanban` index"""
         self.pinned_ak_p = None
 
+        # save mdf immediately
         if self.timer_save_pinned_tk_mdf.isActive() and self.pinned_tk:
             self.timer_save_pinned_tk_mdf.stop()
             self.pinned_tk.save_metadata_file()
 
-        del self.pinned_tk
+        if hasattr(self, "pinned_tk"):
+            del self.pinned_tk
+
         self._pinned_tk_p = v
         self.pinned_tk_changed.emit()
 
     @pinned_ak_p.setter
     def pinned_ak_p(self, v: Optional[int]) -> None:
         """pinned `AlbumKanban` index"""
-        del self.pinned_ak
+        if hasattr(self, "pinned_ak"):
+            del self.pinned_ak
+
         self._pinned_ak_p = v
         self.pinned_ak_changed.emit()
 

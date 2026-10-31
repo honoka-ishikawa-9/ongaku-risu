@@ -167,7 +167,7 @@ class Page3Widget(QWidget):
             return
 
         data = app_context.pinned_tk.album_kanbans[i].read_path_bytes(app_context.pinned_tk.album_kanbans[i].track_paths[j])
-        tmpfile = Path("./_kanban_playing.wav")
+        tmpfile = Path("./tmp/_kanban_playing.wav")
         convert_audio_bytes_to_wav(data, outfile=tmpfile)
         self.music_player_bar.set_media(tmpfile)
 

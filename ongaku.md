@@ -3548,7 +3548,7 @@ GUI 必要的是健康检查
 
 已完成----【todo】pyinstaller 打包
 
---------------------------【todo】从 清单、收集、聆听、标记 四步骤重构
+已完成----【todo】从 清单、收集、聆听、标记 四步骤重构
 1. 已有主题清单 toml 文件和音频资源文件，通过界面听歌，标记歌曲
 2. 已有主题清单 toml 文件，上架资源
 3. 各种链接，制作主题清单 toml 文件
@@ -3587,14 +3587,14 @@ GUI 必要的是健康检查
 yt-dlp 支持 https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md
 
 
---------------------------【todo】拖入音频数据入库，应该做个小界面
---------------------------【BUG】 page 2 拖入音频无法写入元数据文件，实现丑陋
+已完成----【todo】拖入音频数据入库，应该做个小界面
+已完成---【BUG】 page 2 拖入音频无法写入元数据文件，实现丑陋
     def _add_new_tracks(self, src_files: list[Path], ak: AlbumKanban) -> None:
 
 
 --------------------------【BUG】支持 scrape 亚马逊音乐
 
---------------------------【BUG】切换主题后，来不及保存
+已完成----【BUG】切换主题后，来不及保存
 
 已完成----【BUG】musicbrainz 源链接需要改域名
 
@@ -3704,7 +3704,7 @@ settings.json 允许错误值一直存在，因为 我会要求用户手动填�
 
 已完成---【BUG】 不输入元数据目录和资源目录时展示空白看板
 
---------------------------【BUG】注意 app_context.kanban = None 时的影响
+已完成-----【BUG】注意 app_context.kanban = None 时的影响
 
 ## 2026.10.14
 在现代 Python（特别是结合 attrs 或标准库 dataclasses）中，数据类定义自定义方法是完全被认可的，而且是非常推荐、符合领域驱动设计（DDD）的业内惯例。
@@ -3716,7 +3716,7 @@ settings.json 允许错误值一直存在，因为 我会要求用户手动填�
 
 
 ## 2026.10.15
---------------------------【todo】cover_label， LinkComboBox， TrackTableItemModel 不再单独持有看板类
+已完成----【todo】cover_label， LinkComboBox， TrackTableItemModel 不再单独持有看板类
 
 已完成---【todo】主题 toml 文件 支持文件头注释
 
@@ -3727,9 +3727,11 @@ settings.json 允许错误值一直存在，因为 我会要求用户手动填�
 
 ## 2026.10.16
 
---------------------------【todo】GUI app_context 信号
---------------------------【todo】QShortcut的写法报红，测试是否能优化
+已完成----【todo】GUI app_context 信号
+
+已完成-----【todo】QShortcut的写法报红，测试是否能优化
 
 --------------------------【todo】导出目录好多空目录
+
 --------------------------【todo】资源目录不要创建空目录？是否创建？
 
