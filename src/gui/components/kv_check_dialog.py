@@ -35,8 +35,8 @@ class KVCheckDialog(QDialog):
         layout.addWidget(self.table)
 
         btn_layout = QHBoxLayout()
-        self.btn_select_all = QPushButton("✅")
-        self.btn_select_none = QPushButton("❌")
+        self.btn_select_all = QPushButton("☑")
+        self.btn_select_none = QPushButton("☐")
         self.btn_confirm = QPushButton("OK")
 
         btn_layout.addWidget(self.btn_select_all)
@@ -56,8 +56,12 @@ class KVCheckDialog(QDialog):
                  data: dict = {}, k_header: str = "Key", v_header: str = "Val") -> None:
         super().__init__(parent)
 
+        font = self.font()
+        font.setPointSize(font.pointSize() - 1)
+        self.setFont(font)
+
         self.setWindowTitle("Check")
-        self.resize(520, 360)
+        self.resize(700, 400)
 
         self.setup_ui()
         self.setup_event()

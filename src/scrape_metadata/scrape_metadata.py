@@ -291,7 +291,7 @@ def _scrape_qqmusic(urls: list[str], existing_albums: list[Album]) -> list[Album
 
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
-        new_albums.append(scraper.get_album_from_album(a_id))
+        new_albums.append(scraper.get_album_from_album(a_id)[1])
 
     return new_albums
 

@@ -40,14 +40,15 @@ class _Settings:
                                 validator=validators.instance_of(str))
     cov_country: str = field(default="jp", validator=validators.instance_of(str))
 
-    lastfm_api_key: str = field(default="", validator=validators.instance_of(str))
-
     ffmpeg_bin_path: str = field(default="", validator=validators.instance_of(str))
     ffprobe_bin_path: str = field(default="", validator=validators.instance_of(str))
     pngquant_bin_path: str = field(default="", validator=validators.instance_of(str))
     libarchive_bin_path: str = field(default="", validator=validators.instance_of(str))
     winrar_bin_path: str = field(default="", validator=validators.instance_of(str))
     pgsql_bin_path: str = field(default="", validator=validators.instance_of(str))
+
+    lastfm_api_key: str = field(default="", validator=validators.instance_of(str))
+    shiqianjiang_api_key: str = field(default="", validator=validators.instance_of(str))
 
     @classmethod
     def structure_from(cls, data: dict) -> "_Settings":

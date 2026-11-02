@@ -8,7 +8,7 @@ from typing import Optional
 import pyperclip
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QShortcut, QAction, QDragEnterEvent, QDropEvent
-from PySide6.QtWidgets import QGridLayout, QLineEdit, QWidget, QMenu, QDialog
+from PySide6.QtWidgets import QGridLayout, QLineEdit, QWidget, QMenu, QDialog, QApplication
 
 from src.core.basemodel_similarity import tracks_assignment
 from src.core.i18n import g_i18n
@@ -224,7 +224,6 @@ class Page2Widget(QWidget):
         shutil.move(src, dst)
         ak.clear_cache()
 
-    @with_busy_cursor
     def _shelve_audios(self, src_files: list[Path], ak: AlbumKanban, track_ps: list[int] = []) -> None:
         os.makedirs(ak.album_dir, exist_ok=True)
 
@@ -239,20 +238,21 @@ class Page2Widget(QWidget):
         dst_names = [dst_names[p] for p in track_ps]
 
         _map: dict[str, str] = {dst_names[c]: Path(src_files[r]).name for r, c in zip(row_ind, col_ind)}
-        dialog = KVCheckDialog(self, _map, "Track", "File")
+        dialog = KVCheckDialog(self, _map, "Track", g_i18n.UI_20261024_083758.format(round(aver_similarity, 2)))
         if dialog.exec() == QDialog.DialogCode.Rejected:
             return
 
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         for check, r, c in zip(dialog.check_results, row_ind, col_ind):
             if not check:
                 continue
             src = src_files[r]
             dst = Path(ak.album_dir, dst_names[c] + src.suffix.lower())
             shutil.move(src, dst)
+        QApplication.restoreOverrideCursor()
 
         ak.clear_cache()
 
-    @with_busy_cursor
     def _shelve_audios_without_track(self, src_files: list[Path], ak: AlbumKanban) -> None:
         src_files = list(sorted(src_files))
         tracks = tuple(map(analyze_track, src_files))
@@ -277,10 +277,12 @@ class Page2Widget(QWidget):
 
         os.makedirs(ak.album_dir, exist_ok=True)
 
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         for i, stem in enumerate(track_stemnames(ak.album)):
             src = track2file[ak.album.tracks[i]]
             dst = Path(ak.album_dir, stem + src.suffix.lower())
             shutil.move(src, dst)
+        QApplication.restoreOverrideCursor()
 
         # save metadata file
         app_context.timer_save_pinned_tk_mdf.start()

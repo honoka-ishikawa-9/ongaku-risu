@@ -15,14 +15,14 @@ class QQMusicScraper(_Scraper):
     PAGE_ROOT_URL = "https://y.qq.com/n/ryqq_v2"
     ALBUM_PAGE_URL = f"{PAGE_ROOT_URL}/albumDetail/{{}}"
 
-    def get_album_ids_from_singer(self, singer_id: str) -> set[str]:
+    def get_album_ids_from_singer(self, singer_mid: str) -> set[str]:
         """
         给定 singermid 获取 albummid 集合。
         """
         # 接口来源
         # https://github.com/lyswhut/lx-music-desktop/tree/master/src/renderer/utils/musicSdk/tx/singer.js
 
-        logger.info(f"Will get singer. {singer_id}")
+        logger.info(f"Will get singer. {singer_mid}")
         limit = 50
         url = "https://u.y.qq.com/cgi-bin/musicu.fcg"
         payload = {
@@ -38,7 +38,7 @@ class QQMusicScraper(_Scraper):
                 "module": "music.musichallAlbum.AlbumListServer",
                 "method": "GetAlbumList",
                 "param": {
-                    "singerMid": singer_id,
+                    "singerMid": singer_mid,
                     "order": 0,
                     "begin": None,
                     "num": limit,
@@ -64,21 +64,23 @@ class QQMusicScraper(_Scraper):
         logger.info(f"Got {len(album_ids)} album ids.")
         return album_ids
 
-    def get_album_from_album(self, album_id: str) -> Album:
+    def get_album_from_album(self, album_mid: str) -> tuple[list[str], Album]:
         """
-        给定 albummid 获取 Album 模型。
+        给定 albummid 获取 (song_mids, Album 模型) 。
         """
         # 接口来源
         # https://y.qq.com/n/ryqq_v2/albumDetail/001DPOMY1JWLSL
 
-        url = f"https://c6.y.qq.com/v8/fcg-bin/musicmall.fcg?cv=4747474&ct=24&format=json&inCharset=utf-8&outCharset=utf-8&notice=0&platform=yqq.json&needNewCode=1&uin=1152921505363518835&g_tk_new_20200303=2000045197&g_tk=2000045197&cmd=get_album_buy_page&albummid={album_id}&albumid=0"
+        url = f"https://c6.y.qq.com/v8/fcg-bin/musicmall.fcg?cv=4747474&ct=24&format=json&inCharset=utf-8&outCharset=utf-8&notice=0&platform=yqq.json&needNewCode=1&uin=1152921505363518835&g_tk_new_20200303=2000045197&g_tk=2000045197&cmd=get_album_buy_page&albummid={album_mid}&albumid=0"
         logger.info(f"Will get album. {url}")
 
         resp = self._scraper_get(url).json()
-        tracks = [Track(tracknumber=s["belongCD"], title=s["songname"], artist="/".join(a["name"] for a in s["singer"])) 
-                  for s in resp["data"]["songlist"]]
+        song_mids = [s["songmid"] for s in resp["data"]["songlist"]]
+        tracks = tuple(Track(tracknumber=s["belongCD"], title=s["songname"], artist="/".join(a["name"] for a in s["singer"])) 
+                       for s in resp["data"]["songlist"])
         album = Album(date=resp["data"]["publictime"], album=resp["data"]["album_name"], 
-                      tracks=tracks, links=[self.ALBUM_PAGE_URL.format(album_id)])
-        return album
+                      tracks=tracks, links=(self.ALBUM_PAGE_URL.format(album_mid),))
+        return song_mids, album
+
 
 

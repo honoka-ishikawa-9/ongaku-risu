@@ -74,7 +74,7 @@ class AlbumTableItemModel(CustomTableItemModel):
 
     def headerData(self, section: int, orientation: Qt.Orientation,
                    role: Qt.ItemDataRole = Qt.ItemDataRole.DisplayRole) -> Any:
-        if not self.layout_ps:
+        if section >= len(self.layout_ps) :
             return
 
         if role == Qt.ItemDataRole.TextAlignmentRole and orientation == Qt.Orientation.Vertical:
