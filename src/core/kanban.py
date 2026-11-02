@@ -17,7 +17,6 @@ from src.core.storage import album_stemname, track_stemnames, dump_albums_to_tom
     COVER_FILENAME, ARCHIVE_EXTS
 from src.external import archive_list, archive_read, archive_stats
 
-
 cached_arch_list = lambda dstrar: with_persistent_cache(archive_list, os.path.normpath(dstrar), extra_key=os.stat(dstrar).st_mtime)
 cached_arch_stats = lambda dstrar: with_persistent_cache(archive_stats, os.path.normpath(dstrar), extra_key=os.stat(dstrar).st_mtime)
 

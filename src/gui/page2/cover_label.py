@@ -1,4 +1,3 @@
-import itertools
 from io import BytesIO
 from typing import Optional
 
@@ -11,7 +10,6 @@ from PySide6.QtWidgets import QGraphicsOpacityEffect, QLabel, QWidget
 from src.core.kanban import MetadataState
 from src.gui.app_context import app_context
 from src.gui.helpers import with_busy_cursor
-
 
 _TRANSPARENT = 0.0
 _TRANSLUCENT = 0.2

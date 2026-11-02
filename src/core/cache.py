@@ -2,12 +2,11 @@
 Persistent Cache Module.
 """
 
-import os
 import hashlib
+import os
 from typing import Callable, Any
 
 from diskcache import Cache
-
 
 CACHE_DIRECTORY = os.path.abspath("./caches/cache")
 

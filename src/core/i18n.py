@@ -10,7 +10,6 @@ import rtoml
 
 from src.core.settings import g_settings
 
-
 _LANG_DIRECTORY = os.path.abspath("./locales")
 
 

@@ -2,10 +2,11 @@
 
 import time
 import uuid
+
 import requests
 
-from src.utils import RateLimiter
 from src.core.settings import g_settings
+from src.utils import RateLimiter
 
 API_URL = "https://source.shiqianjiang.cn/api"
 

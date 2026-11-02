@@ -11,7 +11,6 @@ from typing import Union, Optional
 from src.core.logger import logger
 from src.core.settings import g_settings
 
-
 _BIN_DIRECTORY = os.path.abspath("./bin")
 
 

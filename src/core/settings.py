@@ -9,7 +9,6 @@ from pathlib import Path
 from attrs import define, field, validators, fields
 from cattrs import Converter
 
-
 SETTINGS_FILE = Path("./settings.json")
 
 _LOG_LEVELS = (logging.DEBUG, logging.INFO, logging.WARNING)

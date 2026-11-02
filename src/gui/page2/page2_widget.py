@@ -1,7 +1,6 @@
-import json
+import os
 import os
 import shutil
-import webbrowser
 from pathlib import Path
 from typing import Optional
 
@@ -13,17 +12,16 @@ from PySide6.QtWidgets import QGridLayout, QLineEdit, QWidget, QMenu, QDialog, Q
 from src.core.basemodel_similarity import tracks_assignment
 from src.core.i18n import g_i18n
 from src.core.kanban import AlbumKanban
-from src.core.settings import g_settings
 from src.core.storage import COVER_FILENAME, AUDIO_EXTS, track_stemnames, MAX_COVER_FILESIZE, album_stemname
-from src.external import open_in_explorer, compress_png_file
+from src.external import compress_png_file
 from src.gui.app_context import app_context
+from src.gui.components.kv_check_dialog import KVCheckDialog
 from src.gui.helpers import with_busy_cursor
-from src.gui.main_window_notify import show_toast_msg, show_question_long_msg, show_dialog_msg
+from src.gui.main_window_notify import show_dialog_msg
 from src.gui.page2.album_table_view import AlbumTableView
 from src.gui.page2.cover_label import CoverLabel
 from src.gui.page2.link_combo_box import LinkComboBox
 from src.gui.page2.track_table_view import TrackTableView
-from src.gui.components.kv_check_dialog import KVCheckDialog
 from src.operations._common import analyze_track
 from src.utils import convert_to_png, PILLOW_IMG_EXTS
 

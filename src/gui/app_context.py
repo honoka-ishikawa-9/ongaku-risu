@@ -2,8 +2,8 @@
 GUI Application Runtime Context
 """
 
-from typing import Optional
 from functools import cached_property
+from typing import Optional
 
 from PySide6.QtCore import QObject, Signal, QTimer
 

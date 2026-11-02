@@ -1,5 +1,5 @@
-import re
 import os
+import re
 from typing import Any, Optional, Union
 
 from PySide6.QtCore import QModelIndex, Qt, QObject, Signal, QPersistentModelIndex
@@ -9,10 +9,10 @@ from PySide6.QtWidgets import QFrame, QWidget, QTableView, QHeaderView
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n
 from src.core.kanban import ResourceState
+from src.external import open_in_explorer
 from src.gui.app_context import app_context
 from src.gui.color_theme import current_theme
 from src.gui.components.custom_table_item_model import CustomTableItemModel
-from src.external import open_in_explorer
 
 
 class PlayTableItemModel(CustomTableItemModel):

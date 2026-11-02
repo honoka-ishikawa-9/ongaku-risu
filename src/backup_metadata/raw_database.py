@@ -1,5 +1,5 @@
-import time
 import atexit
+import time
 
 import psycopg
 from psycopg.rows import tuple_row

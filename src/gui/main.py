@@ -17,8 +17,6 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon
 
 from src.core.settings import g_settings
-from src.core.console import c_print
-from src.core.i18n import g_i18n
 from src.core.kanban import Kanban
 from src.gui.main_window_notify import init_notifier
 from src.gui.main_window import MainWindow

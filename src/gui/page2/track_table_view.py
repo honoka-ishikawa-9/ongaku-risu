@@ -1,7 +1,7 @@
 import json
-import pyperclip
 from typing import Any, Optional, Union
 
+import pyperclip
 from PySide6.QtCore import QRect, QModelIndex, Qt, QObject, Signal, QMimeData, QSize, QPersistentModelIndex
 from PySide6.QtGui import QPainter, QDragEnterEvent, QDropEvent, QFont, QFontMetrics, QBrush, QAction
 from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptionViewItem, QTableView,
@@ -10,11 +10,11 @@ from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptio
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n
 from src.core.storage import track_stemnames
-from src.gui.color_theme import current_theme
 from src.gui.app_context import app_context
+from src.gui.color_theme import current_theme
 from src.gui.components.custom_table_item_model import CustomTableItemModel
-from src.gui.page2.album_table_view import AlbumStateItemDelegate
 from src.gui.main_window_notify import show_question_long_msg
+from src.gui.page2.album_table_view import AlbumStateItemDelegate
 
 
 class TrackTableItemModel(CustomTableItemModel):

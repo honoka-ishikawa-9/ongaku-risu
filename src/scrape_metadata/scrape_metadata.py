@@ -8,12 +8,11 @@ from src.core.console import c_print, c_ask, with_track
 from src.core.i18n import g_i18n
 from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
-from src.external import pg_ctl_start, is_pgdata_inited, is_postgres_running
+from src.external import is_pgdata_inited
 from src.operations._common import interactively_match_albums
-from src.scrape_metadata.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
-                          QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
 from src.scrape_metadata.album_database import AlbumDatabase
-
+from src.scrape_metadata.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
+                                          QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
 
 ALBUM_DB_PGDATA = "./database/album_{}"
 DOUJINMUSICINFO_PORT = 55434

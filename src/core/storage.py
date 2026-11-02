@@ -3,8 +3,8 @@ Defines the text format for storing data models
 and the file name format for storing audio resources.
 """
 
-import os
 import hashlib
+import os
 from pathlib import Path
 
 import rtoml

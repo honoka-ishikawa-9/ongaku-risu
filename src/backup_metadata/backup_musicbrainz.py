@@ -6,11 +6,10 @@ from typing import Generator
 import orjson
 
 from src.core.basemodels import Album
-from src.core.console import c_ask, create_progress
-from src.core.settings import g_settings
 from src.core.cache import with_persistent_cache
-from src.scrape_metadata.scrape_metadata import MUSICBRAINZ_PORT, ALBUM_DB_PGDATA
+from src.core.console import c_ask, create_progress
 from src.scrape_metadata.album_database import AlbumDatabase
+from src.scrape_metadata.scrape_metadata import MUSICBRAINZ_PORT, ALBUM_DB_PGDATA
 from src.scrape_metadata.scrapers.musicbrainz_scraper import MusicBrainzScraper
 
 

@@ -1,15 +1,11 @@
-import os
-import atexit
 import itertools
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
 from src.backup_metadata.raw_database import RawDatabase
 from src.core.console import with_track, c_ask
-from src.core.settings import g_settings
+from src.scrape_metadata.album_database import AlbumDatabase
 from src.scrape_metadata.scrape_metadata import DOUJINMUSICINFO_PORT, ALBUM_DB_PGDATA
 from src.scrape_metadata.scrapers import DojinMusicInfoScraper
-from src.scrape_metadata.album_database import AlbumDatabase
 
 
 def _download_pages(raw_db: RawDatabase) -> None:

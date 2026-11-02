@@ -11,7 +11,6 @@ from typing import Callable
 
 from src.core.settings import g_settings
 
-
 _LOG_DIRECTORY = os.path.abspath("./log")
 
 

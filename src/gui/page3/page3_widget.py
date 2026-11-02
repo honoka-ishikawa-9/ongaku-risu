@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -9,12 +8,9 @@ from PySide6.QtWidgets import QWidget, QGridLayout, QLineEdit, QMenu
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n
 from src.core.kanban import ResourceState
-from src.core.settings import g_settings
 from src.external import convert_audio_bytes_to_wav
-from src.external import open_in_explorer
 from src.gui.app_context import app_context
 from src.gui.helpers import with_busy_cursor
-from src.gui.main_window_notify import show_toast_msg
 from src.gui.page3.music_player_bar import MusicPlayerBar
 from src.gui.page3.play_table_view import PlayTableView
 

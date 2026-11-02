@@ -1,13 +1,13 @@
-import re
 import json
+import re
 from typing import Optional
 
 from lxml import etree
 
 from src.core.basemodels import Album, Track
+from src.core.exception import OngakuException
 from src.core.logger import logger
 from src.scrape_metadata.scrapers._scraper import _Scraper
-from src.core.exception import OngakuException
 
 
 class DojinMusicInfoScraper(_Scraper):

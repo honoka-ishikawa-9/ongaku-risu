@@ -1,11 +1,11 @@
 from typing import Optional
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout,
     QTableWidget, QTableWidgetItem, QPushButton,
     QMessageBox, QAbstractItemView, QHeaderView, QFrame, QTableView, QDialog
 )
-from PySide6.QtCore import Qt
 
 
 class KVCheckDialog(QDialog):

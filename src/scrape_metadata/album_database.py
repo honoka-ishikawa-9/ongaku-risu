@@ -11,7 +11,7 @@ from psycopg.rows import tuple_row
 from src.core.basemodel_similarity import date_str_to_int, extract_track_titles, extract_track_artists
 from src.core.basemodels import Album
 from src.core.logger import logger
-from src.external import init_pgdata, pg_ctl_start, is_pgdata_inited
+from src.external import init_pgdata, pg_ctl_start
 
 
 class AlbumDatabase:

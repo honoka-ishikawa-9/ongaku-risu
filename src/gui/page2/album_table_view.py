@@ -1,8 +1,8 @@
-import re
 import os
+import re
 import webbrowser
-from urllib.parse import quote
 from typing import Any, Optional, Union
+from urllib.parse import quote
 
 from PySide6.QtCore import QRect, QModelIndex, Qt, QObject, Signal, QMimeData, QPersistentModelIndex
 from PySide6.QtGui import QPainter, QDragEnterEvent, QDropEvent, QAction, QPainterPath, QBrush, QFont
