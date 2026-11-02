@@ -48,7 +48,6 @@ class _Settings:
     libarchive_bin_path: str = field(default="", validator=validators.instance_of(str))
     winrar_bin_path: str = field(default="", validator=validators.instance_of(str))
     pgsql_bin_path: str = field(default="", validator=validators.instance_of(str))
-    winterm_bin_path: str = field(default="", validator=validators.instance_of(str))
 
     @classmethod
     def structure_from(cls, data: dict) -> "_Settings":

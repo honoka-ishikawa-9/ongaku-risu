@@ -1,4 +1,5 @@
 import re
+import json
 from typing import Optional
 
 from lxml import etree
@@ -6,26 +7,36 @@ from lxml import etree
 from src.core.basemodels import Album, Track
 from src.core.logger import logger
 from src.scrape_metadata.scrapers._scraper import _Scraper
+from src.core.exception import OngakuException
 
 
 class DojinMusicInfoScraper(_Scraper):
 
     NAME = "dojinmusicinfo"
-    _REQUEST_HEADERS = {
-        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118.0.0.0 Safari/537.36"
-    }
 
     ROOT_URL = "https://www.dojin-music.info"
     ARTIST_PAGE_URL = f"{ROOT_URL}/artist/{{}}"
     CIRCLE_PAGE_URL = f"{ROOT_URL}/circle/{{}}"
     CD_PAGE_URL = f"{ROOT_URL}/cd/{{}}"
 
+    def __init__(self, curl_json: str) -> None:
+        super().__init__()
+        curl = json.loads(curl_json)
+        self.headers, self.cookies = curl["headers"], curl["cookies"]
+        self.headers.pop("cookie", None)
+
     def _get_page_content(self, url: str) -> str:
         """
         获取 url 页面内容。
         """
         logger.info(f"Will get url. {url}")
-        resp = self._scraper_get(url)
+        resp = self._scraper_get(url, headers=self.headers, cookies=self.cookies)
+
+        keyword = "同人音楽info"
+        if keyword not in resp.text:
+            logger.error(f"Response page not contain keyword. {url}")
+            raise OngakuException("cookies invalid.")
+
         return resp.text
 
     def get_latest_cd_id(self) -> str:

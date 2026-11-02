@@ -24,6 +24,7 @@ class VGMdbScraper(_Scraper):
         super().__init__()
         curl = json.loads(curl_json)
         self.headers, self.cookies = curl["headers"], curl["cookies"]
+        self.headers.pop("cookie", None)
 
     def _get_page_content(self, url: str) -> str:
         """
@@ -34,7 +35,6 @@ class VGMdbScraper(_Scraper):
 
         keyword = "Site code and design copyright VGMdb.net"
         if keyword not in resp.text:
-            VGMdbScraper.headers, VGMdbScraper.cookies = None, None
             logger.error(f"Response page not contain keyword. {url}")
             raise OngakuException("cookies invalid.")
 

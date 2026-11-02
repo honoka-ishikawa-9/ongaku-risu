@@ -9,11 +9,12 @@ from src.core.basemodels import Album
 from src.core.console import c_ask, create_progress
 from src.core.settings import g_settings
 from src.core.cache import with_persistent_cache
+from src.scrape_metadata.scrape_metadata import MUSICBRAINZ_PORT, ALBUM_DB_PGDATA
 from src.scrape_metadata.album_database import AlbumDatabase
 from src.scrape_metadata.scrapers.musicbrainz_scraper import MusicBrainzScraper
 
 
-def _read_musicbrainz_tar_dump(tar_file: Path) -> Generator[str, None, None]:
+def _read_musicbrainz_tar_dump(tar_file ) -> Generator[str, None, None]:
     """
     --force-local   archive file is local even if it has a colon
     -x              extract files from an archive
@@ -73,19 +74,16 @@ def _raw_to_album(recording_tar: Path, release_tar: Path, album_db: AlbumDatabas
                 breakpoint_file.write_text(str(n))
 
 
-def backup_musicbrainz():
+if __name__ == "__main__":
     parent_directory: Path = c_ask("Please input the directory where the json-dumps is located", return_type=Path)
 
     recording_tar, release_tar = parent_directory / "recording.tar.xz", parent_directory / "release.tar.xz"
 
-    album_db = AlbumDatabase(g_settings.ALBUM_DB_PGDATA, g_settings.ALBUM_DB_PGPORT, MusicBrainzScraper.NAME)
+    album_db = AlbumDatabase(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME), MUSICBRAINZ_PORT, MusicBrainzScraper.NAME)
 
     _raw_to_album(recording_tar, release_tar, album_db)
 
     album_db.close()
 
-
-if __name__ == "__main__":
-    backup_musicbrainz()
 
 

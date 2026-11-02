@@ -1,4 +1,5 @@
 import time
+import atexit
 
 import psycopg
 from psycopg.rows import tuple_row
@@ -44,6 +45,8 @@ class RawDatabase:
         self.cur = self.conn.cursor(row_factory=tuple_row)
 
         self.cur.execute(self._CREATE_RAW_TABLE_SQL)
+
+        atexit.register(self.close)
 
     def close(self) -> None:
         self.cur.close()

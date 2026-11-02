@@ -1,16 +1,23 @@
+import os
+import atexit
 import itertools
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from src.backup_metadata.raw_database import RawDatabase
-from src.core.console import with_track
+from src.core.console import with_track, c_ask
 from src.core.settings import g_settings
+from src.scrape_metadata.scrape_metadata import DOUJINMUSICINFO_PORT, ALBUM_DB_PGDATA
 from src.scrape_metadata.scrapers import DojinMusicInfoScraper
 from src.scrape_metadata.album_database import AlbumDatabase
 
 
 def _download_pages(raw_db: RawDatabase) -> None:
-    scraper = DojinMusicInfoScraper()
+    curl_json = c_ask("Please input one line curl json")
+    scraper = DojinMusicInfoScraper(curl_json)
+
+    # dont use cache
+    scraper.use_cache = False
 
     missing_ids = set(map(str, range(1, int(scraper.get_latest_cd_id())+1))) - set(raw_db.select_source_ids())
     if not missing_ids:
@@ -27,7 +34,7 @@ def _download_pages(raw_db: RawDatabase) -> None:
 
 
 def _raw_to_album(raw_db: RawDatabase, album_db: AlbumDatabase) -> None:
-    scraper = DojinMusicInfoScraper()
+    scraper = DojinMusicInfoScraper('{"headers": {}, "cookies": {}}')
 
     missing_ids = set(raw_db.select_source_ids()) - set(album_db.select_source_ids())
     if not missing_ids:
@@ -45,16 +52,13 @@ def _raw_to_album(raw_db: RawDatabase, album_db: AlbumDatabase) -> None:
 
 
 if __name__ == "__main__":
-    raw_db = RawDatabase(Path(g_settings, f"raw_{DojinMusicInfoScraper.NAME}"), 55433, DojinMusicInfoScraper.NAME)
+    raw_db = RawDatabase(f"./database/raw_{DojinMusicInfoScraper.NAME}", 55433, DojinMusicInfoScraper.NAME)
     _download_pages(raw_db)
 
-    album_db = AlbumDatabase(g_settings.ALBUM_DB_PGDATA, g_settings.ALBUM_DB_PGPORT, DojinMusicInfoScraper.NAME)
+    album_db = AlbumDatabase(ALBUM_DB_PGDATA.format(DojinMusicInfoScraper.NAME), DOUJINMUSICINFO_PORT, DojinMusicInfoScraper.NAME)
     _raw_to_album(raw_db, album_db)
 
     raw_db.close()
     album_db.close()
-
-
-
 
 

@@ -71,6 +71,7 @@ def dump_albums_to_toml(albums: list[Album], filepath: str = "") -> str:
     string = dump_toml(obj)
 
     if filepath:
+        # file header comment
         comment_lines = []
         if os.path.isfile(filepath):
             text = Path(filepath).read_text(encoding="utf-8")

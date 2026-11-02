@@ -6,7 +6,7 @@ from src.core.basemodel_similarity import date_str_to_int, extract_track_titles
 from src.core.basemodels import Album
 from src.core.console import c_print, c_ask, with_track
 from src.core.i18n import g_i18n
-from src.core.settings import g_settings
+from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
 from src.external import pg_ctl_start, is_pgdata_inited, is_postgres_running
 from src.operations._common import interactively_match_albums
@@ -14,7 +14,11 @@ from src.scrape_metadata.scrapers import (VGMdbScraper, MusicBrainzScraper, Doji
                           QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
 from src.scrape_metadata.album_database import AlbumDatabase
 
-OPERATION_TITLE = g_i18n.OP_20260307_103500
+
+ALBUM_DB_PGDATA = "./database/album_{}"
+DOUJINMUSICINFO_PORT = 55434
+VGMDB_PORT = 55436
+MUSICBRAINZ_PORT = 55437
 
 
 def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
@@ -22,13 +26,9 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
     if not urls:
         return []
 
-    if not all([VGMdbScraper.headers, VGMdbScraper.cookies]):
-        curl_json = c_ask(g_i18n.OP_20260811_083100)
-        VGMdbScraper.set_cookies_from_curl_json(curl_json)
+    curl_json = c_ask("Please input one line curl json")
+    scraper = VGMdbScraper(curl_json)
 
-    scraper = VGMdbScraper()
-
-    # 获取 album ids
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
         if "/album/" in url:
@@ -42,17 +42,15 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
         elif "/search?" in url:
             a_ids.extend(scraper.get_album_ids_from_search_page(url))
 
-    # 过滤 已存在 的 album ids
     existing_a_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(VGMdbScraper.ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
 
     if not a_ids:
         return []
 
-    # 开始 获取 元数据
     database = None
-    if is_postgres_running(g_settings.ALBUM_DB_PGDATA) and VGMdbScraper.NAME in AlbumDatabase.list_album_databases():
-        database = AlbumDatabase(VGMdbScraper.NAME)
+    if is_pgdata_inited(ALBUM_DB_PGDATA.format(VGMdbScraper.NAME)):
+        database = AlbumDatabase(ALBUM_DB_PGDATA.format(VGMdbScraper.NAME), VGMDB_PORT, VGMdbScraper.NAME)
 
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
@@ -62,30 +60,31 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
             albums = scraper.get_albums_from_album(a_id)
         new_albums.extend(albums)
 
+    database and database.close()
     return new_albums
 
 
 def _patch_vgmdb_albums(albums: list[Album]) -> None:
-    # 搜索相似 album 
-    pg_ctl_start(g_settings.ALBUM_DB_PGDATA)
-    database = AlbumDatabase("musicbrainz")
+    if not is_pgdata_inited(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME)):
+        c_print(g_i18n.OP_20260307_103444)
+        return
+
+    database = AlbumDatabase(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME), MUSICBRAINZ_PORT, MusicBrainzScraper.NAME)
 
     similars = []
 
     for a in with_track(albums, desc="search similar"):
         filter_params = [None, a.catalognumber, a.date, a.album, date_str_to_int(a.date), len(a.tracks), None, None]
         order_params = [a.catalognumber, a.album, extract_track_titles(a), None]
-        # catalognumber 相等时 track count 可以不同
+        #  when catalognumber is the same， track count can be different
         tmp = database.select_albums(*[p if int(b) else None for p, b in zip(filter_params, "01000000")], *order_params)
         tmp += database.select_albums(*[p if int(b) else None for p, b in zip(filter_params, "00100100")], *order_params) or \
             database.select_albums(*[p if int(b) else None for p, b in zip(filter_params, "00001100")], *order_params)
         similars.append(tmp)
 
-    # 匹配
     a2candidates = {a: cs for a, cs in zip(albums, similars)}
     matched = interactively_match_albums(a2candidates)
 
-    # 合并
     for a1, j in matched.items():
         a2 = a2candidates[a1][j]
         for field in ["catalognumber", "date", "album"]:
@@ -96,6 +95,7 @@ def _patch_vgmdb_albums(albums: list[Album]) -> None:
         a1.links = a1.links + a2.links
 
     c_print(g_i18n.OP_20260331_075205.format(len(matched), len(albums)))
+    database.close()
 
 
 def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[Album]:
@@ -105,7 +105,6 @@ def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[A
 
     scraper = MusicBrainzScraper()
 
-    # 获取 release ids
     r_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
         if "/artist/" in url:
@@ -117,17 +116,15 @@ def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[A
         elif "/series/" in url:
             r_ids.extend(scraper.get_release_ids_from_series(url.split("/series/")[1].split("/")[0]))
 
-    # 过滤 已存在 的 album ids
     existing_r_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(MusicBrainzScraper.PAGE_ROOT_URL)]
     r_ids = list(set(r_ids) - set(existing_r_ids))
 
     if not r_ids:
         return []
 
-    # 开始 获取 元数据
     database = None
-    if is_postgres_running(g_settings.ALBUM_DB_PGDATA) and MusicBrainzScraper.NAME in AlbumDatabase.list_album_databases():
-        database = AlbumDatabase(MusicBrainzScraper.NAME)
+    if is_pgdata_inited(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME)):
+        database = AlbumDatabase(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME), MUSICBRAINZ_PORT, MusicBrainzScraper.NAME)
 
     new_albums = []
     for r_id in with_track(r_ids, desc=f"scrape {scraper.NAME}"):
@@ -137,6 +134,7 @@ def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[A
             albums = scraper.get_album_from_release(r_id)
         new_albums.extend(albums)
 
+    database and database.close()
     return new_albums
 
 
@@ -145,9 +143,9 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
     if not urls:
         return []
 
-    scraper = DojinMusicInfoScraper()
+    curl_json = c_ask("Please input one line curl json")
+    scraper = DojinMusicInfoScraper(curl_json)
 
-    # 获取 cd ids
     cd_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
         if "/cd/" in url:
@@ -159,17 +157,15 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
             artist_id = url.split("/")[-1]
             cd_ids.extend(scraper.get_cd_ids_from_artist(artist_id))
 
-    # 过滤 已存在 的 cd ids
     existing_cd_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(DojinMusicInfoScraper.ROOT_URL)]
     cd_ids = list(set(cd_ids) - set(existing_cd_ids))
 
     if not cd_ids:
         return []
 
-    # 开始 获取 元数据
     database = None
-    if is_postgres_running(g_settings.ALBUM_DB_PGDATA) and DojinMusicInfoScraper.NAME in AlbumDatabase.list_album_databases():
-        database = AlbumDatabase(DojinMusicInfoScraper.NAME)
+    if is_pgdata_inited(ALBUM_DB_PGDATA.format(DojinMusicInfoScraper.NAME)):
+        database = AlbumDatabase(ALBUM_DB_PGDATA.format(DojinMusicInfoScraper.NAME), DOUJINMUSICINFO_PORT, DojinMusicInfoScraper.NAME)
 
     new_albums = []
     for cd_id in with_track(cd_ids, desc=f"scrape {scraper.NAME}"):
@@ -179,6 +175,7 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
             albums = [scraper.get_album_from_cd(cd_id)]
         new_albums.extend(albums)
 
+    database and database.close()
     return new_albums
 
 
@@ -187,9 +184,10 @@ def _scrape_lastfm(urls: list[str], existing_albums: list[Album]) -> list[Album]
     if not urls:
         return []
 
-    scraper = LastFMScraper(g_settings.lastfm_api_key)
+    if not g_settings.lastfm_api_key:
+        c_print(g_i18n.OP_20260307_103789.format(str(SETTINGS_FILE)))
+    scraper = LastFMScraper(g_settings.lastfm_api_key or c_ask("Please input lastfm api key"))
 
-    # 获取 album ids
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
         artist, album = (url.removeprefix(LastFMScraper.PAGE_ROOT_URL).strip("/").split("/") + [""])[:2]
@@ -199,14 +197,12 @@ def _scrape_lastfm(urls: list[str], existing_albums: list[Album]) -> list[Album]
         else:
             a_ids.extend((artist, n) for n in scraper.get_album_names_from_artist(artist))
 
-    # 过滤 已存在 的 cd ids
     existing_a_ids = [tuple(link.split("/")[-2:]) for a in existing_albums for link in a.links if link.startswith(LastFMScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
 
     if not a_ids:
         return []
 
-    # 开始 获取 元数据
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
         new_albums.append(scraper.get_album(*a_id))
@@ -221,7 +217,6 @@ def _scrape_neteasecloudmusic(urls: list[str], existing_albums: list[Album]) -> 
 
     scraper = NeteaseCloudMusicScraper()
 
-    # 获取 album ids
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
         if "/#/album" in url:
@@ -230,14 +225,12 @@ def _scrape_neteasecloudmusic(urls: list[str], existing_albums: list[Album]) -> 
             artist_id = url.split("?id=")[1].split("/")[0]
             a_ids.extend(scraper.get_album_ids_from_artist(artist_id))
 
-    # 过滤 已存在 的 album ids
     existing_a_ids = [link.split("?id=")[1] for a in existing_albums for link in a.links if link.startswith(NeteaseCloudMusicScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
 
     if not a_ids:
         return []
 
-    # 开始 获取 元数据
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
         new_albums.append(scraper.get_album_from_album(a_id))
@@ -253,7 +246,6 @@ def _scrape_applemusic(urls: list[str], existing_albums: list[Album]) -> list[Al
     scraper = AppleMusicScraper()
     scraper.init_api_key()
 
-    # 获取 album ids
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
         storefront, x = url.removeprefix(AppleMusicScraper.PAGE_ROOT_URL).strip("/").split("/")[:2]
@@ -263,14 +255,12 @@ def _scrape_applemusic(urls: list[str], existing_albums: list[Album]) -> list[Al
             artist_id = url.strip("/").split("/")[-1]
             a_ids.extend(scraper.get_album_ids_from_artist(storefront, artist_id))
 
-    # 过滤 已存在 的 album ids
     existing_a_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(AppleMusicScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
 
     if not a_ids:
         return []
 
-    # 开始 获取 元数据
     new_albums = []
     for batch in itertools.batched(with_track(a_ids, desc=f"scrape {scraper.NAME}"), n=10):
         new_albums.extend(scraper.get_albums(storefront, batch).values())
@@ -285,7 +275,6 @@ def _scrape_qqmusic(urls: list[str], existing_albums: list[Album]) -> list[Album
 
     scraper = QQMusicScraper()
 
-    # 获取 album ids
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
         if "/albumDetail/" in url:
@@ -294,14 +283,12 @@ def _scrape_qqmusic(urls: list[str], existing_albums: list[Album]) -> list[Album
             singer_id = url.split("/")[-1]
             a_ids.extend(scraper.get_album_ids_from_singer(singer_id))
 
-    # 过滤 已存在 的 album ids
     existing_a_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(QQMusicScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
 
     if not a_ids:
         return []
 
-    # 开始 获取 元数据
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
         new_albums.append(scraper.get_album_from_album(a_id))
@@ -316,7 +303,6 @@ def _scrape_vocadb(urls: list[str], existing_albums: list[Album]) -> list[Album]
 
     scraper = VocaDBScraper()
 
-    # 获取 album ids
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
         if "/Al/" in url:
@@ -325,14 +311,12 @@ def _scrape_vocadb(urls: list[str], existing_albums: list[Album]) -> list[Album]
             artist_id = url.split("/Ar/")[1].split("/")[0]
             a_ids.extend(scraper.get_album_ids_from_artist(artist_id))
 
-    # 过滤 已存在 的 album ids
     existing_a_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(VocaDBScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
 
     if not a_ids:
         return []
 
-    # 开始 获取 元数据
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
         new_albums.extend(scraper.get_albums_from_album(a_id))
@@ -342,7 +326,7 @@ def _scrape_vocadb(urls: list[str], existing_albums: list[Album]) -> list[Album]
 
 def scrape_metadata():
     input_urls = c_ask(g_i18n.OP_20260307_103501, return_type=str, markup=True)
-    input_path = c_ask(g_i18n.OP_20260307_103502, default=Path(g_settings.TMP_DIRECTORY), return_type=Path)
+    input_path = c_ask(g_i18n.OP_20260307_103502, default=Path("./tmp"), return_type=Path)
 
     if input_path.is_file():
         metadata_file = input_path
@@ -351,20 +335,14 @@ def scrape_metadata():
         metadata_file = input_path / f"scrape-{datetime.now().strftime("%Y%m%d-%H%M%S")}.toml"
 
     urls = list(map(str.strip, input_urls.split()))
-    existing_albums = load_albums_from_toml(metadata_file) if metadata_file.exists() else []
+    existing_albums = load_albums_from_toml(metadata_file) if metadata_file.is_file() else []
 
-    # 启动 PostgreSQL
-    pgdata = Path(g_settings.ALBUM_DB_PGDATA)
-    is_pgdata_inited(pgdata) and not is_postgres_running(pgdata) and pg_ctl_start(pgdata)
-
-    # 抓取元数据
     scrape_funcs = [_scrape_vgmdb, _scrape_musicbrainz, _scrape_dojinmusicinfo, 
                     _scrape_lastfm, _scrape_qqmusic, _scrape_neteasecloudmusic, 
                     _scrape_applemusic, _scrape_vocadb]
     new_albums = list(itertools.chain.from_iterable(func(urls, existing_albums) for func in scrape_funcs))
     c_print(g_i18n.OP_20260307_103504.format(len(new_albums)))
 
-    # 补全 vgmdb 来源的专辑
     from_vgmdbs = [a for a in new_albums if a.links[0].startswith(VGMdbScraper.ROOT_URL)]
     if from_vgmdbs and c_ask(g_i18n.OP_20260307_103506.format(len(from_vgmdbs)), choices=["Y", "N"], default="Y"):
         _patch_vgmdb_albums(from_vgmdbs)

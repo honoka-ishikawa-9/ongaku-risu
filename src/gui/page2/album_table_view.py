@@ -85,7 +85,7 @@ class AlbumTableItemModel(CustomTableItemModel):
 
         if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Vertical:
             if tk.album_kanbans[p].is_favourite:
-                return f"❤️"
+                return f"🤍"
 
         return super().headerData(section, orientation, role)
 

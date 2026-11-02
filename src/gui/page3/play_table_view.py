@@ -90,7 +90,7 @@ class PlayTableItemModel(CustomTableItemModel):
 
         if role == Qt.ItemDataRole.DisplayRole and col == 5:
             mark = self._get_data(col, i, j)
-            return {TrackMark.UNKNOWN: "", TrackMark.LISTENED: "1", TrackMark.FAVOURITE: "❤️"}[mark]
+            return {TrackMark.UNKNOWN: "", TrackMark.LISTENED: "1", TrackMark.FAVOURITE: "🤍"}[mark]
 
         # DisplayRole, EditRole
         if role in [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole]:

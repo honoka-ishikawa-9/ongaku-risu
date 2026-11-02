@@ -7,5 +7,6 @@ __pycache__
 /tmp
 /caches
 /log
+/database
 /.idea
 /settings.json

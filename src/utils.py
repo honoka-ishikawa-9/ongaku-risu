@@ -103,9 +103,10 @@ def dump_toml(obj: Mapping[str, Any], file: Optional[str] = None) -> str:
             return "[]"
         item_indent = ctx.indent_str * (1 + nest_level)
         closing_bracket_indent = ctx.indent_str * nest_level
-        # 扁平列表
+
         if not any(isinstance(item, ARRAY_TYPES) for item in obj):
             return "[" + ", ".join(format_literal(item, ctx, nest_level=nest_level + 1) for item in obj) + f"]"
+        
         return (
             "[\n"
             + ",\n".join(
@@ -136,14 +137,12 @@ def read_audio_cover(audio: str) -> bytes:
     audio = Path(audio)
     if audio.suffix.lower() == ".flac":
         flac = FLAC(audio)
-        # 无封面
         if not flac.pictures:
             return b""
         return flac.pictures[0].data
 
     elif audio.suffix.lower() == ".mp3":
         mp3 = MP3(audio, ID3=ID3)
-        # 无封面
         apic_tag = next((t for t in mp3.tags.values() if isinstance(t, APIC)), None)
         if not apic_tag:
             return b""

@@ -80,7 +80,7 @@ class TrackTableItemModel(CustomTableItemModel):
 
         if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Vertical:
             if ak.album.tracks[p].mark == TrackMark.FAVOURITE:
-                return f"❤️"
+                return f"🤍"
 
         return super().headerData(section, orientation, role)
 

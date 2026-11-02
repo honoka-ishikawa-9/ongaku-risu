@@ -534,9 +534,9 @@ def open_in_explorer(path: str) -> None:
     """
     path = os.path.abspath(path)
     if os.path.isfile(path):
-        cmd = [f'explorer /select,"{path}"']
+        cmd = ["explorer", "/select,", path]
     elif os.path.isdir(path):
-        cmd = [f'explorer "{path}"']
+        cmd = ["explorer", path]
     else:
         raise FileNotFoundError(path)
 

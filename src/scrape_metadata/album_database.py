@@ -1,3 +1,4 @@
+import atexit
 from operator import itemgetter
 from typing import Any
 
@@ -10,7 +11,7 @@ from psycopg.rows import tuple_row
 from src.core.basemodel_similarity import date_str_to_int, extract_track_titles, extract_track_artists
 from src.core.basemodels import Album
 from src.core.logger import logger
-from src.external import init_pgdata, pg_ctl_start
+from src.external import init_pgdata, pg_ctl_start, is_pgdata_inited
 
 
 class AlbumDatabase:
@@ -47,7 +48,7 @@ class AlbumDatabase:
                "_date_int", "_tracks_count", "_track_titles", "_track_artists"]
 
     def __init__(self, pgdata: str, port: int, dbname: str, auto_create: bool = True) -> None:
-        init_pgdata(pgdata, port=port, inited_ok=auto_create)
+        init_pgdata(pgdata, port=port)
         pg_ctl_start(pgdata)
 
         # create database if not exist
@@ -80,6 +81,8 @@ class AlbumDatabase:
             self.cur.execute('CREATE EXTENSION IF NOT EXISTS pg_trgm;')
             self.cur.execute(self._CREATE_ALBUM_TABLE_SQL)
             self.cur.execute(self._CREATE_ALBUM_INDEX_SQL)
+
+        atexit.register(self.close)
 
     def close(self) -> None:
         self.cur.close()
