@@ -38,8 +38,8 @@ def _check_cover_size(kanban: Kanban) -> bool:
     Check that all album cover files are smaller than `MAX_COVER_SIZE`.
     """
     oversize_ps = [ak.cover_path 
-                 for tk in kanban.theme_kanbans for ak in tk.album_kanbans
-                 if ak.cover_file_stat and ak.cover_file_stat.st_size >= MAX_COVER_FILESIZE]
+                   for tk in kanban.theme_kanbans for ak in tk.album_kanbans
+                   if ak.cover_file_stat and ak.cover_file_stat.st_size >= MAX_COVER_FILESIZE]
 
     if not oversize_ps:
         c_print(g_i18n.OP_20260128_092709)
@@ -62,9 +62,6 @@ def _check_cover_size(kanban: Kanban) -> bool:
             archive_add(p[0], [cover])
 
     c_print(g_i18n.OP_20260128_092710)
-
-    _check_cover_size(kanban)
-
     return True
 
 

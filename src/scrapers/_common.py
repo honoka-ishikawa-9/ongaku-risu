@@ -89,11 +89,12 @@ def split_multi_disc_album(catnos: list[str], date: str, album_title: str, discs
     | 1     | 1     | 1     |   | 1 张专辑 |
     | 1     | n     | n     |   | n 张专辑 |
     | n     | 0     | 1     |   | 1 张专辑，无 tracks |
-    | n     | 1     | 1     | × | 1 张专辑，无法确定 catno |
+    | n     | 1     | 1     | x | 1 张专辑，无法确定 catno |
     | n     | n     | n     |   | n 张专辑 |
-    | n     | n < m | m     | × | m 张专辑，无法确定 catno |
-    | n     | n > m | n     | × | m 张专辑，无法确定 catno |
+    | n     | n < m | m     | x | m 张专辑，无法确定 catno |
+    | n     | n > m | n     | x | m 张专辑，无法确定 catno |
     """
+    logger.info(f"catnos: {catnos}, {len(discs)} discs: {[d.title for d in discs]}")
     if len(catnos) <= 1 and len(discs) <= 1:
         albums = [Album(catalognumber=catnos[0] if catnos else "", date=date, album=album_title,
                                 tracks=discs[0].tracks if discs else [], links=[link])]
@@ -118,7 +119,8 @@ def split_multi_disc_album(catnos: list[str], date: str, album_title: str, discs
         if _count[a.album] > 1:
             a.album += f" Disc {i+1}"
 
-    logger.info(f"Got {len(albums)} albums. {[(a.catalognumber, a.album) for a in albums]}")
+    logger.info(f"Split multi discs album to {len(albums)} albums. {[(a.catalognumber, a.album) for a in albums]}")
+
     return albums
 
 

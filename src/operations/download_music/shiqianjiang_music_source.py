@@ -6,7 +6,7 @@ import uuid
 import requests
 
 from src.core.settings import g_settings
-from src.utils import RateLimiter
+from src.utils import RateLimiter, retry
 
 API_URL = "https://source.shiqianjiang.cn/api"
 
@@ -23,6 +23,7 @@ MUSIC_QUALITY = {
 _rate_limiter = RateLimiter(interval=1.5)
 
 
+@retry(retries=3, delay=2)
 @_rate_limiter
 def handle_get_music_url(source: str, music_info: str, quality: str) -> str:
     if not g_settings.shiqianjiang_api_key:

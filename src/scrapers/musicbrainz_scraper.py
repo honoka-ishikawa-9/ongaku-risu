@@ -2,8 +2,8 @@ import itertools
 
 from src.core.basemodels import Album, Disc, Track
 from src.core.logger import logger
-from src.scrape_metadata.scrapers._common import split_multi_disc_album
-from src.scrape_metadata.scrapers._scraper import _Scraper
+from src.scrapers._common import split_multi_disc_album
+from src.scrapers._scraper import _Scraper
 
 
 class MusicBrainzScraper(_Scraper):
@@ -17,18 +17,19 @@ class MusicBrainzScraper(_Scraper):
     PAGE_ROOT_URL = "https://musicbrainz.org"
     RELEASE_PAGE_URL = f"{PAGE_ROOT_URL}/release/{{}}"
 
-    def get_release_ids_from_artist(self, artist_id: str) -> set[str]:
+    def get_release_ids_by_artist_id(self, artist_id: str) -> set[str]:
         """
         给定 artist mbid 获取 release mbid 集合。
         """
         r_ids = set()
         resp = self.lookup_entity(artist_id, "artist", "releases+release-groups")
         r_ids.update([r["id"] for r in resp["releases"]])
-        [r_ids.update(self.get_release_ids_from_release_group(rg["id"])) for rg in resp["release-groups"]]
-        logger.info(f"Artist has {len(r_ids)} releases. {artist_id} {r_ids}")
+        [r_ids.update(self.get_release_ids_by_release_group_id(rg["id"])) for rg in resp["release-groups"]]
+        logger.info(f"Artist has {len(r_ids)} releases. {artist_id}")
+        logger.debug(r_ids)
         return r_ids
 
-    def get_release_ids_from_series(self, series_id: str) -> set[str]:
+    def get_release_ids_by_series_id(self, series_id: str) -> set[str]:
         """
         给定 series mbid 获取 release mbid 集合。
         """
@@ -37,21 +38,22 @@ class MusicBrainzScraper(_Scraper):
         rg_ids = [r["release_group"]["id"] for r in series["relations"]]
         logger.info(f"Series has {len(rg_ids)} release-groups. {series_id} {rg_ids}")
 
-        [r_ids.update(self.get_release_ids_from_release_group(rg_id)) for rg_id in rg_ids]
-        logger.info(f"Series has {len(r_ids)} releases. {series_id} {r_ids}")
-
+        [r_ids.update(self.get_release_ids_by_release_group_id(rg_id)) for rg_id in rg_ids]
+        logger.info(f"Series has {len(r_ids)} releases. {series_id}")
+        logger.debug(r_ids)
         return r_ids
 
-    def get_release_ids_from_release_group(self, rg_id: str) -> set[str]:
+    def get_release_ids_by_release_group_id(self, rg_id: str) -> set[str]:
         """
         给定 release-group mbid 获取 release mbid 集合。
         """
         release_group = self.lookup_entity(rg_id, "release-group", "releases")
         r_ids = set(r["id"] for r in release_group["releases"])
-        logger.info(f"Release-group has {len(r_ids)} releases. {rg_id} {r_ids}")
+        logger.info(f"Release-group has {len(r_ids)} releases. {rg_id}")
+        logger.debug(r_ids)
         return r_ids
 
-    def get_album_from_release(self, release_id: str) -> list[Album]:
+    def get_album_by_release_id(self, release_id: str) -> list[Album]:
         """
         给定 release mbid 获取 Album 模型列表。
         """
@@ -60,6 +62,7 @@ class MusicBrainzScraper(_Scraper):
 
         albums = self._build_album_from_release(release)
         logger.info(f"Got {len(albums)} albums from release {release_id}.")
+        logger.debug(albums)
         return albums
 
     def lookup_entity(self, mbid: str, entity_type: str, inc: str = "") -> dict:

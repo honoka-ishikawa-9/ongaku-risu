@@ -7,8 +7,8 @@ from lxml import etree
 from src.core.basemodels import Album, Disc, Track
 from src.core.exception import OngakuException
 from src.core.logger import logger
-from src.scrape_metadata.scrapers._common import split_multi_disc_album
-from src.scrape_metadata.scrapers._scraper import _Scraper
+from src.scrapers._common import split_multi_disc_album
+from src.scrapers._scraper import _Scraper
 
 
 class VGMdbScraper(_Scraper):
@@ -52,7 +52,7 @@ class VGMdbScraper(_Scraper):
         logger.info(f"Got latest album id. {latest_id}")
         return latest_id
 
-    def get_product_ids_from_franchise(self, franchise_id: str) -> set[str]:
+    def get_product_ids_by_franchise_id(self, franchise_id: str) -> set[str]:
         """
         从 franchise 页面获取 product id 集合。
         """
@@ -64,9 +64,10 @@ class VGMdbScraper(_Scraper):
         product_ids = set(u.split("product/")[1].strip("/") for u in product_urls)
 
         logger.info(f"Got {len(product_ids)} product ids from franchise {franchise_id}.")
+        logger.debug(product_ids)
         return product_ids
 
-    def get_album_ids_from_search_page(self, url: str) -> set[str]:
+    def get_album_ids_by_search_url(self, url: str) -> set[str]:
         """
         从搜索页面获取 album id 集合。
         """
@@ -75,9 +76,10 @@ class VGMdbScraper(_Scraper):
         album_ids = set(u.split("album/")[1].strip("/") for u in album_urls if "album/" in u)
 
         logger.info(f"Got {len(album_ids)} album ids from page {url}.")
+        logger.debug(album_ids)
         return album_ids
 
-    def get_album_ids_from_product(self, product_id: str) -> set[str]:
+    def get_album_ids_by_product_id(self, product_id: str) -> set[str]:
         """
         从 product 页面获取 album id 集合。
         """
@@ -87,9 +89,10 @@ class VGMdbScraper(_Scraper):
         album_ids = set(u.split("album/")[1].strip("/") for u in album_urls)
 
         logger.info(f"Got {len(album_ids)} album ids from product {product_id}.")
+        logger.debug(album_ids)
         return album_ids
 
-    def get_album_ids_from_artist(self, artist_id: str) -> set[str]:
+    def get_album_ids_by_artist_id(self, artist_id: str) -> set[str]:
         """
         从 artist 页面获取 album id 集合。
         """
@@ -99,9 +102,10 @@ class VGMdbScraper(_Scraper):
         album_ids = set(u.split("album/")[1].strip("/") for u in album_urls)
 
         logger.info(f"Got {len(album_ids)} album ids from artist {artist_id}.")
+        logger.debug(album_ids)
         return album_ids
 
-    def get_albums_from_album(self, album_id: str) -> list[Album]:
+    def get_albums_by_album_id(self, album_id: str) -> list[Album]:
         """
         从 album 页面获取 Album 模型列表。
         """
@@ -116,7 +120,6 @@ class VGMdbScraper(_Scraper):
         html: etree._Element = etree.HTML(content)
         album_title = html.xpath("//div[@id='innermain']//h1//span[@class='albumtitle' and @style='display:inline']"
                                  )[0].xpath("string(.)").strip("/ ")
-        logger.info(f"Got album title. {[album_title]}")
 
         info_table = html.xpath("//div[@id='rightfloat']//table[@id='album_infobit_large']")[0]
         album_info = self._get_album_info(info_table)
@@ -131,12 +134,15 @@ class VGMdbScraper(_Scraper):
         # tracklist 为空 https://vgmdb.net/album/105234
         if not tl_id:
             logger.warning(f"No tracklist span. {url}")
-            return split_multi_disc_album([catalognumber], date, album_title, [], url)
+            albums = split_multi_disc_album([catalognumber], date, album_title, [], url)
+        else:
+            tl_span: etree._Element = html.xpath(f"//span[@class='tl' and @id='{tl_id[0]}']")[0]
+            discs = self._get_discs(tl_span)
+            albums = split_multi_disc_album([catalognumber], date, album_title, discs, url)
 
-        tl_span: etree._Element = html.xpath(f"//span[@class='tl' and @id='{tl_id[0]}']")[0]
-        discs = self._get_discs(tl_span)
-
-        return split_multi_disc_album([catalognumber], date, album_title, discs, url)
+        logger.info(f"Got {len(albums)} albums from album {album_id}.")
+        logger.debug(albums)
+        return albums
 
     # ---------- helpers ----------
 

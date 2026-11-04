@@ -7,7 +7,7 @@ from lxml import etree
 from src.core.basemodels import Album, Track
 from src.core.exception import OngakuException
 from src.core.logger import logger
-from src.scrape_metadata.scrapers._scraper import _Scraper
+from src.scrapers._scraper import _Scraper
 
 
 class DojinMusicInfoScraper(_Scraper):
@@ -29,7 +29,7 @@ class DojinMusicInfoScraper(_Scraper):
         """
         获取 url 页面内容。
         """
-        logger.info(f"Will get url. {url}")
+        logger.info(f"Will get page. {url}")
         resp = self._scraper_get(url, headers=self.headers, cookies=self.cookies)
 
         keyword = "同人音楽info"
@@ -53,7 +53,7 @@ class DojinMusicInfoScraper(_Scraper):
         logger.info(f"Got latest cd id. {latest_id}")
         return latest_id
 
-    def get_cd_ids_from_artist(self, artist_id: str) -> set[str]:
+    def get_cd_ids_by_artist_id(self, artist_id: str) -> set[str]:
         """
         从 artist 页面获取 cd id 集合。
         """
@@ -66,9 +66,10 @@ class DojinMusicInfoScraper(_Scraper):
         cd_urls = [u for u in cd_urls if "cd/" in u]
         cd_ids = set(u.split("cd/")[1] for u in cd_urls)
         logger.info(f"Got {len(cd_ids)} cd ids from artist {artist_id}.")
+        logger.debug(cd_ids)
         return cd_ids
 
-    def get_cd_ids_from_circle(self, circle_id: str) -> set[str]:
+    def get_cd_ids_by_circle_id(self, circle_id: str) -> set[str]:
         """
         从 circle 页面获取 cd id 集合。
         """
@@ -81,9 +82,10 @@ class DojinMusicInfoScraper(_Scraper):
         cd_urls = [u for u in cd_urls if "cd/" in u]
         cd_ids = set(u.split("cd/")[1] for u in cd_urls)
         logger.info(f"Got {len(cd_ids)} cd ids from circle {circle_id}.")
+        logger.debug(cd_ids)
         return cd_ids
 
-    def get_album_from_cd(self, cd_id: str) -> Optional[Album]:
+    def get_album_by_cd_id(self, cd_id: str) -> Optional[Album]:
         """
         从 cd 页面获取 Album 模型。
         """
@@ -99,8 +101,12 @@ class DojinMusicInfoScraper(_Scraper):
         album_title = html.xpath("//h1[contains(@class, 'title')]")[0].xpath("string(.)")
         date = self._get_date(html)
 
-        return Album(catalognumber="", date=date, album=album_title, 
-                     tracks=self._get_tracks(html), links=[url])
+        album = Album(catalognumber="", date=date, album=album_title, 
+                      tracks=self._get_tracks(html), links=(url,))
+
+        logger.info(f"Got album from cd id {cd_id}. {album.album}")
+        logger.debug(f"{album}")
+        return album
 
     # ---------- helpers ----------
 

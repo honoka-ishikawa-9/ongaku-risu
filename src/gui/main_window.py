@@ -55,6 +55,9 @@ class MainWindow(QWidget):
         [b.setStyleSheet(btn_qss) for b in [self.page_prev_btn, self.menu_btn, self.page_next_btn]]
 
     def setup_event(self) -> None:
+        # pinned_tk_changed event
+        app_context.pinned_tk_changed.connect(lambda: self.setWindowTitle(f"Kanban - {app_context.pinned_tk.theme_name}" if app_context.pinned_tk else "Kanban"))
+        # btn event
         self.menu_btn.clicked.connect(self._on_menu_btn_clicked)
         self.page_prev_btn.clicked.connect(lambda: self._change_page((self.stack.currentIndex()-1)%3))
         self.page_next_btn.clicked.connect(lambda: self._change_page((self.stack.currentIndex()+1)%3))
@@ -83,10 +86,10 @@ class MainWindow(QWidget):
         index = self.stack.currentIndex()
         if index == 0 and app_context.kanban:
             app_context.kanban.reload()
-            app_context.kanban_changed.emit()
+            app_context.kanban = app_context.kanban
         elif index in (1, 2) and app_context.pinned_tk:
             app_context.pinned_tk.reload()
-            app_context.pinned_tk_changed.emit()
+            app_context.pinned_tk_p = app_context.pinned_tk_p
 
     @with_busy_cursor
     def _change_page(self, index: int) -> None:

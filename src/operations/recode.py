@@ -32,7 +32,6 @@ def recode():
     suffixs = set(map(str.lower, map(str.strip, suffixs_str.split(","))))
     result_prefix = c_ask(g_i18n.OP_20251204_194724, default="__recoded_utf_8__")
 
-    # 待处理文件
     files = [f for f in Path(directory).rglob("*") 
              if f.is_file() and 
              f.suffix.lower() in suffixs and 

@@ -1,6 +1,6 @@
 from src.core.basemodels import Album, Track
 from src.core.logger import logger
-from src.scrape_metadata.scrapers._scraper import _Scraper
+from src.scrapers._scraper import _Scraper
 
 
 class QQMusicScraper(_Scraper):
@@ -15,7 +15,7 @@ class QQMusicScraper(_Scraper):
     PAGE_ROOT_URL = "https://y.qq.com/n/ryqq_v2"
     ALBUM_PAGE_URL = f"{PAGE_ROOT_URL}/albumDetail/{{}}"
 
-    def get_album_ids_from_singer(self, singer_mid: str) -> set[str]:
+    def get_album_ids_by_singer_mid(self, singer_mid: str) -> set[str]:
         """
         给定 singermid 获取 albummid 集合。
         """
@@ -23,6 +23,7 @@ class QQMusicScraper(_Scraper):
         # https://github.com/lyswhut/lx-music-desktop/tree/master/src/renderer/utils/musicSdk/tx/singer.js
 
         logger.info(f"Will get singer. {singer_mid}")
+
         limit = 50
         url = "https://u.y.qq.com/cgi-bin/musicu.fcg"
         payload = {
@@ -61,12 +62,19 @@ class QQMusicScraper(_Scraper):
                 break
             page += 1
 
-        logger.info(f"Got {len(album_ids)} album ids.")
+        logger.info(f"Got {len(album_ids)} album ids from singer {singer_mid}.")
+        logger.debug(album_ids)
         return album_ids
 
-    def get_album_from_album(self, album_mid: str) -> tuple[list[str], Album]:
+    def get_album_by_album_mid(self, album_mid: str) -> Album:
         """
-        给定 albummid 获取 (song_mids, Album 模型) 。
+        给定 albummid 获取 Album 模型。
+        """
+        return self.get_album_by_album_mid_v2(album_mid)[0]
+
+    def get_album_by_album_mid_v2(self, album_mid: str) -> tuple[Album, list[str], list[str]]:
+        """
+        给定 albummid 获取 (Album 模型, song_mids, best_qualities) 。
         """
         # 接口来源
         # https://y.qq.com/n/ryqq_v2/albumDetail/001DPOMY1JWLSL
@@ -75,12 +83,30 @@ class QQMusicScraper(_Scraper):
         logger.info(f"Will get album. {url}")
 
         resp = self._scraper_get(url).json()
+
         song_mids = [s["songmid"] for s in resp["data"]["songlist"]]
+
+        best_qualities = []
+        for s in resp["data"]["songlist"]:
+            if s["sizeflac"]:
+                best_qualities.append("flac")
+            elif s["size320"]:
+                best_qualities.append("320k")
+            elif s["size128"]:
+                best_qualities.append("128k")
+            else:
+                best_qualities.append("")
+
         tracks = tuple(Track(tracknumber=s["belongCD"], title=s["songname"], artist="/".join(a["name"] for a in s["singer"])) 
                        for s in resp["data"]["songlist"])
         album = Album(date=resp["data"]["publictime"], album=resp["data"]["album_name"], 
                       tracks=tracks, links=(self.ALBUM_PAGE_URL.format(album_mid),))
-        return song_mids, album
+
+        logger.info(f"Got album info from album id {album_mid}. {album.album}")
+        logger.debug(f"{album}")
+        logger.debug(f"{song_mids}")
+        logger.debug(f"{best_qualities}")
+        return album, song_mids, best_qualities
 
 
 

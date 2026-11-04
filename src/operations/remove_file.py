@@ -7,7 +7,6 @@ from src.core.i18n import g_i18n
 
 OPERATION_TITLE = g_i18n.OP_20251204_194320
 
-# 主函数
 
 def remove_file():
     given_path = c_ask(g_i18n.OP_20251204_194322, return_type=Path)

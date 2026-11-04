@@ -8,9 +8,9 @@ import orjson
 from src.core.basemodels import Album
 from src.core.cache import with_persistent_cache
 from src.core.console import c_ask, create_progress
-from src.scrape_metadata.album_database import AlbumDatabase
-from src.scrape_metadata.scrape_metadata import MUSICBRAINZ_PORT, ALBUM_DB_PGDATA
-from src.scrape_metadata.scrapers.musicbrainz_scraper import MusicBrainzScraper
+from operations.scrape_metadata.album_database import AlbumDatabase
+from operations.scrape_metadata.scrape_metadata import MUSICBRAINZ_PORT, ALBUM_DB_PGDATA
+from src.scrapers.musicbrainz_scraper import MusicBrainzScraper
 
 
 def _read_musicbrainz_tar_dump(tar_file ) -> Generator[str, None, None]:

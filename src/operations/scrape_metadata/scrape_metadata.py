@@ -10,9 +10,12 @@ from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
 from src.external import is_pgdata_inited
 from src.operations._common import interactively_match_albums
-from src.scrape_metadata.album_database import AlbumDatabase
-from src.scrape_metadata.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
-                                          QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
+from src.operations.scrape_metadata.album_database import AlbumDatabase
+from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
+                          QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
+
+
+OPERATION_TITLE = g_i18n.OP_20260307_103500
 
 ALBUM_DB_PGDATA = "./database/album_{}"
 DOUJINMUSICINFO_PORT = 55434
@@ -34,12 +37,12 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
             a_ids.append(url.split("/album/")[1].split("/")[0])
         elif "/product/" in url:
             product_id = url.split("/")[-1]
-            a_ids.extend(scraper.get_album_ids_from_product(product_id))
+            a_ids.extend(scraper.get_album_ids_by_product_id(product_id))
         elif "/artist/" in url:
             artist_id = url.split("/")[-1]
-            a_ids.extend(scraper.get_album_ids_from_artist(artist_id))
+            a_ids.extend(scraper.get_album_ids_by_artist_id(artist_id))
         elif "/search?" in url:
-            a_ids.extend(scraper.get_album_ids_from_search_page(url))
+            a_ids.extend(scraper.get_album_ids_by_search_url(url))
 
     existing_a_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(VGMdbScraper.ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
@@ -54,9 +57,9 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
         if database:
-            albums = database.select_albums(filter_source_id=a_id) or scraper.get_albums_from_album(a_id)
+            albums = database.select_albums(filter_source_id=a_id) or scraper.get_albums_by_album_id(a_id)
         else:
-            albums = scraper.get_albums_from_album(a_id)
+            albums = scraper.get_albums_by_album_id(a_id)
         new_albums.extend(albums)
 
     database and database.close()
@@ -107,13 +110,13 @@ def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[A
     r_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
         if "/artist/" in url:
-            r_ids.extend(scraper.get_release_ids_from_artist(url.split("/artist/")[1].split("/")[0]))
+            r_ids.extend(scraper.get_release_ids_by_artist_id(url.split("/artist/")[1].split("/")[0]))
         elif "/release/" in url:
             r_ids.append(url.split("/release/")[1].split("/")[0])
         elif "/release-group/" in url:
-            r_ids.extend(scraper.get_release_ids_from_release_group(url.split("/release-group/")[1].split("/")[0]))
+            r_ids.extend(scraper.get_release_ids_by_release_group_id(url.split("/release-group/")[1].split("/")[0]))
         elif "/series/" in url:
-            r_ids.extend(scraper.get_release_ids_from_series(url.split("/series/")[1].split("/")[0]))
+            r_ids.extend(scraper.get_release_ids_by_series_id(url.split("/series/")[1].split("/")[0]))
 
     existing_r_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(MusicBrainzScraper.PAGE_ROOT_URL)]
     r_ids = list(set(r_ids) - set(existing_r_ids))
@@ -128,9 +131,9 @@ def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[A
     new_albums = []
     for r_id in with_track(r_ids, desc=f"scrape {scraper.NAME}"):
         if database:
-            albums = database.select_albums(filter_source_id=r_id) or scraper.get_album_from_release(r_id)
+            albums = database.select_albums(filter_source_id=r_id) or scraper.get_album_by_release_id(r_id)
         else:
-            albums = scraper.get_album_from_release(r_id)
+            albums = scraper.get_album_by_release_id(r_id)
         new_albums.extend(albums)
 
     database and database.close()
@@ -151,10 +154,10 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
             cd_ids.append(url.split("/cd/")[1].split("/")[0])
         elif "/circle/" in url:
             circle_id = url.split("/")[-1]
-            cd_ids.extend(scraper.get_cd_ids_from_circle(circle_id))
+            cd_ids.extend(scraper.get_cd_ids_by_circle_id(circle_id))
         elif "/artist/" in url:
             artist_id = url.split("/")[-1]
-            cd_ids.extend(scraper.get_cd_ids_from_artist(artist_id))
+            cd_ids.extend(scraper.get_cd_ids_by_artist_id(artist_id))
 
     existing_cd_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(DojinMusicInfoScraper.ROOT_URL)]
     cd_ids = list(set(cd_ids) - set(existing_cd_ids))
@@ -169,9 +172,9 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
     new_albums = []
     for cd_id in with_track(cd_ids, desc=f"scrape {scraper.NAME}"):
         if database:
-            albums = database.select_albums(filter_source_id=cd_id) or [scraper.get_album_from_cd(cd_id)]
+            albums = database.select_albums(filter_source_id=cd_id) or [scraper.get_album_by_cd_id(cd_id)]
         else:
-            albums = [scraper.get_album_from_cd(cd_id)]
+            albums = [scraper.get_album_by_cd_id(cd_id)]
         new_albums.extend(albums)
 
     database and database.close()
@@ -194,7 +197,7 @@ def _scrape_lastfm(urls: list[str], existing_albums: list[Album]) -> list[Album]
         if album:
             a_ids.append((artist, album))
         else:
-            a_ids.extend((artist, n) for n in scraper.get_album_names_from_artist(artist))
+            a_ids.extend((artist, n) for n in scraper.get_album_names_by_artist_name(artist))
 
     existing_a_ids = [tuple(link.split("/")[-2:]) for a in existing_albums for link in a.links if link.startswith(LastFMScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
@@ -204,7 +207,7 @@ def _scrape_lastfm(urls: list[str], existing_albums: list[Album]) -> list[Album]
 
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
-        new_albums.append(scraper.get_album(*a_id))
+        new_albums.append(scraper.get_album_by_name(*a_id))
 
     return new_albums
 
@@ -222,7 +225,7 @@ def _scrape_neteasecloudmusic(urls: list[str], existing_albums: list[Album]) -> 
             a_ids.append(url.split("?id=")[1].split("/")[0])
         elif "/#/artist" in url:
             artist_id = url.split("?id=")[1].split("/")[0]
-            a_ids.extend(scraper.get_album_ids_from_artist(artist_id))
+            a_ids.extend(scraper.get_album_ids_by_artist_id(artist_id))
 
     existing_a_ids = [link.split("?id=")[1] for a in existing_albums for link in a.links if link.startswith(NeteaseCloudMusicScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
@@ -232,7 +235,7 @@ def _scrape_neteasecloudmusic(urls: list[str], existing_albums: list[Album]) -> 
 
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
-        new_albums.append(scraper.get_album_from_album(a_id))
+        new_albums.append(scraper.get_album_by_album_id(a_id))
 
     return new_albums
 
@@ -252,7 +255,7 @@ def _scrape_applemusic(urls: list[str], existing_albums: list[Album]) -> list[Al
             a_ids.append(url.strip("/").split("/")[-1])
         elif x == "artist":
             artist_id = url.strip("/").split("/")[-1]
-            a_ids.extend(scraper.get_album_ids_from_artist(storefront, artist_id))
+            a_ids.extend(scraper.get_album_ids_by_artist_id(storefront, artist_id))
 
     existing_a_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(AppleMusicScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
@@ -262,7 +265,7 @@ def _scrape_applemusic(urls: list[str], existing_albums: list[Album]) -> list[Al
 
     new_albums = []
     for batch in itertools.batched(with_track(a_ids, desc=f"scrape {scraper.NAME}"), n=10):
-        new_albums.extend(scraper.get_albums(storefront, batch).values())
+        new_albums.extend(scraper.get_albums_by_album_ids(storefront, batch).values())
 
     return new_albums
 
@@ -280,7 +283,7 @@ def _scrape_qqmusic(urls: list[str], existing_albums: list[Album]) -> list[Album
             a_ids.append(url.split("/albumDetail/")[1].split("/")[0])
         elif "/singer/" in url:
             singer_id = url.split("/")[-1]
-            a_ids.extend(scraper.get_album_ids_from_singer(singer_id))
+            a_ids.extend(scraper.get_album_ids_by_singer_mid(singer_id))
 
     existing_a_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(QQMusicScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
@@ -290,7 +293,7 @@ def _scrape_qqmusic(urls: list[str], existing_albums: list[Album]) -> list[Album
 
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
-        new_albums.append(scraper.get_album_from_album(a_id)[1])
+        new_albums.append(scraper.get_album_by_album_mid(a_id))
 
     return new_albums
 
@@ -308,7 +311,7 @@ def _scrape_vocadb(urls: list[str], existing_albums: list[Album]) -> list[Album]
             a_ids.append(url.split("/Al/")[1].split("/")[0])
         elif "/Ar/" in url:
             artist_id = url.split("/Ar/")[1].split("/")[0]
-            a_ids.extend(scraper.get_album_ids_from_artist(artist_id))
+            a_ids.extend(scraper.get_album_ids_by_artist_id(artist_id))
 
     existing_a_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(VocaDBScraper.PAGE_ROOT_URL)]
     a_ids = list(set(a_ids) - set(existing_a_ids))
@@ -318,7 +321,7 @@ def _scrape_vocadb(urls: list[str], existing_albums: list[Album]) -> list[Album]
 
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
-        new_albums.extend(scraper.get_albums_from_album(a_id))
+        new_albums.extend(scraper.get_albums_by_album_id(a_id))
 
     return new_albums
 
@@ -348,8 +351,4 @@ def scrape_metadata():
 
     dump_albums_to_toml(existing_albums + new_albums, metadata_file)
     c_print(g_i18n.OP_20260307_103505.format(len(new_albums), metadata_file))
-
-
-if __name__ == "__main__":
-    scrape_metadata()
 

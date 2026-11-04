@@ -1,7 +1,7 @@
 
 from src.core.basemodels import Album, Track
 from src.core.logger import logger
-from src.scrape_metadata.scrapers._scraper import _Scraper
+from src.scrapers._scraper import _Scraper
 
 
 class LastFMScraper(_Scraper):
@@ -15,45 +15,50 @@ class LastFMScraper(_Scraper):
         super().__init__()
         self.api_key = api_key
 
-    def get_album_names_from_artist(self, artist_name: str) -> set[str]:
+    def get_album_names_by_artist_name(self, artist_name: str) -> set[str]:
         """
         给定 artist name 获取 album name 集合。
         """
+        logger.info(f"Will get artist. {artist_name}")
+
         album_names = set()
         page = 1
 
         while True:
             url = f"{self.ROOT_URL}/?method=artist.gettopalbums&api_key={self.api_key}&artist={artist_name}&page={page}&format=json"
-            logger.info(f"Will get artist. page: {page} {url} ")
-
             resp = self._scraper_get(url).json()
-
-            album_names.update(self._quote(a["url"].split("/")[-1]) for a in resp["topalbums"]["album"])
-
+            a_names = [self._quote(a["url"].split("/")[-1]) for a in resp["topalbums"]["album"]]
+            album_names.update(a_names)
+            logger.info(url)
+            logger.info(f"page {page} has {len(a_names)} album names.")
             if page >= int(resp["topalbums"]["@attr"]["totalPages"]):
                 logger.info(f"Reached the last page. {page}")
                 break
 
             page += 1
 
-        logger.info(f"Artist has {len(album_names)} albums. {artist_name} {album_names}")
+        logger.info(f"Artist has {len(album_names)} albums. {artist_name}")
+        logger.debug(album_names)
         return album_names
 
-    def get_album(self, artist_name: str, album_name: str) -> Album:
+    def get_album_by_name(self, artist_name: str, album_name: str) -> Album:
         """
         给定 artist name 和 album name 获取 Album 。
         """
+        logger.info(f"Will get album. {artist_name, album_name}")
+
         artist_name, album_name = self._quote(artist_name), self._quote(album_name)
         url = f"{self.ROOT_URL}/?method=album.getinfo&api_key={self.api_key}&artist={artist_name}&album={album_name}&format=json"
-        logger.info(f"Will get album. {url}")
+        logger.info(url)
 
         resp = self._scraper_get(url).json()
         track_data = resp["album"].get("tracks", {}).get("track", [])
         track_data = [track_data] if isinstance(track_data, dict) else track_data
         tracks = [Track(tracknumber=t["@attr"]["rank"], title=t["name"], artist=t["artist"]["name"]) 
                   for t in track_data]
-        album_name = Album(album=resp["album"]["name"], tracks=tracks, links=[resp["album"]["url"]])
-        return album_name
+        album = Album(album=resp["album"]["name"], tracks=tracks, links=[resp["album"]["url"]])
+        logger.debug(album)
+        return album
 
     @staticmethod
     def _quote(s: str) -> str:

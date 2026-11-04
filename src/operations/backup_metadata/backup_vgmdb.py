@@ -1,11 +1,11 @@
 import itertools
 from concurrent.futures import ThreadPoolExecutor
 
-from src.backup_metadata.raw_database import RawDatabase
+from operations.backup_metadata.raw_database import RawDatabase
 from src.core.console import with_track, c_ask
-from src.scrape_metadata.album_database import AlbumDatabase
-from src.scrape_metadata.scrape_metadata import VGMDB_PORT, ALBUM_DB_PGDATA
-from src.scrape_metadata.scrapers import VGMdbScraper
+from operations.scrape_metadata.album_database import AlbumDatabase
+from operations.scrape_metadata.scrape_metadata import VGMDB_PORT, ALBUM_DB_PGDATA
+from scrapers import VGMdbScraper
 
 
 def _download_pages(raw_db: RawDatabase) -> None:
@@ -40,7 +40,7 @@ def _raw_to_album(raw_db: RawDatabase, album_db: AlbumDatabase) -> None:
         content_dict = {i: c for i, c in zip(_ids, raw_db.select_contents_by_source_ids(_ids))}
         # mock scraper
         scraper._get_page_content = lambda url: content_dict[url.split("/")[-1]]
-        pairs = [(_id, a) for _id in _ids for a in scraper.get_albums_from_album(_id)]
+        pairs = [(_id, a) for _id in _ids for a in scraper.get_albums_by_album_id(_id)]
         if not pairs:
             continue
         source_ids, albums = zip(*pairs)

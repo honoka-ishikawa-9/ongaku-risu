@@ -8,6 +8,7 @@ from typing import Optional
 from PySide6.QtCore import QObject, Signal, QTimer
 
 from src.core.kanban import Kanban, ThemeKanban, AlbumKanban
+from src.gui.helpers import with_busy_cursor
 
 
 class _AppContext(QObject):
@@ -30,8 +31,8 @@ class _AppContext(QObject):
         """timer for pinned `ThemeKanban` `save_metadata_file` method"""
 
         self.timer_save_pinned_tk_mdf.setSingleShot(True)
-        self.timer_save_pinned_tk_mdf.setInterval(5 * 1000)
-        self.timer_save_pinned_tk_mdf.timeout.connect(lambda: self.pinned_tk and self.pinned_tk.save_metadata_file())
+        self.timer_save_pinned_tk_mdf.setInterval(8 * 1000)
+        self.timer_save_pinned_tk_mdf.timeout.connect(lambda: self.pinned_tk and with_busy_cursor(self.pinned_tk.save_metadata_file)())
 
     # ---------- getter/setter ----------
 

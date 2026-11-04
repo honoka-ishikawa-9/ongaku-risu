@@ -4,7 +4,7 @@ from lxml import etree
 
 from src.core.basemodels import Album, Track
 from src.core.logger import logger
-from src.scrape_metadata.scrapers._scraper import _Scraper
+from src.scrapers._scraper import _Scraper
 
 
 class AppleMusicScraper(_Scraper):
@@ -39,33 +39,37 @@ class AppleMusicScraper(_Scraper):
             "User-Agent": "Mozilla/5.0"
         }
 
-    def get_album_ids_from_artist(self, storefront: str, artist_id: str) -> set[str]:
+    def get_album_ids_by_artist_id(self, storefront: str, artist_id: str) -> set[str]:
         """
         给定 storefront 和 artist id 获取 album id 集合。
         """
         logger.info(f"Will get artist. {artist_id}")
 
         next_url = f"{self.ROOT_URL}/v1/catalog/{storefront}/artists/{artist_id}/albums"
-        a_ids = set()
+        album_ids = set()
 
         while True:
-            logger.info(f"next url: {next_url}")
             resp = self._scraper_get(next_url, headers=self.headers).json()
-            a_ids.update(d["id"] for d in resp["data"])
+            a_ids = [d["id"] for d in resp["data"]]
+            album_ids.update(a_ids)
+            logger.info(next_url)
+            logger.info(f"url has {len(a_ids)} album ids.")
             next_url = f"{self.ROOT_URL}/{resp['next']}" if "next" in resp else None
             if not next_url:
                 logger.info("Reached the last page.")
                 break
 
-        logger.info(f"Got {len(a_ids)} album ids from artist. {storefront} {artist_id}")
-        return a_ids
+        logger.info(f"Got {len(album_ids)} album ids from artist. {storefront} {artist_id}")
+        logger.debug(album_ids)
+        return album_ids
 
-    def get_albums(self, storefront: str, album_ids: list[str]) -> dict[str, Album]:
+    def get_albums_by_album_ids(self, storefront: str, album_ids: list[str]) -> dict[str, Album]:
         """
         给定 storefront 和 album id 列表 获取 Album 模型字典。
         """
         url = f"{self.ROOT_URL}/v1/catalog/{storefront}/albums?ids={','.join(album_ids)}"
-        logger.info(f"Will get albums. {url}")
+        logger.info(f"Will get albums. {album_ids}")
+        logger.info(url)
 
         resp = self._scraper_get(url, headers=self.headers).json()
 
@@ -78,6 +82,7 @@ class AppleMusicScraper(_Scraper):
             albums[datum["id"]] = album
         
         logger.info(f"Got {len(albums)} albums from {len(album_ids)} album ids. {album_ids}")
+        logger.debug(albums)
         return albums
 
 

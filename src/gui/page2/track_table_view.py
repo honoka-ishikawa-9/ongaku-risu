@@ -205,6 +205,9 @@ class TrackTableView(QTableView):
     def setup_context_menu(self) -> None:
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
         self.addAction(g_i18n.UI_20260101_112231, self._action_copy_stemnames)
+        action = QAction(self)
+        action.setSeparator(True)
+        self.addAction(action)
         self.addAction(g_i18n.UI_20260101_112478, self._action_delete_tracks)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:

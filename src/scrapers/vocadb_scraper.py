@@ -2,8 +2,8 @@ import itertools
 
 from src.core.basemodels import Album, Track, Disc
 from src.core.logger import logger
-from src.scrape_metadata.scrapers._common import split_multi_disc_album
-from src.scrape_metadata.scrapers._scraper import _Scraper
+from src.scrapers._common import split_multi_disc_album
+from src.scrapers._scraper import _Scraper
 
 
 class VocaDBScraper(_Scraper):
@@ -14,7 +14,7 @@ class VocaDBScraper(_Scraper):
     PAGE_ROOT_URL = "https://vocadb.net"
     ALBUM_PAGE_URL = f"{PAGE_ROOT_URL}/Al/{{}}"
 
-    def get_album_ids_from_artist(self, artist_id: str) -> set[str]:
+    def get_album_ids_by_artist_id(self, artist_id: str) -> set[str]:
         """
         给定 artist id 获取 album id 集合。
         """
@@ -31,15 +31,17 @@ class VocaDBScraper(_Scraper):
             resp = self._scraper_get(url).json()
             a_ids = [a["id"] for a in resp["items"]]
             album_ids.update(a_ids)
+            logger.info(url)
             logger.info(f"limit: {limit}, offset: {len(album_ids)}, got {len(a_ids)} album ids.")
             if len(album_ids) >= resp["totalCount"]:
                 logger.info(f"Reached the last page.")
                 break
 
-        logger.info(f"Got {len(album_ids)} album ids.")
+        logger.info(f"Got {len(album_ids)} album ids from artist {artist_id}.")
+        logger.debug(album_ids)
         return album_ids
 
-    def get_albums_from_album(self, album_id: str) -> list[Album]:
+    def get_albums_by_album_id(self, album_id: str) -> list[Album]:
         """
         给定 album id 获取 Album 模型列表。
         """
@@ -63,10 +65,12 @@ class VocaDBScraper(_Scraper):
 
         catnos = list(filter(None, map(str.strip, resp["originalRelease"].get("catNum", "").split("/"))))
 
-        return split_multi_disc_album(catnos, date, resp["name"], discs=discs, 
+        albums = split_multi_disc_album(catnos, date, resp["name"], discs=discs, 
                                       link=self.ALBUM_PAGE_URL.format(album_id))
 
-
+        logger.info(f"Got {len(albums)} albums from album {album_id}.")
+        logger.debug(albums)
+        return albums
 
 
 

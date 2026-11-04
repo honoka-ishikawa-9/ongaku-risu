@@ -15,8 +15,6 @@ OPERATION_TITLE = g_i18n.OP_20251204_195220
 _FS_INFO_FILE = "hash2filename.json"
 
 
-# 业务函数
-
 def _murmur_base85(data: str) -> str:
     BASE85 = (
         "0123456789"                         # 10 数字

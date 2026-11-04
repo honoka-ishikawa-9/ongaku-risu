@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget,
                                QStyleOptionViewItem, QTableView, QHeaderView, QAbstractItemView, QStyle, )
 
 from src.core.i18n import g_i18n
+from src.external import open_in_explorer
 from src.gui.app_context import app_context
 from src.gui.color_theme import current_theme
 from src.gui.components.custom_table_item_model import CustomTableItemModel
@@ -195,7 +196,7 @@ class ThemeTableView(QTableView):
 
     def setup_context_menu(self) -> None:
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        self.addAction(g_i18n.UI_20260101_112226, self._action_open_mdf)
+        self.addAction(g_i18n.UI_20260101_112226, self._action_locate_mdf)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -268,13 +269,13 @@ class ThemeTableView(QTableView):
 
     # ---------- event callbacks ----------
 
-    def _action_open_mdf(self) -> None:
+    def _action_locate_mdf(self) -> None:
         ps = self.get_selected_ps()
         if not ps:
             return
 
         p = ps[0]
-        os.startfile(app_context.kanban.theme_kanbans[p].theme_metadata_file)
+        open_in_explorer(app_context.kanban.theme_kanbans[p].theme_metadata_file)
 
     def _on_double_clicked(self, index: QModelIndex) -> None:
         ps = self.get_selected_ps()

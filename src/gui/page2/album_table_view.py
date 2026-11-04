@@ -85,7 +85,9 @@ class AlbumTableItemModel(CustomTableItemModel):
 
         if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Vertical:
             if tk.album_kanbans[p].is_favourite:
-                return f"🤍"
+                if not MetadataState.COVER_EXIST in tk.album_kanbans[p].metadata_state:
+                    return "🔍"
+                return "🤍"
 
         return super().headerData(section, orientation, role)
 
@@ -245,9 +247,12 @@ class AlbumTableView(QTableView):
 
     def setup_context_menu(self) -> None:
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-        self.addAction(g_i18n.UI_20260101_112227, self._action_delete_albums)
         self.addAction(g_i18n.UI_20260101_112228, self._action_locate_album)
         self.addAction(g_i18n.UI_20260101_112229, self._action_search_covers)
+        action = QAction(self)
+        action.setSeparator(True)
+        self.addAction(action)
+        self.addAction(g_i18n.UI_20260101_112227, self._action_delete_albums)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -337,7 +342,7 @@ class AlbumTableView(QTableView):
         dump_albums_to_toml(remain_albums, tk.theme_metadata_file)
         tk.reload()
 
-        app_context.pinned_tk_changed.emit()
+        app_context.pinned_tk_p = app_context.pinned_tk_p
 
     def _action_locate_album(self) -> None:
         tk = app_context.pinned_tk
