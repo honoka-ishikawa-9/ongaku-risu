@@ -18,8 +18,8 @@ from src.utils import write_audio_tags, read_audio_tags, read_audio_cover
 OPERATION_TITLE = g_i18n.OP_20251204_194420
 
 
-# 缓存方法
-cached_calculate_audio_md5 = lambda audio: with_persistent_cache(calculate_audio_md5, os.path.normpath(audio), extra_key=os.stat(audio).st_mtime)
+cached_calculate_audio_md5 = lambda a: with_persistent_cache(calculate_audio_md5, os.path.normpath(a), 
+                                                             extra_key=os.stat(a).st_mtime)
 cached_calculate_rar_audio_md5 = lambda dstrar, filename: with_persistent_cache(calculate_rar_audio_md5, os.path.normpath(dstrar), filename, 
                                                                                 extra_key=os.stat(dstrar).st_mtime)
 
@@ -58,19 +58,16 @@ def _build_cache_audio(export_dir: Path, kanban: Kanban) -> None:
 
 
 def _check_favourites(kanban: Kanban) -> bool:
-    """
-    检查 所有 favourite 都存在音频和封面文件
-    """
-    missing_favs, missing_covers = [], []
+    missing_audios, missing_covers = [], []
 
     for ak in itertools.chain.from_iterable(tk.album_kanbans for tk in kanban.theme_kanbans):
         if ak.is_favourite and not MetadataState.COVER_EXIST in ak.metadata_state:
             missing_covers.append(ak.album_dir)
-        missing_favs.extend(os.path.join(*p) for t, s, p in zip(ak.album.tracks, ak.track_resource_states, ak.track_paths) 
+        missing_audios.extend(os.path.join(*p) for t, s, p in zip(ak.album.tracks, ak.track_resource_states, ak.track_paths) 
                             if t.mark == TrackMark.FAVOURITE and s == ResourceState.MISSING)
 
-    if missing_favs or missing_covers:
-        missing_favs and [c_print(f) for f in missing_favs] and c_print(g_i18n.OP_20251204_194427)
+    if missing_audios or missing_covers:
+        missing_audios and [c_print(f) for f in missing_audios] and c_print(g_i18n.OP_20251204_194427)
         missing_covers and [c_print(f) for f in missing_covers] and c_print(g_i18n.OP_20251204_194428)
         return False
     else:
@@ -82,7 +79,7 @@ def _check_favourites(kanban: Kanban) -> bool:
 def _get_eported_map(export_dir: Path, kanban: Kanban) -> dict[tuple[int, int, int], Path]:
     """
     :return exported_map: {(i, j, k): Path} 
-                          第 i 个 theme_kanban 第 j 个 album_kanban 第 k 个 track
+                          the i theme_kanban, the j album_kanban, the k track
     """
     exported_map = {}
 
@@ -106,7 +103,6 @@ def _get_eported_map(export_dir: Path, kanban: Kanban) -> dict[tuple[int, int, i
 
     return exported_map
 
-# 主函数
 
 def export_favourites() -> None:
     export_dir = c_ask(g_i18n.OP_20251204_194421, return_type=Path)
@@ -120,19 +116,16 @@ def export_favourites() -> None:
 
     _build_cache_audio(export_dir, kanban)
 
-    # 寻找映射
     exported_map = _get_eported_map(export_dir, kanban)
 
-    # 删除脏文件，空目录
+    # delete dirty file
     exported = set(exported_map.values())
     dirty_files = [f for f in export_dir.rglob("*") if f.is_file() and f.suffix.lower() in AUDIO_EXTS and f not in exported]
     if dirty_files:
         [c_print(str(f)) for f in dirty_files]
         if c_ask(g_i18n.OP_20251204_194429, choices=["Y", "N"], default="Y")  == "Y":
             [f.unlink() for f in dirty_files]
-            [d.rmdir() for d in reversed(list(filter(Path.is_dir, export_dir.rglob("*")))) if not os.listdir(d)]
 
-    # 开始导出
     total = sum(1 for tk in kanban.theme_kanbans for ak in tk.album_kanbans for t in ak.album.tracks if t.mark == TrackMark.FAVOURITE)
 
     with create_progress() as progress:
@@ -146,22 +139,20 @@ def export_favourites() -> None:
                 album = ak.album
 
                 for k, track in enumerate(ak.album.tracks):
-
-                    # 跳过非 favourite
                     if track.mark != TrackMark.FAVOURITE:
                         continue
 
                     progress.advance(task_id)
 
                     src_path = ak.track_paths[k]
-                    # 去掉轨道号前缀 "2. 風への誓い.mp3" -> "風への誓い.mp3"
+                    # strip tracknumber prefix
+                    # "2. 風への誓い.mp3" -> "風への誓い.mp3"
                     dst_name = Path(src_path[1].split(" ", maxsplit=1)[1])
                     short_dst_path = Path(theme_export_dir, dst_name)
                     long_dst_path = Path(theme_export_dir, dst_name.with_stem(f"{dst_name.stem}_{hashlib.md5(album.album.encode()).hexdigest()}"))
 
                     exported_dst = exported_map.get((i, j, k))
 
-                    # 未导出时
                     if not exported_dst:
                         exported_dst = short_dst_path if not short_dst_path.is_file() else long_dst_path
                         exported_dst.write_bytes(ak.read_path_bytes(src_path))
@@ -175,7 +166,7 @@ def export_favourites() -> None:
                         exported_dst.rename(new)
                         exported_dst = new
 
-                    # 元数据不一致或者封面不一致时
+                    # rewrite audio metadata
                     src_tags = (album.catalognumber, album.date, album.album, str(track.tracknumber), track.title, track.artist)
                     dst_tags = cached_read_audio_st_tags(exported_dst)
                     if any((v1 and v1 != v2) for v1, v2 in zip(src_tags, dst_tags)) or cached_get_audio_cover_size(exported_dst) != ak.cover_file_stat.st_size:
@@ -187,4 +178,6 @@ def export_favourites() -> None:
 
     c_print(g_i18n.OP_20251204_194432)
 
+    # delete empty dir
+    [d.rmdir() for d in reversed(list(filter(Path.is_dir, export_dir.rglob("*")))) if not os.listdir(d)]
 
