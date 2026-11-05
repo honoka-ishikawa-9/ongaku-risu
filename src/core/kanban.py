@@ -301,20 +301,6 @@ class Kanban:
         else:
             self.theme_kanbans = tuple()
 
-    @cached_property
-    def collecting_progress(self) -> tuple[int, int]:
-        if not self.theme_kanbans:
-            return 0, 0
-        colls, totals = list(zip(*(tk.collecting_progress for tk in self.theme_kanbans)))
-        return sum(colls), sum(totals)
-
-    @cached_property
-    def marking_progress(self) -> tuple[int, int]:
-        if not self.theme_kanbans:
-            return 0, 0
-        marks, totals = list(zip(*[tk.marking_progress for tk in self.theme_kanbans]))
-        return sum(marks), sum(totals)
-
     def reload(self) -> None:
         self.__attrs_post_init__()
         self.clear_cache()

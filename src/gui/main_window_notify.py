@@ -5,7 +5,7 @@ from typing import Literal, Optional
 from PySide6.QtCore import Qt, QTimer, QEvent, QObject
 from PySide6.QtGui import QFontMetrics, QShowEvent, QTextCharFormat, QColor
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QSizePolicy, QMessageBox, QGridLayout, \
-    QPlainTextEdit, QApplication
+    QPlainTextEdit, QApplication, QDialog
 
 from src.core.logger import logger
 
@@ -182,8 +182,8 @@ class LongMessageBox(QMessageBox):
         text_width = max((fm.horizontalAdvance(l) for l in lines))
         text_height = fm.lineSpacing() * (len(lines)+2)
 
-        self.text_edit.setFixedSize(min(max(50, text_width + 50), screen_width*0.5),
-                                    min(max(20, text_height), screen_height*0.6))
+        self.text_edit.setFixedSize(min(max(50, text_width + 50), screen_width*0.8),
+                                    min(max(20, text_height + 30), screen_height*0.8))
 
         self.adjustSize()
 

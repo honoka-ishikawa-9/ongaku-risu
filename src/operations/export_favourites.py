@@ -32,7 +32,7 @@ _read_audio_st_tags.__name__ = "_read_audio_st_tags"
 cached_read_audio_st_tags = lambda audio: with_persistent_cache(_read_audio_st_tags, os.path.normpath(audio), extra_key=os.stat(audio).st_mtime)
 
 
-def _build_cache_audio_md5(export_dir: Path, kanban: Kanban) -> None:
+def _build_cache_audio(export_dir: Path, kanban: Kanban) -> None:
     params = list(itertools.chain.from_iterable(
         ((cached_calculate_audio_md5, f), (cached_get_audio_cover_size, f), (cached_read_audio_st_tags, f)) 
         for f in export_dir.rglob("*") if f.suffix.lower() in AUDIO_EXTS)
@@ -47,7 +47,7 @@ def _build_cache_audio_md5(export_dir: Path, kanban: Kanban) -> None:
             params.append(args)
 
     with create_progress() as progress:
-        task_id = progress.add_task(description="build cache", total=len(params))
+        task_id = progress.add_task(description="audio cache", total=len(params))
 
         executor = ThreadPoolExecutor()
         for args in params:
@@ -75,6 +75,7 @@ def _check_favourites(kanban: Kanban) -> bool:
         return False
     else:
         c_print(g_i18n.OP_20260128_092707)
+        c_print(g_i18n.OP_20260128_092888)
         return True
 
 
@@ -117,7 +118,7 @@ def export_favourites() -> None:
     if not _check_favourites(kanban):
         return
 
-    _build_cache_audio_md5(export_dir, kanban)
+    _build_cache_audio(export_dir, kanban)
 
     # 寻找映射
     exported_map = _get_eported_map(export_dir, kanban)
@@ -186,7 +187,4 @@ def export_favourites() -> None:
 
     c_print(g_i18n.OP_20251204_194432)
 
-
-if __name__ == "__main__":
-    export_favourites()
 

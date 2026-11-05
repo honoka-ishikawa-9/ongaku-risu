@@ -3744,13 +3744,13 @@ settings.json 允许错误值一直存在，因为 我会要求用户手动填�
 
 ## 2026.11.03
 
--------------------------【todo】下载音乐时直接判断最佳音质
--------------------------【todo】支持网易云，酷狗下载
+已完成---【todo】下载音乐时直接判断最佳音质
+已完成--【todo】支持网易云，酷狗下载
 
 
 -------------------------【todo】上架资源时，自动识别文件夹封面
 
--------------------------【todo】cli 界面
+已完成----【todo】cli 界面
 
 -------------------------【todo】gui 源码运行和程序运行
 
@@ -3765,6 +3765,8 @@ settings.json 允许错误值一直存在，因为 我会要求用户手动填�
 -------------------------【todo】命令行 提示用户，异常报错
 
 ## 2026.11.04
+
+-------------------------【todo】酷狗音乐 curl api
 
 encode_album_id -> album_id
 
@@ -3781,5 +3783,8 @@ https://wwwapi.kugou.com/play/songinfo?srcappid=2919&clientver=20000&clienttime=
 http://kmr.service.kugou.com/v1/album?srcappid=2919&clientver=20000&clienttime=1793715315919&mid=b1e0e0bf9de98aac69de5bdfbb23b47d&uuid=b1e0e0bf9de98aac69de5bdfbb23b47d&dfid=3f0MBR3wXvFq4ahYFL28eptA&appid=1014&platid=4&album_id=182412243&token=3e4bb99f6018cceb1c224ece8dc18d6341720f7aef0f4df9e0d572d60d64fe4b&userid=2190339007&signature=50247bb5b4e62cea467d051667ff5fbb
 
 
+## 2026.11.05
+
+-------------------------【todo】归档专辑 识别封面
 
 

@@ -67,7 +67,7 @@ class ThemeTableItemModel(CustomTableItemModel):
 
         if role in [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole]:
             if role == Qt.ItemDataRole.DisplayRole and col == 1:
-                return "🔔  " * (not app_context.kanban.theme_kanbans[p].all_marked) + self._get_data(col, p)
+                return "🔔 " * (not app_context.kanban.theme_kanbans[p].all_marked) + self._get_data(col, p)
             return self._get_data(col, p)
 
         return None

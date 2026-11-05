@@ -23,7 +23,7 @@ def _build_archive_cache() -> None:
         return
 
     with create_progress() as progress:
-        task_id = progress.add_task(description="build archive cache", total=len(arch_files))
+        task_id = progress.add_task(description="archive cache", total=len(arch_files))
 
         executor = ThreadPoolExecutor()
         for f in arch_files:
