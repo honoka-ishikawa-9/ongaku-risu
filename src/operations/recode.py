@@ -113,6 +113,4 @@ def recode():
     print(_history)
 
 
-if __name__ == "__main__":
-    recode()
 

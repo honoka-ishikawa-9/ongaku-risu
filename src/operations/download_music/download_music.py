@@ -43,7 +43,7 @@ def _download_neteasecloudmusic(urls: list[str], save_dir: Path) -> None:
 
             executor = ThreadPoolExecutor()
             for song_id, quality, stem in zip(song_ids, best_qualities, track_stems):
-                future = executor.submit(_process_a_song, "wy", song_id, quality, album_dir, stem)
+                future = executor.submit(_process_one_song, "wy", song_id, quality, album_dir, stem)
                 future.add_done_callback(lambda f: progress.advance(task_id))
 
             executor.shutdown()
@@ -76,13 +76,13 @@ def _download_qqmusic(urls: list[str], save_dir: Path) -> None:
 
             executor = ThreadPoolExecutor()
             for song_mid, quality, stem in zip(song_mids, best_qualities, track_stems):
-                future = executor.submit(_process_a_song, "tx", song_mid, quality, album_dir, stem)
+                future = executor.submit(_process_one_song, "tx", song_mid, quality, album_dir, stem)
                 future.add_done_callback(lambda f: progress.advance(task_id))
 
             executor.shutdown()
 
 
-def _process_a_song(source: Literal["tx", "wy", "kg"], song_info: str, quality: str, album_dir: Path, stemname: str) -> None:
+def _process_one_song(source: Literal["tx", "wy", "kg"], song_info: str, quality: str, album_dir: Path, stemname: str) -> None:
     if not quality:
         console.log(g_i18n.OP_20261102_202804.format(stemname))
         return

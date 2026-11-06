@@ -20,32 +20,32 @@ from src.core.settings import g_settings
 
 title2operation = {}
 
-from src.operations.hardlink_copy import OPERATION_TITLE, hardlink_copy
-title2operation[OPERATION_TITLE] = hardlink_copy
-
-from src.operations.remove_file import OPERATION_TITLE, remove_file
-title2operation[OPERATION_TITLE] = remove_file
-
-from src.operations.recode import OPERATION_TITLE, recode
-title2operation[OPERATION_TITLE] = recode
-
 from src.operations.scrape_metadata.scrape_metadata import OPERATION_TITLE, scrape_metadata
 title2operation[OPERATION_TITLE] = scrape_metadata
-
-from src.operations.download_music.download_music import OPERATION_TITLE, download_music
-title2operation[OPERATION_TITLE] = download_music
 
 from src.operations.merge_albums import OPERATION_TITLE, merge_albums
 title2operation[OPERATION_TITLE] = merge_albums
 
+from src.operations.hardlink_copy import OPERATION_TITLE, hardlink_copy
+title2operation[OPERATION_TITLE] = hardlink_copy
+
+from src.operations.recode import OPERATION_TITLE, recode
+title2operation[OPERATION_TITLE] = recode
+
 from src.operations.shelve_audios import OPERATION_TITLE, shelve_audios
 title2operation[OPERATION_TITLE] = shelve_audios
+
+from src.operations.download_music.download_music import OPERATION_TITLE, download_music
+title2operation[OPERATION_TITLE] = download_music
 
 from src.operations.export_favourites import OPERATION_TITLE, export_favourites
 title2operation[OPERATION_TITLE] = export_favourites
 
 from src.operations.archive_albums import OPERATION_TITLE, archive_albums
 title2operation[OPERATION_TITLE] = archive_albums
+
+from src.operations.remove_file import OPERATION_TITLE, remove_file
+title2operation[OPERATION_TITLE] = remove_file
 
 
 if __name__ == "__main__":

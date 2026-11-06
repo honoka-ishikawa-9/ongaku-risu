@@ -94,10 +94,11 @@ class Page1Widget(QWidget):
             _list.append((c1, c2, c3, tk.theme_name))
         _list.sort(reverse=True)
 
-        params.extend((len(_list), total_c1, total_c2, naturalsize(total_c3, format="%.2f")))
+        params.extend((len(_list), total_c1, total_c2, naturalsize(total_c3, binary=True, format="%.2f")))
         string = ""
         for i in range(min(3, len(_list))):
-            string += g_i18n.UI_20251201_110771.format(_list[i][-1], _list[i][0], _list[i][1], naturalsize(_list[i][2], format="%.2f")) + "\n"
+            string += g_i18n.UI_20251201_110771.format(_list[i][-1], _list[i][0], _list[i][1], 
+                                                       naturalsize(_list[i][2], binary=True, format="%.2f")) + "\n"
         params.append(string)
 
         # paragraph 2

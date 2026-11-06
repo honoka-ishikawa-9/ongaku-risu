@@ -83,12 +83,9 @@ class Page2Widget(QWidget):
 
     def setup_menu(self) -> None:
         self.menu = QMenu(self)
-        action = QAction(g_i18n.UI_20260403_082000, self)
-        action.triggered.connect(self._action_open_mdf)
-        self.menu.addAction(action)
-        action = QAction(g_i18n.UI_20260403_082002, self)
-        action.triggered.connect(self._action_copy_mdf_path)
-        self.menu.addAction(action)
+        self.menu.addAction(g_i18n.UI_20260403_082000, self._action_open_mdf)
+        self.menu.addAction(g_i18n.UI_20260403_082002, self._action_copy_mdf_name)
+        self.menu.addAction(g_i18n.UI_20260403_082003, self._action_copy_mdf_path)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -137,6 +134,11 @@ class Page2Widget(QWidget):
         if not app_context.pinned_tk:
             return
         os.startfile(app_context.pinned_tk.theme_metadata_file)
+
+    def _action_copy_mdf_name(self) -> None:
+        if not app_context.pinned_tk:
+            return
+        pyperclip.copy(app_context.pinned_tk.theme_name)
 
     def _action_copy_mdf_path(self) -> None:
         if not app_context.pinned_tk:

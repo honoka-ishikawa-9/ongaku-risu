@@ -66,6 +66,3 @@ def merge_albums():
 
 
 
-if __name__ == "__main__":
-    merge_albums()
-
