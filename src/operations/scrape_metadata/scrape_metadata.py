@@ -8,7 +8,7 @@ from src.core.console import c_print, c_ask, with_track
 from src.core.i18n import g_i18n
 from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
-from src.external import is_pgdata_inited
+from src.external import is_pgdata_inited, require_initdb, require_pg_ctl
 from src.operations._common import interactively_match_albums
 from src.operations.scrape_metadata.album_database import AlbumDatabase
 from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
@@ -327,6 +327,9 @@ def _scrape_vocadb(urls: list[str], existing_albums: list[Album]) -> list[Album]
 
 
 def scrape_metadata():
+    require_pg_ctl(ask_if_not_exist=True)
+    require_initdb(ask_if_not_exist=True)
+
     input_urls = c_ask(g_i18n.OP_20260307_103501, return_type=str, markup=True)
     input_path = c_ask(g_i18n.OP_20260307_103502, default=Path("./tmp"), return_type=Path)
 

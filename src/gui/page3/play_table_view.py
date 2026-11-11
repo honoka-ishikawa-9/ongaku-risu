@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QFrame, QWidget, QTableView, QHeaderView
 
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n
+from src.core.settings import g_settings
 from src.core.kanban import ResourceState
 from src.external import open_in_explorer
 from src.gui.app_context import app_context
@@ -75,10 +76,10 @@ class PlayTableItemModel(CustomTableItemModel):
         if role == Qt.ItemDataRole.ForegroundRole:
             if col == 0:
                 return self._RESOURCE_STATE_QBRUSHS[app_context.pinned_tk.album_kanbans[i].track_resource_states[j]]
-            if app_context.render_mark and app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
+            if g_settings.ui_render_mark and app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
                 return self._LISTENED_FOREGROUND_QBRUSHES
  
-        if role == Qt.ItemDataRole.BackgroundRole and app_context.render_mark:
+        if role == Qt.ItemDataRole.BackgroundRole and g_settings.ui_render_mark:
             if app_context.pinned_tk.album_kanbans[i].album.tracks[j].mark != TrackMark.UNKNOWN:
                 return self._LISTENED_BACKGROUND_QBRUSHES
 

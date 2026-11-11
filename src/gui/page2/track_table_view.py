@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptio
 
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n
+from src.core.settings import g_settings
 from src.core.storage import track_stemnames
 from src.gui.app_context import app_context
 from src.gui.color_theme import current_theme
@@ -56,7 +57,7 @@ class TrackTableItemModel(CustomTableItemModel):
         p = self.layout_ps[row]
         ak = app_context.pinned_ak
 
-        if app_context.render_mark and ak.album.tracks[p].mark != TrackMark.UNKNOWN:
+        if g_settings.ui_render_mark and ak.album.tracks[p].mark != TrackMark.UNKNOWN:
             if role == Qt.ItemDataRole.ForegroundRole:
                 return self._LISTENED_FOREGROUND_QBRUSHES
             elif role == Qt.ItemDataRole.BackgroundRole:

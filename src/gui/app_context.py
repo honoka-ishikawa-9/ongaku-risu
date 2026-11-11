@@ -24,9 +24,6 @@ class _AppContext(QObject):
         self._pinned_tk_p: Optional[int] = None
         self._pinned_ak_p: Optional[int] = None
 
-        self.render_mark: bool = True
-        """whether to render user's mark data"""
-
         self.timer_save_pinned_tk_mdf = QTimer(self)
         """timer for pinned `ThemeKanban` `save_metadata_file` method"""
 

@@ -60,11 +60,11 @@ class AlbumTableItemModel(CustomTableItemModel):
         p = self.layout_ps[row]
         tk = app_context.pinned_tk
 
-        if role == Qt.ItemDataRole.ForegroundRole and app_context.render_mark:
+        if role == Qt.ItemDataRole.ForegroundRole and g_settings.ui_render_mark:
             if all(t.mark != TrackMark.UNKNOWN for t in tk.album_kanbans[p].album.tracks):
                 return self._LISTENED_FOREGROUND_QBRUSHES
 
-        if role == Qt.ItemDataRole.BackgroundRole and app_context.render_mark:
+        if role == Qt.ItemDataRole.BackgroundRole and g_settings.ui_render_mark:
             if all(t.mark != TrackMark.UNKNOWN for t in tk.album_kanbans[p].album.tracks):
                 return self._LISTENED_BACKGROUND_QBRUSHES
 

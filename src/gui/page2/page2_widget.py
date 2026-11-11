@@ -22,7 +22,7 @@ from src.gui.page2.album_table_view import AlbumTableView
 from src.gui.page2.cover_label import CoverLabel
 from src.gui.page2.link_combo_box import LinkComboBox
 from src.gui.page2.track_table_view import TrackTableView
-from src.operations._common import analyze_track
+from src.operations._common import guess_track
 from src.utils import convert_to_png, PILLOW_IMG_EXTS
 
 
@@ -125,7 +125,10 @@ class Page2Widget(QWidget):
             return
 
         os.makedirs(ak.album_dir, exist_ok=True)
-        Path(ak.album_dir, COVER_FILENAME).write_bytes(convert_to_png(data))
+        dst = Path(ak.album_dir, COVER_FILENAME)
+        dst.write_bytes(convert_to_png(data))
+        if dst.stat().st_size >= MAX_COVER_FILESIZE:
+            compress_png_file(dst)
         ak.clear_cache()
         app_context.pinned_ak_changed.emit()
         self.album_table_view.viewport().update()
@@ -230,7 +233,7 @@ class Page2Widget(QWidget):
         if not track_ps:
             track_ps = list(range(0, len(ak.album.tracks)))
 
-        src_tracks = list(map(analyze_track, src_files))
+        src_tracks = list(map(guess_track, src_files))
         dst_tracks = [ak.album.tracks[p] for p in track_ps]
         row_ind, col_ind, aver_similarity, _ = tracks_assignment(src_tracks, dst_tracks)
 
@@ -255,7 +258,7 @@ class Page2Widget(QWidget):
 
     def _shelve_audios_without_track(self, src_files: list[Path], ak: AlbumKanban) -> None:
         src_files = list(sorted(src_files))
-        tracks = tuple(map(analyze_track, src_files))
+        tracks = tuple(map(guess_track, src_files))
 
         # assign tracknumber
         if not any(t.tracknumber for t in tracks):

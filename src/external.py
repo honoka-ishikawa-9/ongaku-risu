@@ -9,9 +9,9 @@ from types import ModuleType
 from typing import Union, Optional
 
 from src.core.logger import logger
-from src.core.settings import g_settings
-
-_BIN_DIRECTORY = os.path.abspath("./bin")
+from src.core.settings import g_settings, save_g_settings
+from src.core.i18n import g_i18n
+from src.core.console import c_ask
 
 
 def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIPE, 
@@ -74,17 +74,19 @@ def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIP
 # https://www.ffmpeg.org/documentation.html
 # =============================================================================
 
-def _require_ffmpeg() -> str:
-    p = g_settings.ffmpeg_bin_path or os.path.join(_BIN_DIRECTORY, "ffmpeg", "ffmpeg.exe")
-    if not os.path.isfile(p):
+def require_ffmpeg(ask_if_not_exist: bool = False) -> str:
+    p = g_settings.ffmpeg_bin_path
+    if p and os.path.isfile(p):
+        return p
+
+    if not ask_if_not_exist:
         raise FileNotFoundError("ffmpeg exe file not exist.")
-    return p
 
-
-def _require_ffprobe() -> str:
-    p = g_settings.ffprobe_bin_path or os.path.join(_BIN_DIRECTORY, "ffmpeg", "ffprobe.exe")
-    if not os.path.isfile(p):
-        raise FileNotFoundError("ffprobe exe file not exist.")
+    p = ""
+    while not (p and os.path.isfile(p)):
+        p = c_ask(g_i18n.CLI_20261110_084430)
+    g_settings.ffmpeg_bin_path = p
+    save_g_settings()
     return p
 
 
@@ -97,7 +99,7 @@ def convert_audio_bytes_to_wav(audio_data: bytes, outfile: str = "") -> bytes:
 
     logger.info(f"Convert audio data to wav data. {len(audio_data)} bytes")
 
-    cmd = [_require_ffmpeg(), "-i", "pipe:0", "-f", "wav", "-acodec", "pcm_s16le", "-ar", "44100", "-ac", "2", "-"]
+    cmd = [require_ffmpeg(), "-i", "pipe:0", "-f", "wav", "-acodec", "pcm_s16le", "-ar", "44100", "-ac", "2", "-"]
     process = run_subprocess(cmd, input=audio_data)
 
     if outfile:
@@ -105,27 +107,6 @@ def convert_audio_bytes_to_wav(audio_data: bytes, outfile: str = "") -> bytes:
         Path(outfile).write_bytes(process.stdout)
 
     return process.stdout
-
-
-def show_audio_stream_info(audio_input: Union[str, bytes]) -> dict:
-    """
-    :param audio_input: Audio file path of `str` type, or audio byte data of `bytes` type.
-    """
-    if not isinstance(audio_input, (str, bytes)):
-        raise TypeError(f"audio_input is not str or bytes. {type(audio_input)}")
-    if not audio_input:
-        raise ValueError(f"Empty audio_input.")
-
-    is_path = isinstance(audio_input, str)
-    logger.info(f"Show audio stream info. {audio_input if is_path else ''}")
-    if is_path:
-        audio_input = os.path.abspath(audio_input)
-        cmd = [_require_ffprobe(), "-v", "quiet", "-print_format", "json", "-show_streams", "-select_streams", "a", audio_input]
-        process = run_subprocess(cmd)
-    else:
-        cmd = [_require_ffprobe(), "-i", "pipe:0", "-v", "quiet", "-print_format", "json", "-show_streams", "-select_streams", "a"]
-        process = run_subprocess(cmd, input=audio_input)
-    return json.loads(process.stdout)
 
 
 def calculate_audio_md5(audio_input: Union[str, bytes]) -> str:
@@ -141,10 +122,10 @@ def calculate_audio_md5(audio_input: Union[str, bytes]) -> str:
     logger.info(f"Calculate audio md5. {audio_input if is_path else ''}")
     if is_path:
         audio_input = os.path.abspath(audio_input)
-        cmd = [_require_ffmpeg(), "-i", audio_input, "-map", "0:a", "-c", "copy", "-f", "md5", "-"]
+        cmd = [require_ffmpeg(), "-i", audio_input, "-map", "0:a", "-c", "copy", "-f", "md5", "-"]
         process = run_subprocess(cmd)
     else:
-        cmd = [_require_ffmpeg(), "-i", "pipe:0", "-map", "0:a", "-c", "copy", "-f", "md5", "-"]
+        cmd = [require_ffmpeg(), "-i", "pipe:0", "-map", "0:a", "-c", "copy", "-f", "md5", "-"]
         process = run_subprocess(cmd, input=audio_input)
     return process.stdout.decode("utf-8")
 
@@ -154,10 +135,19 @@ def calculate_audio_md5(audio_input: Union[str, bytes]) -> str:
 # https://pngquant.org/
 # =============================================================================
 
-def _require_pngquant() -> str:
-    p = g_settings.pngquant_bin_path or os.path.join(_BIN_DIRECTORY, "pngquant", "pngquant.exe")
-    if not os.path.isfile(p):
+def require_pngquant(ask_if_not_exist: bool = False) -> str:
+    p = g_settings.pngquant_bin_path
+    if p and os.path.isfile(p):
+        return p
+
+    if not ask_if_not_exist:
         raise FileNotFoundError("pngquant exe file not exist.")
+
+    p = ""
+    while not (p and os.path.isfile(p)):
+        p = c_ask(g_i18n.CLI_20261110_084431)
+    g_settings.pngquant_bin_path = p
+    save_g_settings()
     return p
 
 
@@ -167,7 +157,7 @@ def compress_png_file(png_path: str) -> None:
     """
     png_path = os.path.abspath(png_path)
     logger.info(f"Compress png. {png_path}")
-    cmd = [_require_pngquant(), "--force", "--output", png_path, "--", png_path]
+    cmd = [require_pngquant(), "--force", "--output", png_path, "--", png_path]
     run_subprocess(cmd)
 
 
@@ -175,10 +165,19 @@ def compress_png_file(png_path: str) -> None:
 # WinRAR
 # =============================================================================
 
-def _require_winrar() -> str:
+def require_winrar(ask_if_not_exist: bool = False) -> str:
     p = g_settings.winrar_bin_path
-    if not p or not os.path.isfile(p):
+    if p and os.path.isfile(p):
+        return p
+
+    if not ask_if_not_exist:
         raise FileNotFoundError("winrar exe file not exist.")
+
+    p = ""
+    while not (p and os.path.isfile(p)):
+        p = c_ask(g_i18n.CLI_20261110_084433)
+    g_settings.winrar_bin_path = p
+    save_g_settings()
     return p
 
 
@@ -202,7 +201,7 @@ def _make_rar(dstrar: str, srcdir: str) -> None:
     srcdir, dstrar = os.path.abspath(srcdir), os.path.abspath(dstrar)
     logger.info(f"Archive to rar. {srcdir} -> {dstrar}")
 
-    cmd = ([_require_winrar(), "a", "-@", "-ams", "-cfg-", "-m0", "-r", "-rr5", "-qo+", "-scf", "-s-", "-ts"] + 
+    cmd = ([require_winrar(), "a", "-@", "-ams", "-cfg-", "-m0", "-r", "-rr5", "-qo+", "-scf", "-s-", "-ts"] + 
            [dstrar, "*"])
     run_subprocess(cmd, cwd=srcdir)
 
@@ -220,7 +219,7 @@ def _add_rar(dstrar: str, srcfiles: list[str]) -> None:
     srcfiles, dstrar = list(map(os.path.abspath, srcfiles)), os.path.abspath(dstrar)
     logger.info(f"Add to rar. {srcfiles} -> {dstrar}")
 
-    cmd = ([_require_winrar(), "a", "-@", "-ams", "-cfg-", "-ep", "-m0", "-rr5", "-qo+", "-scf", "-s-", "-ts"] + 
+    cmd = ([require_winrar(), "a", "-@", "-ams", "-cfg-", "-ep", "-m0", "-rr5", "-qo+", "-scf", "-s-", "-ts"] + 
            [dstrar] + srcfiles)
     run_subprocess(cmd)
 
@@ -233,7 +232,7 @@ def _rar_list(dstrar: str) -> list[str]:
     dstrar = os.path.abspath(dstrar)
     logger.info(f"List rar files. {dstrar}")
 
-    cmd = [_require_winrar(), "lb", "-scf", dstrar]
+    cmd = [require_winrar(), "lb", "-scf", dstrar]
     process = run_subprocess(cmd, encoding="utf-8")
     files = [l for l in process.stdout.split("\n") if l]
     logger.debug(f"files: {files}")
@@ -248,7 +247,7 @@ def _rar_stats(dstrar: str) -> dict[str, os.stat_result]:
     dstrar = os.path.abspath(dstrar)
     logger.info(f"Stat file from rar. {dstrar}")
 
-    cmd = [_require_winrar(), "lt", "-scf", dstrar]
+    cmd = [require_winrar(), "lt", "-scf", dstrar]
     process = run_subprocess(cmd, encoding="utf-8")
 
     _dict = {}
@@ -276,7 +275,7 @@ def _rar_read(dstrar: str, filename: str) -> bytes:
     if not filename:
         return b""
 
-    cmd = ([_require_winrar(), "p", dstrar, filename])
+    cmd = ([require_winrar(), "p", dstrar, filename])
     process = run_subprocess(cmd)
     return process.stdout
 
@@ -286,10 +285,21 @@ def _rar_read(dstrar: str, filename: str) -> bytes:
 # https://github.com/libarchive/libarchive/wiki/Examples
 # =============================================================================
 
-def _require_libarchive() -> ModuleType:
-    p = g_settings.libarchive_bin_path or os.path.join(_BIN_DIRECTORY, "libarchive", "archive.dll")
-    if not os.path.isfile(p):
+def require_libarchive(ask_if_not_exist: bool = False) -> ModuleType:
+    p = g_settings.libarchive_bin_path
+    if p and os.path.isfile(p):
+        os.environ["LIBARCHIVE"] = p
+        import libarchive
+        return libarchive
+
+    if not ask_if_not_exist:
         raise FileNotFoundError("libarchive binary file not exist.")
+
+    p = ""
+    while not (p and os.path.isfile(p)):
+        p = c_ask(g_i18n.CLI_20261110_084432)
+    g_settings.libarchive_bin_path = p
+    save_g_settings()
     os.environ["LIBARCHIVE"] = p
     import libarchive
     return libarchive
@@ -315,7 +325,7 @@ def make_archive(dstarch: str, srcdir: str) -> None:
     if Path(dstarch).suffix.lower() == ".rar":
         return _make_rar(dstarch, srcdir)
 
-    libarchive = _require_libarchive()
+    libarchive = require_libarchive()
 
     if not os.path.isdir(srcdir):
         raise NotADirectoryError(f"path is not a directory. {srcdir}")
@@ -333,7 +343,7 @@ def archive_add(dstarch: str, srcfiles: list[str]) -> None:
         return _add_rar(dstarch, srcfiles)
 
     # formats like .tar.gz or .7z require rewriting the whole file to add new data
-    libarchive = _require_libarchive()
+    libarchive = require_libarchive()
 
     if not all(map(os.path.isfile, srcfiles)):
         raise FileNotFoundError(f"paths are not all files. {srcfiles}")
@@ -360,7 +370,7 @@ def archive_list(dstarch: str) -> list[str]:
     if Path(dstarch).suffix.lower() == ".rar":
         return _rar_list(dstarch)
 
-    libarchive = _require_libarchive()
+    libarchive = require_libarchive()
 
     dstarch = os.path.abspath(dstarch)
     logger.info(f"List archive files. {dstarch}")
@@ -380,7 +390,7 @@ def archive_read(dstarch: str, filename: str) -> bytes:
     if Path(dstarch).suffix.lower() == ".rar":
         return _rar_read(dstarch, filename)
 
-    libarchive = _require_libarchive()
+    libarchive = require_libarchive()
 
     dstarch = os.path.abspath(dstarch)
     logger.info(f"Read file from archive. {dstarch, filename}")
@@ -398,7 +408,7 @@ def archive_stats(dstarch: str) -> dict[str, os.stat_result]:
     if Path(dstarch).suffix.lower() == ".rar":
         return _rar_stats(dstarch)
 
-    libarchive = _require_libarchive()
+    libarchive = require_libarchive()
 
     dstarch = os.path.abspath(dstarch)
     logger.info(f"Stat file from archive. {dstarch}")
@@ -418,17 +428,28 @@ def archive_stats(dstarch: str) -> dict[str, os.stat_result]:
 # https://www.postgresql.org/docs/current/index.html
 # =============================================================================
 
-def _require_initdb() -> str:
-    p = os.path.join(g_settings.pgsql_bin_path, "initdb.exe") or os.path.join(_BIN_DIRECTORY, "pgsql", "bin", "initdb.exe")
-    if not os.path.isfile(p):
-        raise FileNotFoundError("pgsql initdb exe file not exist.")
-    return p
+def require_initdb(ask_if_not_exist: bool = False) -> str:
+    x = require_pg_ctl(ask_if_not_exist)
+    p = str(Path(x).with_stem("initdb"))
+    if p and os.path.isfile(p):
+        return p
+
+    raise FileNotFoundError("pg initdb exe file not exist.")
 
 
-def _require_pg_ctl() -> str:
-    p = os.path.join(g_settings.pgsql_bin_path, "pg_ctl.exe") or os.path.join(_BIN_DIRECTORY, "pgsql", "bin", "pg_ctl.exe")
-    if not os.path.isfile(p):
-        raise FileNotFoundError("pgsql pg_ctl exe file not exist.")
+def require_pg_ctl(ask_if_not_exist: bool = False) -> str:
+    p = g_settings.pgctl_bin_path
+    if p and os.path.isfile(p):
+        return p
+
+    if not ask_if_not_exist:
+        raise FileNotFoundError("pg_ctl exe file not exist.")
+
+    p = ""
+    while not (p and os.path.isfile(p)):
+        p = c_ask(g_i18n.CLI_20261110_084434)
+    g_settings.pgctl_bin_path = p
+    save_g_settings()
     return p
 
 
@@ -439,7 +460,7 @@ def is_pgdata_inited(pgdata: str) -> bool:
 def is_postgres_running(pgdata: str) -> bool:
     pgdata = os.path.abspath(pgdata)
 
-    cmd = [_require_pg_ctl(), "-D", pgdata, "status"]
+    cmd = [require_pg_ctl(), "-D", pgdata, "status"]
     process = run_subprocess(cmd, check=False)
 
     running = process.returncode == 0
@@ -470,7 +491,7 @@ def init_pgdata(pgdata: str, port: Optional[int] = None, inited_ok: bool = True)
 
     logger.info(f"Init pgdata. {pgdata}")
 
-    cmd = [_require_initdb(), "--auth=trust", "--encoding=UTF8", "--no-locale", "--nosync", 
+    cmd = [require_initdb(), "--auth=trust", "--encoding=UTF8", "--no-locale", "--nosync", 
            "--username=postgres", "-D", pgdata]
     run_subprocess(cmd, encoding="utf-8")
 
@@ -495,7 +516,7 @@ def pg_ctl_start(pgdata: str, started_ok: bool = True) -> None:
 
     logger.info(f"Start postgres. {pgdata}")
 
-    cmd = [_require_pg_ctl(), "--silent", "-D", pgdata, "start"]
+    cmd = [require_pg_ctl(), "--silent", "-D", pgdata, "start"]
     # don't let postgres process inherit the output pipeline
     run_subprocess(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, encoding="utf-8")
 
@@ -516,7 +537,7 @@ def pg_ctl_stop(pgdata: str, stopped_ok: bool = True) -> None:
 
     logger.info(f"Stop postgres. {pgdata}")
 
-    cmd = [_require_pg_ctl(), "--silent", "-D", pgdata, "stop"]
+    cmd = [require_pg_ctl(), "--silent", "-D", pgdata, "stop"]
     run_subprocess(cmd, encoding="utf-8")
 
 

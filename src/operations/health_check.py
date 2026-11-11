@@ -9,7 +9,7 @@ from src.core.i18n import g_i18n
 from src.core.kanban import Kanban, cached_arch_list, cached_arch_stats
 from src.core.settings import g_settings
 from src.core.storage import MAX_COVER_FILESIZE, ARCHIVE_EXTS
-from src.external import compress_png_file, archive_read, archive_add
+from src.external import compress_png_file, archive_read, archive_add, require_libarchive, require_winrar, require_pngquant, require_ffmpeg
 from src.utils import read_keyboard
 
 
@@ -128,6 +128,11 @@ def _check_album_links_exist(kanban: Kanban) -> bool:
 
 
 def health_check() -> tuple[bool, Kanban]:
+    require_ffmpeg(ask_if_not_exist=True)
+    require_pngquant(ask_if_not_exist=True)
+    require_winrar(ask_if_not_exist=True)
+    require_libarchive(ask_if_not_exist=True)
+
     c_print(g_i18n.OP_20260805_090000)
 
     result = True

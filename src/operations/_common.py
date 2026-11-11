@@ -109,27 +109,27 @@ _TRACK_PAT_1 = re.compile(r"^(\d{1,3})\s*[._-]\s*(.+)$")
 _TRACK_PAT_2 = re.compile(r"^(\d{1,3})\s*(.+)$")
 
 
-def analyze_track(track_file) -> Track:
-    track_file: Path = Path(track_file)
+def guess_track(audio_file) -> Track:
+    audio_file: Path = Path(audio_file)
 
-    if not track_file.is_file():
-        raise FileNotFoundError(f"Track file not exist. {track_file}")
+    if not audio_file.is_file():
+        raise FileNotFoundError(f"Track file not exist. {audio_file}")
 
-    tags = read_audio_tags(str(track_file))
+    tags = read_audio_tags(str(audio_file))
     tracknumber, title, artist = [tags[k] for k in ["tracknumber", "title", "artist"]]
 
     if match := TRACKNUMBER_PAT_1.search(tracknumber):
         tracknumber = match.group(1)
 
     # 优先使用音频元数据
-    if match := _TRACK_PAT_1.search(track_file.stem):
+    if match := _TRACK_PAT_1.search(audio_file.stem):
         if not tracknumber.isdigit(): tracknumber = match.group(1)
         if not title: title = match.group(2)
-    elif match := _TRACK_PAT_2.search(track_file.stem):
+    elif match := _TRACK_PAT_2.search(audio_file.stem):
         if not tracknumber.isdigit(): tracknumber = match.group(1)
         if not title: title = match.group(2)
     tracknumber = int(tracknumber) if tracknumber.isdigit() else 0
-    if not title: title = track_file.stem
+    if not title: title = audio_file.stem
 
     return Track(tracknumber=tracknumber, title=title, artist=artist)
 
@@ -149,7 +149,7 @@ _ALBUM_PAT_5 = re.compile(r"^([0-9.-]{4,10})\s*(.+)$")
 _ALBUM_PAT_6 = re.compile(r"^\[EAC\]\[([0-9]{6})\](.+)$")
 
 
-def analyze_album(album_dir: str) -> Album:
+def guess_album(album_dir: str) -> Album:
     """
     :param directory: 扁平的专辑目录。仅分析它的表层音频文件
     """
@@ -199,7 +199,7 @@ def analyze_album(album_dir: str) -> Album:
     # date 字段替换常见字符
     date = re.sub(r"[./]", "-", date)
 
-    tracks=[analyze_track(a) for a in audios]
+    tracks=[guess_track(a) for a in audios]
 
     # date 异常
     try:

@@ -22,21 +22,11 @@ from src.gui.main_window_notify import init_notifier
 from src.gui.main_window import MainWindow
 from src.gui.color_theme import current_theme
 from src.gui.app_context import app_context
+from src.gui.settings_window import SettingsWindow
 from src.operations.health_check import health_check
 
 
 if __name__ == "__main__":
-
-    if g_settings.metadata_directory and g_settings.resource_directory:
-        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
-        if hwnd:
-            check_result, kanban = health_check()
-            ctypes.windll.user32.ShowWindow(hwnd, 0)
-        else:
-            kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
-
-        app_context.kanban = kanban
-
     app = QApplication([])
     app.setWindowIcon(QIcon("./assets/icon.png"))
 
@@ -48,6 +38,23 @@ if __name__ == "__main__":
     g_settings.ui_font_size and font.setPointSize(g_settings.ui_font_size)
     g_settings.ui_font_family and font.setFamily(g_settings.ui_font_family)
     app.setFont(font)
+
+    if not g_settings.metadata_directory or not g_settings.resource_directory:
+        settings_window = SettingsWindow()
+        settings_window.show()
+        settings_window.exec()
+
+    if not g_settings.metadata_directory or not g_settings.resource_directory:
+        sys.exit(0)
+
+    hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+    if hwnd:
+        check_result, kanban = health_check()
+        ctypes.windll.user32.ShowWindow(hwnd, 0)
+    else:
+        kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
+
+    app_context.kanban = kanban
 
     main_window = MainWindow()
     init_notifier(main_window)
