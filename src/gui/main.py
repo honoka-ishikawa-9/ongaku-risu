@@ -1,7 +1,9 @@
 import ctypes
 import os
 import sys
+import pickle
 from pathlib import Path
+import subprocess
 
 executable = Path(sys.argv[0])
 
@@ -39,6 +41,7 @@ if __name__ == "__main__":
     g_settings.ui_font_family and font.setFamily(g_settings.ui_font_family)
     app.setFont(font)
 
+    # ask for metadata_directory and resource_directory
     if not g_settings.metadata_directory or not g_settings.resource_directory:
         settings_window = SettingsWindow()
         settings_window.show()
@@ -47,14 +50,22 @@ if __name__ == "__main__":
     if not g_settings.metadata_directory or not g_settings.resource_directory:
         sys.exit(0)
 
-    hwnd = ctypes.windll.kernel32.GetConsoleWindow()
-    if hwnd:
-        check_result, kanban = health_check()
+    # load kanban
+    if executable.suffix == ".py":
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        _, app_context.kanban = health_check()
         ctypes.windll.user32.ShowWindow(hwnd, 0)
     else:
-        kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
-
-    app_context.kanban = kanban
+        process = subprocess.run("./health_check.exe")
+        if process.returncode == 0:
+            # health_check succeeded
+            app_context.kanban = pickle.loads(Path("./tmp/kanban").read_bytes())
+        elif process.returncode == 999:
+            # health_check failed, but program was running normally
+            app_context.kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
+        else:
+            # health_check program raise exception
+            sys.exit(0)
 
     main_window = MainWindow()
     init_notifier(main_window)

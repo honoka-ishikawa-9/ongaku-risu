@@ -1,4 +1,3 @@
-import json
 import os
 import shutil
 import subprocess
@@ -75,6 +74,10 @@ def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIP
 # =============================================================================
 
 def require_ffmpeg(ask_if_not_exist: bool = False) -> str:
+    """
+    :return p: binary filepath
+    :raise FileNotFoundError: if binary file not exist and not `ask_if_not_exist`
+    """
     p = g_settings.ffmpeg_bin_path
     if p and os.path.isfile(p):
         return p
@@ -136,6 +139,10 @@ def calculate_audio_md5(audio_input: Union[str, bytes]) -> str:
 # =============================================================================
 
 def require_pngquant(ask_if_not_exist: bool = False) -> str:
+    """
+    :return p: binary filepath
+    :raise FileNotFoundError: if binary file not exist and not `ask_if_not_exist`
+    """
     p = g_settings.pngquant_bin_path
     if p and os.path.isfile(p):
         return p
@@ -166,6 +173,10 @@ def compress_png_file(png_path: str) -> None:
 # =============================================================================
 
 def require_winrar(ask_if_not_exist: bool = False) -> str:
+    """
+    :return p: binary filepath
+    :raise FileNotFoundError: if binary file not exist and not `ask_if_not_exist`
+    """
     p = g_settings.winrar_bin_path
     if p and os.path.isfile(p):
         return p
@@ -286,6 +297,10 @@ def _rar_read(dstrar: str, filename: str) -> bytes:
 # =============================================================================
 
 def require_libarchive(ask_if_not_exist: bool = False) -> ModuleType:
+    """
+    :return: libarchive module
+    :raise FileNotFoundError: if binary file not exist and not `ask_if_not_exist`
+    """
     p = g_settings.libarchive_bin_path
     if p and os.path.isfile(p):
         os.environ["LIBARCHIVE"] = p
@@ -429,6 +444,10 @@ def archive_stats(dstarch: str) -> dict[str, os.stat_result]:
 # =============================================================================
 
 def require_initdb(ask_if_not_exist: bool = False) -> str:
+    """
+    :return p: binary filepath
+    :raise FileNotFoundError: if binary file not exist and not `ask_if_not_exist`
+    """
     x = require_pg_ctl(ask_if_not_exist)
     p = str(Path(x).with_stem("initdb"))
     if p and os.path.isfile(p):
@@ -438,6 +457,10 @@ def require_initdb(ask_if_not_exist: bool = False) -> str:
 
 
 def require_pg_ctl(ask_if_not_exist: bool = False) -> str:
+    """
+    :return p: binary filepath
+    :raise FileNotFoundError: if binary file not exist and not `ask_if_not_exist`
+    """
     p = g_settings.pgctl_bin_path
     if p and os.path.isfile(p):
         return p

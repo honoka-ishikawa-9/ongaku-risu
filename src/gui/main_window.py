@@ -89,7 +89,7 @@ class MainWindow(QWidget):
             app_context.kanban = app_context.kanban
         elif index in (1, 2) and app_context.pinned_tk:
             app_context.pinned_tk.reload()
-            app_context.pinned_tk_p = app_context.pinned_tk_p
+            app_context.pinned_tk = app_context.pinned_tk
 
     @with_busy_cursor
     def _change_page(self, index: int) -> None:

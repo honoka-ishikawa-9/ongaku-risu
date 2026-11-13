@@ -325,6 +325,7 @@ class AlbumTableView(QTableView):
         if len(ps) != 1:
             return
 
+        app_context.pinned_ak = app_context.pinned_tk.album_kanbans[ps[0]]
         app_context.pinned_ak_p = ps[0]
 
     def _action_delete_albums(self) -> None:
@@ -345,7 +346,7 @@ class AlbumTableView(QTableView):
         tk.reload()
         QApplication.restoreOverrideCursor()
 
-        app_context.pinned_tk_p = app_context.pinned_tk_p
+        app_context.pinned_tk = app_context.pinned_tk
 
     def _action_locate_album(self) -> None:
         tk = app_context.pinned_tk

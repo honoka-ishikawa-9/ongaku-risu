@@ -1,8 +1,20 @@
 import os
+import sys
+import pickle
 import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+executable = Path(sys.argv[0])
+
+# change the current working directory
+# and append path for import
+if executable.suffix == ".py":
+    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
+    os.chdir(Path(__file__).parent.parent.parent)
+else:
+    os.chdir(executable.parent)
 
 from src.core.console import c_print, c_ask, create_progress, with_track
 from src.core.i18n import g_i18n
@@ -157,5 +169,11 @@ def health_check() -> tuple[bool, Kanban]:
 
 
 if __name__ == "__main__":
-    health_check()
+    result, kanban = health_check()
+    if result:
+        Path("./tmp/kanban").write_bytes(pickle.dumps(kanban))
+        sys.exit(0)
+    else:
+        sys.exit(999)
+
 

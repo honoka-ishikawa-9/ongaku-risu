@@ -286,6 +286,7 @@ class ThemeTableView(QTableView):
         if index.column() != 0:
             return
 
+        app_context.pinned_tk = app_context.kanban.theme_kanbans[ps[0]]
         app_context.pinned_tk_p = ps[0]
         # update vertical header
         self.verticalHeader().viewport().update()

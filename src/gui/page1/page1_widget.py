@@ -67,6 +67,7 @@ class Page1Widget(QWidget):
         if not ps:
             return
 
+        app_context.pinned_tk = app_context.kanban.theme_kanbans[ps[0]]
         app_context.pinned_tk_p = ps[0]
         # update vertical header
         self.theme_table_view.verticalHeader().viewport().update()

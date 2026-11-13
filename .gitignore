@@ -2,8 +2,7 @@ __pycache__
 /bin
 /build
 /dist
-/pyinstaller/dist
-/pyinstaller/build
+/pyinstaller
 /tmp
 /caches
 /log

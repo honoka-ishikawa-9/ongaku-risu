@@ -16,37 +16,30 @@ set project_dir=E:\my\ongaku-risu
 
 cd /d %project_dir%
 set PYTHONPATH=%project_dir%
+set PYTHONDONTWRITEBYTECODE=1
 
 ## 生成 spec 文件
 pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\gui\main.py --icon %project_dir%\assets\icon.png --name kanban
 
-pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\operations\archive_albums.py --name archive_albums
-
-pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\operations\export_favourites.py --name export_favourites
-
-pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\operations\hardlink_copy.py --name hardlink_copy
-
 pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\operations\health_check.py --name health_check
 
-pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\operations\merge_albums.py --name merge_albums
-
-pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\operations\recode.py --name recode
-
-pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\operations\remove_file.py --name remove_file
-
-pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\operations\shelve_audios.py --name shelve_audios
-
-pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\scrape_metadata\scrape_metadata.py --name scrape_metadata
+pyi-makespec --specpath %project_dir%\pyinstaller %project_dir%\src\cli.py --name cli
 
 
 # 合并 spec 文件 -> ongaku_risu.spec
-pyinstaller %project_dir%\pyinstaller\ongaku_risu.spec --distpath %project_dir%\pyinstaller\dist --workpath %project_dir%\pyinstaller\build
+
+# pyinstaller
+pyinstaller %project_dir%\ongaku_risu.spec --distpath %project_dir%\pyinstaller\dist --workpath %project_dir%\pyinstaller\build
 
 
 # 链接资源
-mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\assests %project_dir%\assets
-mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\lang   %project_dir%\lang
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\assets %project_dir%\assets
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\caches   %project_dir%\caches
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\database   %project_dir%\database
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\locales   %project_dir%\locales
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\log   %project_dir%\log
 mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\tmp   %project_dir%\tmp
+mklink %project_dir%\pyinstaller\dist\ongaku_risu\settings.json   %project_dir%\settings.json
 
 
 

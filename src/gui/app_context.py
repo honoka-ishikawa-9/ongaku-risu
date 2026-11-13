@@ -21,15 +21,15 @@ class _AppContext(QObject):
         super().__init__()
 
         self._kanban: Optional[Kanban] = None
-        self._pinned_tk_p: Optional[int] = None
-        self._pinned_ak_p: Optional[int] = None
+        self._pinned_tk: Optional[ThemeKanban] = None
+        self._pinned_ak: Optional[AlbumKanban] = None
 
         self.timer_save_pinned_tk_mdf = QTimer(self)
         """timer for pinned `ThemeKanban` `save_metadata_file` method"""
 
         self.timer_save_pinned_tk_mdf.setSingleShot(True)
         self.timer_save_pinned_tk_mdf.setInterval(8 * 1000)
-        self.timer_save_pinned_tk_mdf.timeout.connect(lambda: self.pinned_tk and with_busy_cursor(self.pinned_tk.save_metadata_file)())
+        self.timer_save_pinned_tk_mdf.timeout.connect(lambda: self._pinned_tk and with_busy_cursor(self._pinned_tk.save_metadata_file)())
 
     # ---------- getter/setter ----------
 
@@ -38,61 +38,61 @@ class _AppContext(QObject):
         return self._kanban
 
     @property
-    def pinned_tk_p(self) -> Optional[int]:
-        """pinned `ThemeKanban` index"""
-        return self._pinned_tk_p
+    def pinned_tk(self) -> Optional[ThemeKanban]:
+        """pinned `ThemeKanban`"""
+        return self._pinned_tk
 
     @property
-    def pinned_ak_p(self) -> Optional[int]:
-        """pinned `AlbumKanban` index"""
-        return self._pinned_ak_p
+    def pinned_ak(self) -> Optional[AlbumKanban]:
+        """pinned `AlbumKanban`"""
+        return self._pinned_ak
 
     @kanban.setter
     def kanban(self, v: Optional[Kanban]) -> None:
-        self.pinned_tk_p = None
+        self.pinned_tk = None
         self._kanban = v
         self.kanban_changed.emit()
 
-    @pinned_tk_p.setter
-    def pinned_tk_p(self, v: Optional[int]) -> None:
-        """pinned `ThemeKanban` index"""
-        self.pinned_ak_p = None
+    @pinned_tk.setter
+    def pinned_tk(self, v: Optional[ThemeKanban]) -> None:
+        """pinned `ThemeKanban`"""
+        self.pinned_ak = None
 
         # save mdf immediately
-        if self.timer_save_pinned_tk_mdf.isActive() and self.pinned_tk:
+        if self.timer_save_pinned_tk_mdf.isActive() and self._pinned_tk:
             self.timer_save_pinned_tk_mdf.stop()
-            self.pinned_tk.save_metadata_file()
+            self._pinned_tk.save_metadata_file()
 
-        if hasattr(self, "pinned_tk"):
-            del self.pinned_tk
+        if hasattr(self, "pinned_tk_p"):
+            del self.pinned_tk_p
 
-        self._pinned_tk_p = v
+        self._pinned_tk = v
         self.pinned_tk_changed.emit()
 
-    @pinned_ak_p.setter
-    def pinned_ak_p(self, v: Optional[int]) -> None:
-        """pinned `AlbumKanban` index"""
-        if hasattr(self, "pinned_ak"):
-            del self.pinned_ak
+    @pinned_ak.setter
+    def pinned_ak(self, v: Optional[AlbumKanban]) -> None:
+        """pinned `AlbumKanban`"""
+        if hasattr(self, "pinned_ak_p"):
+            del self.pinned_ak_p
 
-        self._pinned_ak_p = v
+        self._pinned_ak = v
         self.pinned_ak_changed.emit()
 
     # ---------- derived property ----------
 
     @cached_property
-    def pinned_tk(self) -> Optional[ThemeKanban]:
-        """pinned `ThemeKanban`"""
-        if self._kanban is None or self._pinned_tk_p is None:
+    def pinned_tk_p(self) -> Optional[int]:
+        """pinned `ThemeKanban` index"""
+        if self._kanban is None or self._pinned_tk is None:
             return None
-        return self._kanban.theme_kanbans[self._pinned_tk_p]
+        return self._kanban.theme_kanbans.index(self._pinned_tk)
 
     @cached_property
-    def pinned_ak(self) -> Optional[AlbumKanban]:
-        """pinned `AlbumKanban`"""
-        if self._kanban is None or self._pinned_tk_p is None or self._pinned_ak_p is None:
+    def pinned_ak_p(self) -> Optional[int]:
+        """pinned `AlbumKanban` index"""
+        if self._kanban is None or self._pinned_tk is None or self._pinned_ak is None:
             return None
-        return self._kanban.theme_kanbans[self._pinned_tk_p].album_kanbans[self._pinned_ak_p]
+        return self._pinned_tk.album_kanbans.index(self._pinned_ak)
 
 
 app_context = _AppContext()
