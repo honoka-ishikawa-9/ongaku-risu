@@ -2,10 +2,9 @@
 GUI Application Runtime Context
 """
 
+from PySide6.QtCore import QObject, Signal, QTimer
 from functools import cached_property
 from typing import Optional
-
-from PySide6.QtCore import QObject, Signal, QTimer
 
 from src.core.kanban import Kanban, ThemeKanban, AlbumKanban
 from src.gui.helpers import with_busy_cursor

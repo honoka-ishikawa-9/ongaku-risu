@@ -3,10 +3,9 @@ Multi Languages Message Module.
 """
 
 import os
+import rtoml
 from pathlib import Path
 from types import SimpleNamespace
-
-import rtoml
 
 from src.core.settings import g_settings
 

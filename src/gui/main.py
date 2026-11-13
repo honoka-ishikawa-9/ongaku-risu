@@ -1,9 +1,9 @@
 import ctypes
 import os
-import sys
 import pickle
-from pathlib import Path
 import subprocess
+import sys
+from pathlib import Path
 
 executable = Path(sys.argv[0])
 

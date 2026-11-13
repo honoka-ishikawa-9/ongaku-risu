@@ -1,13 +1,12 @@
 import operator
 import os
 import re
-from pathlib import Path
-from typing import Any, Optional, Union
-
 from PySide6.QtCore import QRect, QModelIndex, Qt, QObject, QPersistentModelIndex
 from PySide6.QtGui import QPainter, QAction, QBrush
 from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget,
                                QStyleOptionViewItem, QTableView, QHeaderView, QAbstractItemView, QStyle, )
+from pathlib import Path
+from typing import Any, Optional, Union
 
 from src.core.i18n import g_i18n
 from src.external import open_in_explorer

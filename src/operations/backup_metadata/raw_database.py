@@ -1,7 +1,6 @@
 import atexit
-import time
-
 import psycopg
+import time
 from psycopg.rows import tuple_row
 
 from src.core.logger import logger

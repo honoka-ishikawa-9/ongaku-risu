@@ -1,12 +1,11 @@
 import atexit
-from operator import itemgetter
-from typing import Any
-
 import orjson
 import psycopg
 from attrs import asdict
 from cattrs import Converter
+from operator import itemgetter
 from psycopg.rows import tuple_row
+from typing import Any
 
 from src.core.basemodel_similarity import date_str_to_int, extract_track_titles, extract_track_artists
 from src.core.basemodels import Album

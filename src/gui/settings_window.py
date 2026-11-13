@@ -1,15 +1,14 @@
-from typing import Optional
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
     QLineEdit, QMainWindow, QPushButton, QScrollArea, QSpinBox,
     QVBoxLayout, QWidget, QLabel, QCheckBox, QDialog
 )
+from typing import Optional
 
 from src.core.i18n import g_i18n, _load_i18n
-from src.core.settings import g_settings, _LOG_LEVELS, _LANGUAGES, \
-    _UI_COLOR_THEMES, _converter, SETTINGS_FILE, save_g_settings
+from src.core.settings import g_settings, _LANGUAGES, \
+    _UI_COLOR_THEMES, save_g_settings
 
 
 class SettingsWindow(QDialog):

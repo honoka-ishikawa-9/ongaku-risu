@@ -1,5 +1,4 @@
 import re
-
 from lxml import etree
 
 from src.core.basemodels import Album, Track

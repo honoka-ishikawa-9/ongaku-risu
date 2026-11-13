@@ -14,7 +14,6 @@ from src.operations.scrape_metadata.album_database import AlbumDatabase
 from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
                           QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
 
-
 OPERATION_TITLE = g_i18n.OP_20260307_103500
 
 ALBUM_DB_PGDATA = "./database/album_{}"

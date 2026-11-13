@@ -1,11 +1,10 @@
 import filecmp
 import json
+import mmh3
 import shutil
 import time
 from datetime import datetime
 from pathlib import Path
-
-import mmh3
 
 from src.core.console import c_print, c_ask, with_track
 from src.core.i18n import g_i18n

@@ -1,6 +1,6 @@
 import os
-import traceback
 import sys
+import traceback
 from pathlib import Path
 
 executable = Path(sys.argv[0])
@@ -15,8 +15,6 @@ else:
 
 from src.core.console import c_ask, c_print, console, UserInputInterrupt
 from src.core.logger import logger
-from src.core.settings import g_settings
-
 
 title2operation = {}
 

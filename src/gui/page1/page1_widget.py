@@ -1,18 +1,16 @@
-from typing import Optional
-
 from PySide6.QtCore import Qt, QModelIndex
 from PySide6.QtGui import QShortcut, QAction
 from PySide6.QtWidgets import QWidget, QGridLayout, QLineEdit, QMenu, QApplication
 from humanize import naturalsize
+from typing import Optional
 
-from src.core.i18n import g_i18n
-from src.core.kanban import ResourceState, MetadataState, AlbumKanban
 from src.core.basemodels import TrackMark
+from src.core.i18n import g_i18n
+from src.core.kanban import ResourceState
 from src.gui.app_context import app_context
 from src.gui.main_window_notify import show_dialog_msg, show_dialog_long_msg
 from src.gui.page1.theme_table_view import ThemeTableView
 from src.gui.settings_window import SettingsWindow
-from src.gui.helpers import with_busy_cursor
 
 
 class Page1Widget(QWidget):

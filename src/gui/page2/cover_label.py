@@ -1,11 +1,10 @@
-from io import BytesIO
-from typing import Optional
-
 from PIL import Image
 from PySide6.QtCore import Qt, QEvent, QObject, Signal, QByteArray, QBuffer
 from PySide6.QtGui import (QPixmap, QPainter, QColor, QPaintEvent, QBrush, QShortcut, QKeySequence,
                            QGuiApplication, QFont)
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QLabel, QWidget
+from io import BytesIO
+from typing import Optional
 
 from src.core.kanban import MetadataState
 from src.gui.app_context import app_context

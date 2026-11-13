@@ -2,14 +2,12 @@
 Global Settings Module.
 """
 
-import os
 import json
 import logging
-from pathlib import Path
-
+import os
 from attrs import define, field, validators, fields
 from cattrs import Converter
-
+from pathlib import Path
 
 _BIN_DIRECTORY = "./bin"
 SETTINGS_FILE = Path("./settings.json")

@@ -1,6 +1,6 @@
 import os
-import sys
 import pickle
+import sys
 import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor

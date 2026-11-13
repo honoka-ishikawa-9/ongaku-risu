@@ -1,11 +1,10 @@
 import json
-from typing import Any, Optional, Union
-
 import pyperclip
 from PySide6.QtCore import QRect, QModelIndex, Qt, QObject, Signal, QMimeData, QSize, QPersistentModelIndex
 from PySide6.QtGui import QPainter, QDragEnterEvent, QDropEvent, QFont, QFontMetrics, QBrush, QAction
 from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptionViewItem, QTableView,
                                QHeaderView, QAbstractItemView, QStyle)
+from typing import Any, Optional, Union
 
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n

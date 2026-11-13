@@ -3,9 +3,8 @@ This module defines data models of music metadata.
 """
 
 import re
-from enum import IntEnum
-
 from attrs import define, field, validators, setters
+from enum import IntEnum
 
 
 class TrackMark(IntEnum):

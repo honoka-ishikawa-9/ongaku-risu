@@ -1,8 +1,7 @@
-from functools import wraps
-from typing import Callable
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
+from functools import wraps
+from typing import Callable
 
 
 def with_busy_cursor(func: Callable) -> Callable:

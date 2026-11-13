@@ -1,6 +1,5 @@
-from typing import Literal
-
 import requests
+from typing import Literal
 
 from src.core.cache import g_request_cache, _make_key
 from src.utils import retry, RateLimiter

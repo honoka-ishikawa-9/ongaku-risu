@@ -7,18 +7,17 @@ and irrelevant to this project.
 import difflib
 import msvcrt
 import time
+from PIL import Image
 from functools import wraps
 from io import BytesIO
-from pathlib import Path
-from threading import Lock
-from typing import Callable, Mapping, Any, Optional
-
-from PIL import Image
 from mutagen.flac import FLAC, Picture
 from mutagen.id3 import ID3, APIC, PictureType
 from mutagen.mp3 import EasyMP3, MP3
+from pathlib import Path
 from rich.table import Table
 from rich.text import Text
+from threading import Lock
+from typing import Callable, Mapping, Any, Optional
 
 
 def retry(retries: int = 3, delay: int | float = 5) -> Callable:

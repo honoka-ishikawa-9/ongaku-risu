@@ -5,11 +5,10 @@ and the file name format for storing audio resources.
 
 import hashlib
 import os
-from pathlib import Path
-
 import rtoml
 from attrs import asdict
 from cattrs import Converter
+from pathlib import Path
 
 from src.core.basemodels import Album, TrackMark
 from src.utils import legalize_filename, dump_toml

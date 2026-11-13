@@ -3,13 +3,12 @@ Kanban Module.
 """
 
 import os
+from attrs import define, field, validators
 from concurrent.futures import ThreadPoolExecutor
 from enum import IntEnum, IntFlag
 from functools import cached_property
 from pathlib import Path
 from typing import Optional
-
-from attrs import define, field, validators
 
 from src.core.basemodels import Album, TrackMark
 from src.core.cache import with_persistent_cache

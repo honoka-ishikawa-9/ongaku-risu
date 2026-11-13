@@ -1,9 +1,8 @@
-from pathlib import Path
-from typing import Literal, Optional
-
 from PySide6.QtCore import Qt, QModelIndex, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QWidget, QGridLayout, QLineEdit, QMenu
+from pathlib import Path
+from typing import Literal, Optional
 
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n

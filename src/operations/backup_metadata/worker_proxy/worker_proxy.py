@@ -1,10 +1,9 @@
 import concurrent.futures
 import json
+import requests
 import threading
 import time
 from typing import Any, Optional
-
-import requests
 
 
 class ProxyResponse:

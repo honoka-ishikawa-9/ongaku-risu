@@ -4,7 +4,6 @@ This module defines the similarity algorithm between data models.
 
 import re
 from datetime import datetime
-
 from numpy import asarray
 from rapidfuzz import fuzz, distance
 from scipy.optimize import linear_sum_assignment

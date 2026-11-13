@@ -1,11 +1,10 @@
 import logging
-from datetime import datetime
-from typing import Literal, Optional
-
 from PySide6.QtCore import Qt, QTimer, QEvent, QObject
 from PySide6.QtGui import QFontMetrics, QShowEvent, QTextCharFormat, QColor
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QSizePolicy, QMessageBox, QGridLayout, \
     QPlainTextEdit, QApplication, QDialog
+from datetime import datetime
+from typing import Literal, Optional
 
 from src.core.logger import logger
 

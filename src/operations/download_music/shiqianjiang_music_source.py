@@ -1,9 +1,8 @@
 """聆澜音源(赞助版) handleGetMusicUrl 业务逻辑翻译"""
 
+import requests
 import time
 import uuid
-
-import requests
 
 from src.core.settings import g_settings
 from src.utils import RateLimiter, retry

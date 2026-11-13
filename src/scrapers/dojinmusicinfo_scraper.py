@@ -1,8 +1,7 @@
 import json
 import re
-from typing import Optional
-
 from lxml import etree
+from typing import Optional
 
 from src.core.basemodels import Album, Track
 from src.core.exception import OngakuException

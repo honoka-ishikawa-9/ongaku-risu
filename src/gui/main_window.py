@@ -1,8 +1,7 @@
-from typing import Optional
-
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QShortcut, QIcon
 from PySide6.QtWidgets import QWidget, QPushButton, QVBoxLayout, QStackedWidget
+from typing import Optional
 
 from src.core.i18n import g_i18n
 from src.core.settings import g_settings

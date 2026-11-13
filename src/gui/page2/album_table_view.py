@@ -1,13 +1,12 @@
 import os
 import re
 import webbrowser
-from typing import Any, Optional, Union
-from urllib.parse import quote
-
 from PySide6.QtCore import QRect, QModelIndex, Qt, QObject, Signal, QMimeData, QPersistentModelIndex
 from PySide6.QtGui import QPainter, QDragEnterEvent, QDropEvent, QAction, QPainterPath, QBrush, QFont
 from PySide6.QtWidgets import (QFrame, QStyledItemDelegate, QWidget, QStyleOptionViewItem, QTableView, QHeaderView,
                                QAbstractItemView, QStyle, QApplication)
+from typing import Any, Optional, Union
+from urllib.parse import quote
 
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n
@@ -19,7 +18,6 @@ from src.gui.app_context import app_context
 from src.gui.color_theme import current_theme
 from src.gui.components.custom_table_item_model import CustomTableItemModel
 from src.gui.main_window_notify import show_question_long_msg
-from src.gui.helpers import with_busy_cursor
 
 
 class AlbumTableItemModel(CustomTableItemModel):

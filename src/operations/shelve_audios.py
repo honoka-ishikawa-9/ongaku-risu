@@ -1,14 +1,14 @@
-import os
 import functools
+import os
 import shutil
 from pathlib import Path
 
 from src.core.basemodel_similarity import albums_assignment
 from src.core.console import c_print, c_ask, create_progress, with_track
 from src.core.i18n import g_i18n
-from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.kanban import ThemeKanban, AlbumKanban, ResourceState
-from src.core.storage import AUDIO_EXTS, album_stemname, track_stemnames
+from src.core.settings import g_settings, SETTINGS_FILE
+from src.core.storage import AUDIO_EXTS
 from src.operations._common import guess_album, guess_track, interactively_match_albums
 
 OPERATION_TITLE = g_i18n.OP_20251204_190036

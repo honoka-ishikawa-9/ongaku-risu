@@ -1,13 +1,12 @@
 import os
 import os
-import shutil
-from pathlib import Path
-from typing import Optional
-
 import pyperclip
+import shutil
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QShortcut, QAction, QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import QGridLayout, QLineEdit, QWidget, QMenu, QDialog, QApplication
+from pathlib import Path
+from typing import Optional
 
 from src.core.basemodel_similarity import tracks_assignment
 from src.core.i18n import g_i18n

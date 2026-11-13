@@ -7,10 +7,10 @@ from pathlib import Path
 from types import ModuleType
 from typing import Union, Optional
 
+from src.core.console import c_ask
+from src.core.i18n import g_i18n
 from src.core.logger import logger
 from src.core.settings import g_settings, save_g_settings
-from src.core.i18n import g_i18n
-from src.core.console import c_ask
 
 
 def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIPE, 

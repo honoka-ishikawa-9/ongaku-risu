@@ -4,9 +4,8 @@ Persistent Cache Module.
 
 import hashlib
 import os
-from typing import Callable, Any
-
 from diskcache import Cache
+from typing import Callable, Any
 
 CACHE_DIRECTORY = os.path.abspath("./caches/cache")
 

@@ -6,12 +6,11 @@ import json
 import os
 import subprocess
 from pathlib import Path
-from typing import Optional, Any, Type, Iterable
-
 from rich.console import Console
 from rich.progress import Progress, BarColumn, TextColumn, TimeElapsedColumn, \
     TaskProgressColumn, TimeRemainingColumn, MofNCompleteColumn
 from rich.prompt import Prompt
+from typing import Optional, Any, Type, Iterable
 
 from src.core.logger import logger
 

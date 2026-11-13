@@ -11,7 +11,8 @@ from src.core.i18n import g_i18n
 from src.core.kanban import Kanban, MetadataState, ResourceState
 from src.core.logger import logger
 from src.core.storage import AUDIO_EXTS
-from src.external import calculate_audio_md5, calculate_rar_audio_md5, require_libarchive, require_winrar, require_ffmpeg
+from src.external import calculate_audio_md5, calculate_rar_audio_md5, require_libarchive, require_winrar, \
+    require_ffmpeg
 from src.operations.health_check import health_check
 from src.utils import write_audio_tags, read_audio_tags, read_audio_cover
 
