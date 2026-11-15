@@ -37,17 +37,17 @@ def merge_albums():
         n1, n2 = list(npair2aspair.keys())[number]
         as1, as2 = map(list, npair2aspair[(n1, n2)])
 
-        # 调换变量顺序
+        # swap
         prefer = c_ask(g_i18n.UI_20260409_140002, choices=[n1, n2])
         if prefer == n2:
             n1, n2, as1, as2 = n2, n1, as2, as1
 
-        # domain2 合并入 domain1
+        # domain2 merge into domain1
         row_ind, col_ind, _, __ = albums_assignment(as1, as2, filter_trackcount=True)
         a2candidates = {as1[r]: [as2[c]] for r, c in zip(row_ind, col_ind)}
         matched = interactively_match_albums(a2candidates)
 
-        # 合并
+        # merge
         for a1, j in matched.items():
             a2 = a2candidates[a1][j]
             for field in ["catalognumber", "date", "album"]:

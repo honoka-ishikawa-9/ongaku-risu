@@ -18,28 +18,33 @@ else:
 
 from src.core.console import c_print, c_ask, create_progress, with_track
 from src.core.i18n import g_i18n
-from src.core.kanban import Kanban, cached_arch_list, cached_arch_stats
+from src.core.kanban import Kanban, cached_arch_stats
 from src.core.settings import g_settings
 from src.core.storage import MAX_COVER_FILESIZE, ARCHIVE_EXTS
-from src.external import compress_png_file, archive_read, archive_add, require_libarchive, require_winrar, require_pngquant, require_ffmpeg
+from src.external import compress_png_file, read_archive, add_to_archive, require_7z, require_winrar, require_pngquant, require_ffmpeg
 from src.utils import read_keyboard
 
 
 def _build_archive_cache() -> None:
     """
-    Create a cache of `arch_list`, `arch_stats` and other functions 
+    Create a cache of `arch_stats` and other functions 
     for all archive files in the `resource_directory`.
     """
     arch_files = [f for f in Path(g_settings.resource_directory).rglob("*") if f.suffix.lower() in ARCHIVE_EXTS]
     if not arch_files:
         return
 
+    if any(f.suffix.lower() == ".rar" for f in arch_files):
+        require_winrar(ask_if_not_exist=True)
+    if any(f.suffix.lower() == ".7z" for f in arch_files):
+        require_7z(ask_if_not_exist=True)
+
     with create_progress() as progress:
         task_id = progress.add_task(description="archive cache", total=len(arch_files))
 
         executor = ThreadPoolExecutor()
         for f in arch_files:
-            future = executor.submit(lambda f = f: [cached_arch_list(f), cached_arch_stats(f)])
+            future = executor.submit(cached_arch_stats, f)
             future.add_done_callback(lambda future: progress.advance(task_id))
 
         executor.shutdown()
@@ -69,9 +74,9 @@ def _check_cover_size(kanban: Kanban) -> bool:
 
         with tempfile.TemporaryDirectory() as tempdir:
             cover = os.path.join(tempdir, p[1])
-            Path(cover).write_bytes(archive_read(*p))
+            Path(cover).write_bytes(read_archive(*p))
             compress_png_file(cover)
-            archive_add(p[0], [cover])
+            add_to_archive(p[0], [cover])
 
     c_print(g_i18n.OP_20260128_092710)
     return True
@@ -83,7 +88,7 @@ def _check_dirty_file(kanban: Kanban) -> bool:
     """
     aset = list(map(str, Path(g_settings.resource_directory).rglob("*")))
     arch_files = [f for f in Path(g_settings.resource_directory).rglob("*") if f.suffix.lower() in ARCHIVE_EXTS]
-    aset.extend(os.path.join(p, n) for p in arch_files for n in cached_arch_list(p))
+    aset.extend(os.path.join(p, n) for p in arch_files for n in cached_arch_stats(p))
     aset = set(aset)
 
     bset = []
@@ -142,8 +147,6 @@ def _check_album_links_exist(kanban: Kanban) -> bool:
 def health_check() -> tuple[bool, Kanban]:
     require_ffmpeg(ask_if_not_exist=True)
     require_pngquant(ask_if_not_exist=True)
-    require_winrar(ask_if_not_exist=True)
-    require_libarchive(ask_if_not_exist=True)
 
     c_print(g_i18n.OP_20260805_090000)
 

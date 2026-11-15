@@ -4,7 +4,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from types import ModuleType
+import zipfile
 from typing import Union, Optional
 
 from src.core.console import c_ask
@@ -87,7 +87,7 @@ def require_ffmpeg(ask_if_not_exist: bool = False) -> str:
 
     p = ""
     while not (p and os.path.isfile(p)):
-        p = c_ask(g_i18n.CLI_20261110_084430)
+        p = c_ask(g_i18n.CLI_20261110_084430).strip(" '\"")
     g_settings.ffmpeg_bin_path = p
     save_g_settings()
     return p
@@ -152,7 +152,7 @@ def require_pngquant(ask_if_not_exist: bool = False) -> str:
 
     p = ""
     while not (p and os.path.isfile(p)):
-        p = c_ask(g_i18n.CLI_20261110_084431)
+        p = c_ask(g_i18n.CLI_20261110_084431).strip(" '\"")
     g_settings.pngquant_bin_path = p
     save_g_settings()
     return p
@@ -186,7 +186,7 @@ def require_winrar(ask_if_not_exist: bool = False) -> str:
 
     p = ""
     while not (p and os.path.isfile(p)):
-        p = c_ask(g_i18n.CLI_20261110_084433)
+        p = c_ask(g_i18n.CLI_20261110_084433).strip(" '\"")
     g_settings.winrar_bin_path = p
     save_g_settings()
     return p
@@ -217,7 +217,7 @@ def _make_rar(dstrar: str, srcdir: str) -> None:
     run_subprocess(cmd, cwd=srcdir)
 
 
-def _add_rar(dstrar: str, srcfiles: list[str]) -> None:
+def _add_to_rar(dstrar: str, srcfiles: list[str]) -> None:
     """
     Add files into rar.
     Will overwrite the file with the same name that already exists.
@@ -225,7 +225,7 @@ def _add_rar(dstrar: str, srcfiles: list[str]) -> None:
     -ep     add a file without path information. Flat.
     """
     if not all(map(os.path.isfile, srcfiles)):
-        raise FileNotFoundError(f"path is not a file. {srcfiles}")
+        raise FileNotFoundError(f"paths are not all files. {srcfiles}")
     
     srcfiles, dstrar = list(map(os.path.abspath, srcfiles)), os.path.abspath(dstrar)
     logger.info(f"Add to rar. {srcfiles} -> {dstrar}")
@@ -235,22 +235,7 @@ def _add_rar(dstrar: str, srcfiles: list[str]) -> None:
     run_subprocess(cmd)
 
 
-def _rar_list(dstrar: str) -> list[str]:
-    """
-    lb       lists bare file names with path, one per line, without any additional information.
-    -scf     specify UTF-8 charset
-    """
-    dstrar = os.path.abspath(dstrar)
-    logger.info(f"List rar files. {dstrar}")
-
-    cmd = [require_winrar(), "lb", "-scf", dstrar]
-    process = run_subprocess(cmd, encoding="utf-8")
-    files = [l for l in process.stdout.split("\n") if l]
-    logger.debug(f"files: {files}")
-    return files
-
-
-def _rar_stats(dstrar: str) -> dict[str, os.stat_result]:
+def _stat_rar(dstrar: str) -> dict[str, os.stat_result]:
     """
     lt       displays the detailed file information in multiline mode.
     -scf     specify UTF-8 charset
@@ -276,7 +261,7 @@ def _rar_stats(dstrar: str) -> dict[str, os.stat_result]:
     return _dict
 
 
-def _rar_read(dstrar: str, filename: str) -> bytes:
+def _read_rar(dstrar: str, filename: str) -> bytes:
     """
     p       print file to stdout
     """
@@ -292,150 +277,186 @@ def _rar_read(dstrar: str, filename: str) -> bytes:
 
 
 # =============================================================================
-# libarchive
-# https://github.com/libarchive/libarchive/wiki/Examples
+# 7-Zip
 # =============================================================================
 
-def require_libarchive(ask_if_not_exist: bool = False) -> ModuleType:
+def require_7z(ask_if_not_exist: bool = False) -> str:
     """
-    :return: libarchive module
+    :return p: binary filepath
     :raise FileNotFoundError: if binary file not exist and not `ask_if_not_exist`
     """
-    p = g_settings.libarchive_bin_path
+    p = g_settings.sevenz_bin_path
     if p and os.path.isfile(p):
-        os.environ["LIBARCHIVE"] = p
-        import libarchive
-        return libarchive
+        return p
 
     if not ask_if_not_exist:
-        raise FileNotFoundError("libarchive binary file not exist.")
+        raise FileNotFoundError("7z exe file not exist.")
 
     p = ""
     while not (p and os.path.isfile(p)):
-        p = c_ask(g_i18n.CLI_20261110_084432)
-    g_settings.libarchive_bin_path = p
+        p = c_ask(g_i18n.CLI_20261110_084777).strip(" '\"")
+    g_settings.sevenz_bin_path = p
     save_g_settings()
-    os.environ["LIBARCHIVE"] = p
-    import libarchive
-    return libarchive
+    return p
 
 
-def _get_archive_format(dstarch: str) -> tuple:
-    ext = dstarch.lower()
-    if ext.endswith((".tar.gz", ".tgz")):
-        return "pax", "gzip"
-    elif ext.endswith(".tar.bz2"):
-        return "pax", "bzip2"
-    elif ext.endswith(".tar.xz"):
-        return "pax", "xz"
-    elif ext.endswith(".zip"):
-        return "zip", None
-    elif ext.endswith(".7z"):
-        return "7zip", None
-    else:
-        return "zip", None
+def _make_7z(dst7z: str, srcdir: str) -> None:
+    """
+    a       add files to archive
+    -t7z    set archive type to 7z
+    -mx0    no compression (store only)
+    -r      recurse subdirectories
+    -scsUTF-8  set charset for list files to UTF-8
+    -bd     disable progress indicator
+    -y      assume Yes on all queries
+    """
+    if not os.path.isdir(srcdir):
+        raise NotADirectoryError(f"path is not a directory. {srcdir}")
 
+    srcdir, dst7z = os.path.abspath(srcdir), os.path.abspath(dst7z)
+    logger.info(f"Archive to 7z. {srcdir} -> {dst7z}")
+
+    cmd = ([require_7z(), "a", "-t7z", "-mx0", "-r", "-scsUTF-8", "-bd", "-y"] +
+           [dst7z, "*"])
+    run_subprocess(cmd, cwd=srcdir)
+
+
+def _add_to_7z(dst7z: str, srcfiles: list[str]) -> None:
+    """
+    Add files into 7z.
+    Will overwrite the file with the same name that already exists.
+    """
+    if not all(map(os.path.isfile, srcfiles)):
+        raise FileNotFoundError(f"paths are not all files. {srcfiles}")
+
+    srcfiles, dst7z = list(map(os.path.abspath, srcfiles)), os.path.abspath(dst7z)
+    logger.info(f"Add to 7z. {srcfiles} -> {dst7z}")
+
+    cmd = ([require_7z(), "a", "-t7z", "-mx0", "-scsUTF-8", "-bd", "-y"] +
+           [dst7z] + srcfiles)
+    run_subprocess(cmd)
+
+
+def _stat_7z(dst7z: str) -> dict[str, os.stat_result]:
+    """
+    l           list contents of archive
+    -slt        show technical information (one file per block)
+    -sccUTF-8   set charset for console input/output
+    """
+    dst7z = os.path.abspath(dst7z)
+    logger.info(f"Stat file from 7z. {dst7z}")
+
+    cmd = [require_7z(), "l", "-slt", "-sccUTF-8", dst7z]
+    process = run_subprocess(cmd, encoding="utf-8")
+
+    _dict = {}
+    for block in process.stdout.split("----------")[1].split("\n\n"):
+        fields = dict(l.split("=", maxsplit=1) for l in block.strip().split("\n") if l)
+        name = fields.get("Path ", "").strip()
+        size = fields.get("Size ", "").strip()
+
+        if name and size:
+            _dict[name] = os.stat_result((0,)*6 + (int(size),) + (0,)*3)
+
+    logger.debug(f"stats: {_dict}")
+    return _dict
+
+
+def _read_7z(dst7z: str, filename: str) -> bytes:
+    """
+    x -so   extract file to stdout
+    """
+    dst7z = os.path.abspath(dst7z)
+    logger.info(f"Read 7z's file. {dst7z} {filename}")
+
+    if not filename:
+        return b""
+
+    cmd = [require_7z(), "x", "-so", dst7z, filename]
+    process = run_subprocess(cmd)
+    return process.stdout
+
+
+# =============================================================================
+# unified archive API
+# =============================================================================
 
 def make_archive(dstarch: str, srcdir: str) -> None:
     if Path(dstarch).suffix.lower() == ".rar":
         return _make_rar(dstarch, srcdir)
-
-    libarchive = require_libarchive()
+    elif Path(dstarch).suffix.lower() == ".7z":
+        return _make_7z(dstarch, srcdir)
+    if Path(dstarch).suffix.lower() != ".zip":
+        raise ValueError(f"Unsupported archive format. {dstarch}")
 
     if not os.path.isdir(srcdir):
         raise NotADirectoryError(f"path is not a directory. {srcdir}")
 
     srcdir, dstarch = os.path.abspath(srcdir), os.path.abspath(dstarch)
-    logger.info(f"Archive directory. {srcdir} -> {dstarch}")
+    logger.info(f"Archive to zip. {srcdir} -> {dstarch}")
 
-    fmt, flt = _get_archive_format(dstarch)
-    with libarchive.file_writer(dstarch, fmt, flt) as aw:
-        aw.add_files(srcdir)
+    with zipfile.ZipFile(dstarch, "w", compression=zipfile.ZIP_STORED) as zf:
+        [zf.write(p, p.relative_to(srcdir)) for p in Path(srcdir).rglob("*")]
 
 
-def archive_add(dstarch: str, srcfiles: list[str]) -> None:
+def add_to_archive(dstarch: str, srcfiles: list[str]) -> None:
     if Path(dstarch).suffix.lower() == ".rar":
-        return _add_rar(dstarch, srcfiles)
-
-    # formats like .tar.gz or .7z require rewriting the whole file to add new data
-    libarchive = require_libarchive()
+        return _add_to_rar(dstarch, srcfiles)
+    elif Path(dstarch).suffix.lower() == ".7z":
+        return _add_to_7z(dstarch, srcfiles)
+    if Path(dstarch).suffix.lower() != ".zip":
+        raise ValueError(f"Unsupported archive format. {dstarch}")
 
     if not all(map(os.path.isfile, srcfiles)):
         raise FileNotFoundError(f"paths are not all files. {srcfiles}")
     
     srcfiles, dstarch = list(map(os.path.abspath, srcfiles)), os.path.abspath(dstarch)
-    logger.info(f"Add to archive. {srcfiles} -> {dstarch}")
+    logger.info(f"Add to zip. {srcfiles} -> {dstarch}")
 
-    fmt, flt = _get_archive_format(dstarch)
-
-    original_cwd = os.getcwd()
-    with tempfile.TemporaryDirectory() as tmpdir:
-        try:
-            os.chdir(tmpdir)
-            os.path.isfile(dstarch) and libarchive.extract_file(dstarch)
-            for src in srcfiles:
-                shutil.copy2(src, os.path.basename(src))
-            with libarchive.file_writer(dstarch, fmt, flt) as aw:
-                aw.add_files(*os.listdir("."))
-        finally:
-            os.chdir(original_cwd)
+    with zipfile.ZipFile(dstarch, "a", compression=zipfile.ZIP_STORED) as zf:
+        [zf.write(f, os.path.basename(f)) for f in srcfiles]
 
 
-def archive_list(dstarch: str) -> list[str]:
+def stat_archive(dstarch: str) -> dict[str, os.stat_result]:
     if Path(dstarch).suffix.lower() == ".rar":
-        return _rar_list(dstarch)
-
-    libarchive = require_libarchive()
+        return _stat_rar(dstarch)
+    elif Path(dstarch).suffix.lower() == ".7z":
+        return _stat_7z(dstarch)
+    if Path(dstarch).suffix.lower() != ".zip":
+        raise ValueError(f"Unsupported archive format. {dstarch}")
 
     dstarch = os.path.abspath(dstarch)
-    logger.info(f"List archive files. {dstarch}")
+    logger.info(f"Stat file from zip. {dstarch}")
 
-    with libarchive.file_reader(dstarch) as ar:
-        files = [entry.pathname for entry in ar]
+    stats = {}
+    with zipfile.ZipFile(dstarch, "r") as zf:
+        for info in zf.infolist():
+            stats[info.filename] = os.stat_result((0,) * 6 + (info.file_size,) + (0,) * 3)
 
-    logger.debug(f"files: {files}")
-    return files
+    logger.debug(f"stats: {stats}")
+    return stats
 
 
-def archive_read(dstarch: str, filename: str) -> bytes:
+def read_archive(dstarch: str, filename: str) -> bytes:
     """
     Read the file byte data from `dstarch`.
     Returns empty bytes when the `filename` does not exist.
     """
     if Path(dstarch).suffix.lower() == ".rar":
-        return _rar_read(dstarch, filename)
-
-    libarchive = require_libarchive()
+        return _read_rar(dstarch, filename)
+    elif Path(dstarch).suffix.lower() == ".7z":
+        return _read_7z(dstarch, filename)
+    if Path(dstarch).suffix.lower() != ".zip":
+        raise ValueError(f"Unsupported archive format. {dstarch}")
 
     dstarch = os.path.abspath(dstarch)
     logger.info(f"Read file from archive. {dstarch, filename}")
 
-    with libarchive.file_reader(dstarch) as ar:
-        for entry in ar:
-            if entry.pathname == filename:
-                return b"".join(entry.get_blocks())
+    if not filename:
+        return b""
 
-    logger.info(f"Read failed. {filename} not in {dstarch}")
-    return b""
-
-
-def archive_stats(dstarch: str) -> dict[str, os.stat_result]:
-    if Path(dstarch).suffix.lower() == ".rar":
-        return _rar_stats(dstarch)
-
-    libarchive = require_libarchive()
-
-    dstarch = os.path.abspath(dstarch)
-    logger.info(f"Stat file from archive. {dstarch}")
-
-    stats = {}
-    with libarchive.file_reader(dstarch) as ar:
-        for entry in ar:
-            stats[entry.pathname] = os.stat_result((
-                0, 0, 0, 0, 0, 0, entry.size, entry.mtime, entry.mtime, entry.ctime))
-
-    logger.debug(f"stats: {stats}")
-    return stats
+    with zipfile.ZipFile(dstarch, "r") as zf:
+        return zf.read(filename)
 
 
 # =============================================================================
@@ -470,7 +491,7 @@ def require_pg_ctl(ask_if_not_exist: bool = False) -> str:
 
     p = ""
     while not (p and os.path.isfile(p)):
-        p = c_ask(g_i18n.CLI_20261110_084434)
+        p = c_ask(g_i18n.CLI_20261110_084434).strip(" '\"")
     g_settings.pgctl_bin_path = p
     save_g_settings()
     return p
@@ -590,10 +611,10 @@ def open_in_explorer(path: str) -> None:
 # Extra
 # =============================================================================
 
-def calculate_rar_audio_md5(dstrar: str, filename: str) -> str:
+def calculate_archive_audio_md5(dstarch: str, filename: str) -> str:
     """
     Calculate the audio stream md5 in the compressed package.
     """
-    return calculate_audio_md5(archive_read(dstrar, filename))
+    return calculate_audio_md5(read_archive(dstarch, filename))
 
 

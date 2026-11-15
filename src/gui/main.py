@@ -60,6 +60,7 @@ if __name__ == "__main__":
         if process.returncode == 0:
             # health_check succeeded
             app_context.kanban = pickle.loads(Path("./tmp/kanban").read_bytes())
+            Path("./tmp/kanban").unlink()
         elif process.returncode == 999:
             # health_check failed, but program was running normally
             app_context.kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)

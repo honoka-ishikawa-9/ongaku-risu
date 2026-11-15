@@ -11,8 +11,7 @@ from src.core.i18n import g_i18n
 from src.core.kanban import Kanban, MetadataState, ResourceState
 from src.core.logger import logger
 from src.core.storage import AUDIO_EXTS
-from src.external import calculate_audio_md5, calculate_rar_audio_md5, require_libarchive, require_winrar, \
-    require_ffmpeg
+from src.external import calculate_audio_md5, calculate_archive_audio_md5, require_ffmpeg
 from src.operations.health_check import health_check
 from src.utils import write_audio_tags, read_audio_tags, read_audio_cover
 
@@ -21,8 +20,8 @@ OPERATION_TITLE = g_i18n.OP_20251204_194420
 
 cached_calculate_audio_md5 = lambda a: with_persistent_cache(calculate_audio_md5, os.path.normpath(a), 
                                                              extra_key=os.stat(a).st_mtime)
-cached_calculate_rar_audio_md5 = lambda dstrar, filename: with_persistent_cache(calculate_rar_audio_md5, os.path.normpath(dstrar), filename, 
-                                                                                extra_key=os.stat(dstrar).st_mtime)
+cached_calculate_arch_audio_md5 = lambda dstarch, filename: with_persistent_cache(calculate_archive_audio_md5, os.path.normpath(dstarch), filename, 
+                                                                                extra_key=os.stat(dstarch).st_mtime)
 
 _get_audio_cover_size = lambda audio: len(read_audio_cover(audio))
 _get_audio_cover_size.__name__ = "_get_audio_cover_size"
@@ -43,7 +42,7 @@ def _build_cache_audio(export_dir: Path, kanban: Kanban) -> None:
         for t, p in zip(ak.album.tracks, ak.track_paths):
             if t.mark != TrackMark.FAVOURITE:
                 continue
-            args = (cached_calculate_rar_audio_md5, *p) if p[0] == ak.album_archive else \
+            args = (cached_calculate_arch_audio_md5, *p) if p[0] == ak.album_archive else \
                 (cached_calculate_audio_md5, os.path.join(*p))
             params.append(args)
 
@@ -98,7 +97,7 @@ def _get_eported_map(export_dir: Path, kanban: Kanban) -> dict[tuple[int, int, i
                     continue
 
                 p = ak.track_paths[k]
-                md5 = cached_calculate_rar_audio_md5(*p) if p[0] == ak.album_archive else \
+                md5 = cached_calculate_arch_audio_md5(*p) if p[0] == ak.album_archive else \
                     cached_calculate_audio_md5(os.path.join(*p))
                 exported_map[(i, j, k)] = md52file.get(md5)
 
@@ -107,8 +106,6 @@ def _get_eported_map(export_dir: Path, kanban: Kanban) -> dict[tuple[int, int, i
 
 def export_favourites() -> None:
     require_ffmpeg(ask_if_not_exist=True)
-    require_winrar(ask_if_not_exist=True)
-    require_libarchive(ask_if_not_exist=True)
 
     export_dir = c_ask(g_i18n.OP_20251204_194421, return_type=Path)
 

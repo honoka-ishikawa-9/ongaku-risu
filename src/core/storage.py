@@ -17,8 +17,7 @@ from src.utils import legalize_filename, dump_toml
 AUDIO_EXTS = {".mp3", ".flac"}
 
 # accepted album archive file format
-# https://github.com/libarchive/libarchive/wiki/LibarchiveFormats
-ARCHIVE_EXTS = {".rar", ".tar", ".iso", ".zip", ".7z"}
+ARCHIVE_EXTS = {".rar", ".zip", ".7z"}
 
 # stemname format of album directory/archive path
 ALBUM_STEMNAME_FMT = "[{catalognumber}] [{date}] {album} [{trackcounts}]"

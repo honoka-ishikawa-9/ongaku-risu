@@ -40,8 +40,8 @@ class _Settings:
 
     ffmpeg_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
     pngquant_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
-    libarchive_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
     winrar_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
+    sevenz_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
     pgctl_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
 
     lastfm_api_key: str = field(default="", validator=validators.instance_of(str))
@@ -73,16 +73,6 @@ def _load_settings() -> _Settings:
         print(f"Failed to parse settings file. {e}")
         return _Settings()
 
-    if not settings.ffmpeg_bin_path:
-        settings.ffmpeg_bin_path = os.path.join(_BIN_DIRECTORY, "ffmpeg", "ffmpeg.exe")
-    if not settings.pngquant_bin_path:
-        settings.pngquant_bin_path = os.path.join(_BIN_DIRECTORY, "pngquant", "pngquant.exe")
-    if not settings.winrar_bin_path:
-        settings.winrar_bin_path = os.path.join(_BIN_DIRECTORY, "WinRAR", "RAR.exe")
-    if not settings.libarchive_bin_path:
-        settings.libarchive_bin_path = os.path.join(_BIN_DIRECTORY, "libarchive", "archive.dll")
-    if not settings.pgctl_bin_path:
-        settings.pgctl_bin_path = os.path.join(_BIN_DIRECTORY, "pgsql", "bin", "pg_ctl.exe")
     return settings
 
 

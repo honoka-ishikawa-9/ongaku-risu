@@ -248,6 +248,7 @@ class AlbumTableView(QTableView):
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
         self.addAction(g_i18n.UI_20260101_112228, self._action_locate_album)
         self.addAction(g_i18n.UI_20260101_112229, self._action_search_covers)
+        self.addAction(g_i18n.UI_20260101_115896, self._mark_album_listened)
         action = QAction(self)
         action.setSeparator(True)
         self.addAction(action)
@@ -379,3 +380,22 @@ class AlbumTableView(QTableView):
             webbrowser.open(url)
             url = f"https://covers.musichoarders.xyz/?sources={sources}&country={country}&album={album}"
             webbrowser.open(url)
+
+    def _mark_album_listened(self) -> None:
+        tk = app_context.pinned_tk
+        if not tk:
+            return
+
+        ps = self.get_selected_ps()
+        if not ps:
+            return
+
+        for p in ps:
+            ak = tk.album_kanbans[p]
+            for t in ak.album.tracks:
+                if t.mark == TrackMark.UNKNOWN:
+                    t.mark = TrackMark.LISTENED
+            ak.clear_cache()
+
+        self.viewport().update()
+

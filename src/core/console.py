@@ -87,7 +87,7 @@ def c_ask[T](prompt: str = "",
         elif val:
             try:
                 if return_type == Path:
-                    val = Path(val.strip().strip("'\""))
+                    val = Path(val.strip(" '\""))
                 else:
                     val = return_type(val)
                 if choices is None or val in choices:

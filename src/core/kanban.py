@@ -14,10 +14,9 @@ from src.core.basemodels import Album, TrackMark
 from src.core.cache import with_persistent_cache
 from src.core.storage import album_stemname, track_stemnames, dump_albums_to_toml, load_albums_from_toml, \
     COVER_FILENAME, ARCHIVE_EXTS
-from src.external import archive_list, archive_read, archive_stats
+from src.external import read_archive, stat_archive
 
-cached_arch_list = lambda dstrar: with_persistent_cache(archive_list, os.path.normpath(dstrar), extra_key=os.stat(dstrar).st_mtime)
-cached_arch_stats = lambda dstrar: with_persistent_cache(archive_stats, os.path.normpath(dstrar), extra_key=os.stat(dstrar).st_mtime)
+cached_arch_stats = lambda dstrar: with_persistent_cache(stat_archive, os.path.normpath(dstrar), extra_key=os.stat(dstrar).st_mtime)
 
 
 class ResourceState(IntEnum):
@@ -83,7 +82,7 @@ class AlbumKanban:
         """
         if Path(self.album_dir, COVER_FILENAME).is_file():
             return self.album_dir, COVER_FILENAME
-        if os.path.isfile(self.album_archive) and COVER_FILENAME in cached_arch_list(self.album_archive):
+        if os.path.isfile(self.album_archive) and COVER_FILENAME in cached_arch_stats(self.album_archive):
             return self.album_archive, COVER_FILENAME
         return self.album_dir, COVER_FILENAME
 
@@ -102,7 +101,7 @@ class AlbumKanban:
         stem2path = {n: (self.album_dir, f"{n}.placeholder") for n in stemnames}
 
         if os.path.isfile(self.album_archive):
-            stem2path.update({Path(n).stem: (self.album_archive, n) for n in cached_arch_list(self.album_archive)})
+            stem2path.update({Path(n).stem: (self.album_archive, n) for n in cached_arch_stats(self.album_archive)})
         if os.path.isdir(self.album_dir):
             stem2path.update({Path(n).stem: (self.album_dir, n) for n in os.listdir(self.album_dir)})
 
@@ -176,7 +175,7 @@ class AlbumKanban:
         :param p: `self.cover_path` or `self.track_path`
         """
         if p[0] == self.album_archive:
-            return archive_read(*p)
+            return read_archive(*p)
         path = Path(*p)
         return path.read_bytes() if path.is_file() else b""
 

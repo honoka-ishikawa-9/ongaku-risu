@@ -6,6 +6,7 @@ from typing import Literal
 
 from src.core.console import c_ask, with_track, console, create_progress
 from src.core.i18n import g_i18n
+from src.core.settings import g_settings, save_g_settings
 from src.core.logger import logger
 from src.core.storage import album_stemname, track_stemnames
 from src.operations.download_music.shiqianjiang_music_source import handle_get_music_url
@@ -106,6 +107,9 @@ def _process_one_song(source: Literal["tx", "wy", "kg"], song_info: str, quality
 def download_music():
     input_urls = c_ask(g_i18n.OP_20261102_202800, return_type=str, markup=True)
     save_dir = c_ask(g_i18n.OP_20261102_202801, default=Path("./tmp"), return_type=Path)
+    if not g_settings.shiqianjiang_api_key:
+        g_settings.shiqianjiang_api_key = c_ask(g_i18n.OP_20261102_202802)
+        save_g_settings()
 
     urls = list(map(str.strip, input_urls.split()))
     _funcs = [_download_qqmusic, _download_neteasecloudmusic]
