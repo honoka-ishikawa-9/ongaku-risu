@@ -6,18 +6,22 @@ and irrelevant to this project.
 
 import difflib
 import msvcrt
+import os
 import time
-from PIL import Image
+import hashlib
 from functools import wraps
 from io import BytesIO
+from pathlib import Path
+from threading import Lock
+from typing import Callable, Mapping, Any, Optional, Union
+
+import av
+from PIL import Image
 from mutagen.flac import FLAC, Picture
 from mutagen.id3 import ID3, APIC, PictureType
 from mutagen.mp3 import EasyMP3, MP3
-from pathlib import Path
 from rich.table import Table
 from rich.text import Text
-from threading import Lock
-from typing import Callable, Mapping, Any, Optional
 
 
 def retry(retries: int = 3, delay: int | float = 5) -> Callable:
@@ -294,5 +298,62 @@ def read_keyboard() -> bytes:
         return first + second
     else:
         return first
+
+
+def convert_audio_bytes_to_wav(audio_data: bytes, outfile: str = "") -> bytes:
+    """
+    :param outfile: output file
+    """
+    if not audio_data:
+        raise ValueError(f"Empty audio data.")
+
+    inp = BytesIO(audio_data)
+    out = BytesIO()
+
+    resampler = av.AudioResampler(format="s16", layout="stereo", rate=44100,)
+
+    with av.open(inp, mode="r") as input_container, av.open(out, mode="w", format="wav") as output_container:
+        output_stream = output_container.add_stream("pcm_s16le", rate=44100, layout="stereo")
+
+        for frame in input_container.decode(audio=0):
+            for resampled_frame in resampler.resample(frame):
+                for packet in output_stream.encode(resampled_frame):
+                    output_container.mux(packet)
+
+        for packet in output_stream.encode(None):
+            output_container.mux(packet)
+
+    wav_data = out.getvalue()
+
+    if outfile:
+        outfile = os.path.abspath(outfile)
+        Path(outfile).write_bytes(wav_data)
+
+    return wav_data
+
+
+def calculate_audio_md5(audio_input: Union[str, bytes]) -> str:
+    """
+    Do MD5 on PCM data decoded by audio.
+
+    :param audio_input: Audio file path of `str` type, or audio byte data of `bytes` type.
+    """
+    if not isinstance(audio_input, (str, bytes)):
+        raise TypeError(f"audio_input is not str or bytes. {type(audio_input)}")
+    if not audio_input:
+        raise ValueError(f"Empty audio_input.")
+
+    is_path = isinstance(audio_input, str)
+
+    md5 = hashlib.md5()
+
+    source = audio_input if is_path else BytesIO(audio_input)
+    with av.open(source, mode="r") as container:
+        for packet in container.demux(container.streams.audio[0]):
+            if packet.dts is None:
+                continue
+            md5.update(bytes(packet))
+
+    return md5.hexdigest()
 
 

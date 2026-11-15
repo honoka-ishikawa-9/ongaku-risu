@@ -11,6 +11,7 @@ from src.core.console import c_ask
 from src.core.i18n import g_i18n
 from src.core.logger import logger
 from src.core.settings import g_settings, save_g_settings
+from src.utils import calculate_audio_md5
 
 
 def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIPE, 
@@ -66,71 +67,6 @@ def run_subprocess(cmd: list[str], stdout=subprocess.PIPE, stderr=subprocess.PIP
 
     logger.info(f"Succeed to run cmd. {cmd}")
     return process
-
-
-# =============================================================================
-# FFMpeg
-# https://www.ffmpeg.org/documentation.html
-# =============================================================================
-
-def require_ffmpeg(ask_if_not_exist: bool = False) -> str:
-    """
-    :return p: binary filepath
-    :raise FileNotFoundError: if binary file not exist and not `ask_if_not_exist`
-    """
-    p = g_settings.ffmpeg_bin_path
-    if p and os.path.isfile(p):
-        return p
-
-    if not ask_if_not_exist:
-        raise FileNotFoundError("ffmpeg exe file not exist.")
-
-    p = ""
-    while not (p and os.path.isfile(p)):
-        p = c_ask(g_i18n.CLI_20261110_084430).strip(" '\"")
-    g_settings.ffmpeg_bin_path = p
-    save_g_settings()
-    return p
-
-
-def convert_audio_bytes_to_wav(audio_data: bytes, outfile: str = "") -> bytes:
-    """
-    :param outfile: output file
-    """
-    if not audio_data:
-        raise ValueError(f"Empty audio data.")
-
-    logger.info(f"Convert audio data to wav data. {len(audio_data)} bytes")
-
-    cmd = [require_ffmpeg(), "-i", "pipe:0", "-f", "wav", "-acodec", "pcm_s16le", "-ar", "44100", "-ac", "2", "-"]
-    process = run_subprocess(cmd, input=audio_data)
-
-    if outfile:
-        outfile = os.path.abspath(outfile)
-        Path(outfile).write_bytes(process.stdout)
-
-    return process.stdout
-
-
-def calculate_audio_md5(audio_input: Union[str, bytes]) -> str:
-    """
-    :param audio_input: Audio file path of `str` type, or audio byte data of `bytes` type.
-    """
-    if not isinstance(audio_input, (str, bytes)):
-        raise TypeError(f"audio_input is not str or bytes. {type(audio_input)}")
-    if not audio_input:
-        raise ValueError(f"Empty audio_input.")
-
-    is_path = isinstance(audio_input, str)
-    logger.info(f"Calculate audio md5. {audio_input if is_path else ''}")
-    if is_path:
-        audio_input = os.path.abspath(audio_input)
-        cmd = [require_ffmpeg(), "-i", audio_input, "-map", "0:a", "-c", "copy", "-f", "md5", "-"]
-        process = run_subprocess(cmd)
-    else:
-        cmd = [require_ffmpeg(), "-i", "pipe:0", "-map", "0:a", "-c", "copy", "-f", "md5", "-"]
-        process = run_subprocess(cmd, input=audio_input)
-    return process.stdout.decode("utf-8")
 
 
 # =============================================================================

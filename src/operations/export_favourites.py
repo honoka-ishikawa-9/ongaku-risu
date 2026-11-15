@@ -11,9 +11,9 @@ from src.core.i18n import g_i18n
 from src.core.kanban import Kanban, MetadataState, ResourceState
 from src.core.logger import logger
 from src.core.storage import AUDIO_EXTS
-from src.external import calculate_audio_md5, calculate_archive_audio_md5, require_ffmpeg
+from src.external import calculate_archive_audio_md5
 from src.operations.health_check import health_check
-from src.utils import write_audio_tags, read_audio_tags, read_audio_cover
+from src.utils import write_audio_tags, read_audio_tags, read_audio_cover, calculate_audio_md5
 
 OPERATION_TITLE = g_i18n.OP_20251204_194420
 
@@ -105,8 +105,6 @@ def _get_eported_map(export_dir: Path, kanban: Kanban) -> dict[tuple[int, int, i
 
 
 def export_favourites() -> None:
-    require_ffmpeg(ask_if_not_exist=True)
-
     export_dir = c_ask(g_i18n.OP_20251204_194421, return_type=Path)
 
     check_result, kanban = health_check()

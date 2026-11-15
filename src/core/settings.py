@@ -38,7 +38,6 @@ class _Settings:
 
     log_level: int = field(default=logging.INFO, validator=validators.in_(_LOG_LEVELS))
 
-    ffmpeg_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
     pngquant_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
     winrar_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
     sevenz_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
@@ -72,6 +71,9 @@ def _load_settings() -> _Settings:
     except Exception as e:
         print(f"Failed to parse settings file. {e}")
         return _Settings()
+
+    if not settings.pngquant_bin_path:
+        settings.pngquant_bin_path = os.path.join(_BIN_DIRECTORY, "pngquant.exe")
 
     return settings
 

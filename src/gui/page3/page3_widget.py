@@ -7,7 +7,7 @@ from typing import Literal, Optional
 from src.core.basemodels import TrackMark
 from src.core.i18n import g_i18n
 from src.core.kanban import ResourceState
-from src.external import convert_audio_bytes_to_wav
+from src.utils import convert_audio_bytes_to_wav
 from src.gui.app_context import app_context
 from src.gui.helpers import with_busy_cursor
 from src.gui.page3.music_player_bar import MusicPlayerBar
