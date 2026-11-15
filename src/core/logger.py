@@ -3,6 +3,7 @@ import logging
 import os
 import shutil
 import time
+import uuid
 from datetime import datetime
 from functools import wraps
 from logging.handlers import RotatingFileHandler
@@ -23,16 +24,20 @@ class _CompressedRotatingFileHandler(RotatingFileHandler):
 
         base_file = Path(self.baseFilename)
         timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        rotated_file = base_file.with_name(f"{base_file.stem}-{timestamp}{base_file.suffix}")
+        rotated_file = base_file.with_stem(f"{base_file.stem}-{uuid.uuid4().hex[:8]}")
 
-        base_file.rename(rotated_file)
-        with rotated_file.open("rb") as f_in:
-            with gzip.open(str(rotated_file) + ".gz", "wb") as f_out:
-                shutil.copyfileobj(f_in, f_out)
-        rotated_file.unlink()
-
-        self.mode = "a"
-        self.stream = self._open()
+        try:
+            base_file.rename(rotated_file)
+        except Exception:
+            pass
+        else:
+            with rotated_file.open("rb") as f_in:
+                with gzip.open(str(base_file.with_stem(f"{base_file.stem}-{timestamp}")) + ".gz", "wb") as f_out:
+                    shutil.copyfileobj(f_in, f_out)
+            rotated_file.unlink()
+        finally:
+            self.mode = "a"
+            self.stream = self._open()
 
 
 class _CustomLogger:

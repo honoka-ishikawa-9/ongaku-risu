@@ -247,7 +247,6 @@ def get_text_diff_table(text1: str, text2: str,
     :param header1: text1 title
     :param header2: text2 title
     """
-    # 创建并排表格
     table = Table(show_header=bool(header1 or header2), title=title)
     table.add_column(Text.from_markup(header1, justify="center") if header1 else "", ratio=1, overflow="fold")
     table.add_column(Text.from_markup(header2, justify="center") if header2 else "", ratio=1, overflow="fold")
@@ -256,7 +255,6 @@ def get_text_diff_table(text1: str, text2: str,
     lines2 = text2.splitlines()
     max_lines = max(len(lines1), len(lines2))
 
-    # 按行进行遍历，计算行内的字符级差异
     for i in range(max_lines):
         l1 = lines1[i] if i < len(lines1) else ""
         l2 = lines2[i] if i < len(lines2) else ""
@@ -264,25 +262,19 @@ def get_text_diff_table(text1: str, text2: str,
         t1_rich = Text()
         t2_rich = Text()
 
-        # 使用 SequenceMatcher 获取字符级操作码
         matcher = difflib.SequenceMatcher(None, l1, l2)
         for tag, i1, i2, j1, j2 in matcher.get_opcodes():
             if tag == 'equal':
-                # 相同字符，暗色显示
                 t1_rich.append(l1[i1:i2], style="dim")
                 t2_rich.append(l2[j1:j2], style="dim")
             elif tag == 'replace':
-                # 替换字符，两边都高亮
                 t1_rich.append(l1[i1:i2], style="black on red")
                 t2_rich.append(l2[j1:j2], style="black on green")
             elif tag == 'delete':
-                # 删除字符，只在左侧高亮
                 t1_rich.append(l1[i1:i2], style="black on red")
             elif tag == 'insert':
-                # 新增字符，只在右侧高亮
                 t2_rich.append(l2[j1:j2], style="black on green")
 
-        # 将左右两列加入表格
         table.add_row(t1_rich, t2_rich)
 
     return table

@@ -1,11 +1,10 @@
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 import zipfile
-from typing import Union, Optional
+from typing import Optional
 
 from src.core.console import c_ask
 from src.core.i18n import g_i18n
