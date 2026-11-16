@@ -1,17 +1,29 @@
 import filecmp
 import json
+import os
 import mmh3
+import sys
 import shutil
 import time
 from datetime import datetime
 from pathlib import Path
+
+executable = Path(sys.argv[0])
+
+# change the current working directory
+# and append path for import
+if executable.suffix == ".py":
+    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
+    os.chdir(Path(__file__).parent.parent.parent)
+else:
+    os.chdir(executable.parent)
 
 from src.core.console import c_print, c_ask, with_track
 from src.core.i18n import g_i18n
 
 OPERATION_TITLE = g_i18n.OP_20251204_195220
 
-_FS_INFO_FILE = "hash2filename.json"
+_FS_INFO_FILE = "filename.json"
 
 
 def _murmur_base85(data: str) -> str:
@@ -83,7 +95,7 @@ def _get_dirty_files(src: Path, dst: Path, use_hash: bool = False) -> list[Path]
     return list(dirties)
 
 
-def _hardlink_copy(src: Path, dst: Path, use_hash: bool = False) -> tuple[int, int]:
+def _hardlink_copy_dir(src: Path, dst: Path, use_hash: bool = False) -> tuple[int, int]:
     """
     硬链接克隆。
 
@@ -168,9 +180,10 @@ def hardlink_copy():
 
     st = time.time()
 
-    c1, c2 = _hardlink_copy(src, dst, use_hash)
+    c1, c2 = _hardlink_copy_dir(src, dst, use_hash)
 
     c_print(g_i18n.OP_20251204_195225.format(c1, c2, time.time()-st))
 
 
-
+if __name__ == "__main__":
+    hardlink_copy()

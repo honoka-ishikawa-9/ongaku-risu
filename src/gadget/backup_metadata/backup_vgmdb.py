@@ -1,9 +1,9 @@
 import itertools
 from concurrent.futures import ThreadPoolExecutor
 
-from operations.backup_metadata.raw_database import RawDatabase
-from operations.scrape_metadata.album_database import AlbumDatabase
-from operations.scrape_metadata.scrape_metadata import VGMDB_PORT, ALBUM_DB_PGDATA
+from gadget.backup_metadata.raw_database import RawDatabase
+from src.baker.scrape_metadata.album_database import AlbumDatabase
+from src.baker.scrape_metadata.scrape_metadata import VGMDB_PORT, ALBUM_DB_PGDATA
 from scrapers import VGMdbScraper
 from src.core.console import with_track, c_ask
 

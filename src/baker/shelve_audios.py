@@ -9,7 +9,7 @@ from src.core.i18n import g_i18n
 from src.core.kanban import ThemeKanban, AlbumKanban, ResourceState
 from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.storage import AUDIO_EXTS
-from src.operations._common import guess_album, guess_track, interactively_match_albums
+from src.baker._common import guess_album, guess_track, interactively_match_albums
 
 OPERATION_TITLE = g_i18n.OP_20251204_190036
 
@@ -61,10 +61,10 @@ def shelve_audios() -> None:
 
     # mock 
     # cache analyze_track
-    import src.operations._common
+    import baker._common
     cached_analyze_track = functools.cache(guess_track)
-    origin_analyze_track = src.operations._common.guess_track
-    src.operations._common.guess_track = cached_analyze_track
+    origin_analyze_track = baker._common.guess_track
+    baker._common.guess_track = cached_analyze_track
 
     # a directory with audio files is considered an album directory
     audio_dirs = [d for d in audio_parent_dir.rglob("*")
@@ -98,7 +98,7 @@ def shelve_audios() -> None:
     if c_ask(g_i18n.OP_20260410_101600, choices=["Y", "N"], default="Y") == "Y":
         _clean_no_audio_dir(audio_parent_dir)
 
-    src.operations._common.guess_track = origin_analyze_track
+    baker._common.guess_track = origin_analyze_track
 
     c_print(g_i18n.OP_20251204_190045)
 

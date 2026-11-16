@@ -12,7 +12,7 @@ from src.core.kanban import Kanban, MetadataState, ResourceState
 from src.core.logger import logger
 from src.core.storage import AUDIO_EXTS
 from src.external import calculate_archive_audio_md5
-from src.operations.health_check import health_check
+from src.baker.health_check import health_check
 from src.utils import write_audio_tags, read_audio_tags, read_audio_cover, calculate_audio_md5
 
 OPERATION_TITLE = g_i18n.OP_20251204_194420

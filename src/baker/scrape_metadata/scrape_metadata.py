@@ -9,8 +9,8 @@ from src.core.i18n import g_i18n
 from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
 from src.external import is_pgdata_inited, require_initdb, require_pg_ctl
-from src.operations._common import interactively_match_albums
-from src.operations.scrape_metadata.album_database import AlbumDatabase
+from src.baker._common import interactively_match_albums
+from src.baker.scrape_metadata.album_database import AlbumDatabase
 from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
                           QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
 

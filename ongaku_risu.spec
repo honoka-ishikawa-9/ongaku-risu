@@ -34,7 +34,7 @@ exe_kanban = EXE(
 
 # baker
 a_baker = Analysis(
-    ['./src/baker.py'],
+    ['./src/baker/main.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -66,10 +66,43 @@ exe_baker = EXE(
     icon=['./assets/breadmaker.png'],
 )
 
+# health_check
+a_health_check = Analysis(
+    ['./src/baker/health_check.py'],
+    pathex=[],
+    binaries=[],
+    datas=[],
+    hiddenimports=[],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    noarchive=False,
+    optimize=0,
+)
+pyz_health_check = PYZ(a_health_check.pure)
+exe_health_check = EXE(
+    pyz_health_check,
+    a_health_check.scripts,
+    [],
+    exclude_binaries=True,
+    name='health_check',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    console=True,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon=['./assets/terminal.png'],
+)
 
 # hardlink_copy
 a_hardlink_copy = Analysis(
-    ['./src/operations/hardlink_copy.py'],
+    ['./src/gadget/hardlink_copy.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -104,7 +137,7 @@ exe_hardlink_copy = EXE(
 
 # recode_text
 a_recode_text = Analysis(
-    ['./src/operations/recode_text.py'],
+    ['./src/gadget/recode_text.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -137,9 +170,9 @@ exe_recode_text = EXE(
 )
 
 
-# download_music
-a_download_music = Analysis(
-    ['./src/operations/download_music/download_music.py'],
+# download_qqmusic
+a_download_qqmusic = Analysis(
+    ['./src/gadget/download_qqmusic/download_qqmusic.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -151,48 +184,13 @@ a_download_music = Analysis(
     noarchive=False,
     optimize=0,
 )
-pyz_download_music = PYZ(a_download_music.pure)
-exe_download_music = EXE(
-    pyz_download_music,
-    a_download_music.scripts,
+pyz_download_qqmusic = PYZ(a_download_qqmusic.pure)
+exe_download_qqmusic = EXE(
+    pyz_download_qqmusic,
+    a_download_qqmusic.scripts,
     [],
     exclude_binaries=True,
-    name='download_music',
-    debug=False,
-    bootloader_ignore_signals=False,
-    strip=False,
-    upx=True,
-    console=True,
-    disable_windowed_traceback=False,
-    argv_emulation=False,
-    target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
-    icon=['./assets/terminal.png'],
-)
-
-
-# health_check
-a_health_check = Analysis(
-    ['./src/operations/health_check.py'],
-    pathex=[],
-    binaries=[],
-    datas=[],
-    hiddenimports=[],
-    hookspath=[],
-    hooksconfig={},
-    runtime_hooks=[],
-    excludes=[],
-    noarchive=False,
-    optimize=0,
-)
-pyz_health_check = PYZ(a_health_check.pure)
-exe_health_check = EXE(
-    pyz_health_check,
-    a_health_check.scripts,
-    [],
-    exclude_binaries=True,
-    name='health_check',
+    name='download_qqmusic',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -225,9 +223,9 @@ coll = COLLECT(
     a_recode_text.binaries,
     a_recode_text.datas,
 
-    exe_download_music,
-    a_download_music.binaries,
-    a_download_music.datas,
+    exe_download_qqmusic,
+    a_download_qqmusic.binaries,
+    a_download_qqmusic.datas,
 
     exe_health_check,
     a_health_check.binaries,

@@ -8,7 +8,7 @@ from src.core.basemodels import Album
 from src.core.console import c_print, c_ask
 from src.core.i18n import g_i18n
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
-from src.operations._common import interactively_match_albums
+from src.baker._common import interactively_match_albums
 
 OPERATION_TITLE = g_i18n.UI_20260409_140000
 

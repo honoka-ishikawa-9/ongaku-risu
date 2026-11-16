@@ -4,8 +4,8 @@ import subprocess
 from pathlib import Path
 from typing import Generator
 
-from operations.scrape_metadata.album_database import AlbumDatabase
-from operations.scrape_metadata.scrape_metadata import MUSICBRAINZ_PORT, ALBUM_DB_PGDATA
+from src.baker.scrape_metadata.album_database import AlbumDatabase
+from src.baker.scrape_metadata.scrape_metadata import MUSICBRAINZ_PORT, ALBUM_DB_PGDATA
 from src.core.basemodels import Album
 from src.core.cache import with_persistent_cache
 from src.core.console import c_ask, create_progress

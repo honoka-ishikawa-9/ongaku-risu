@@ -1,15 +1,27 @@
+import os
+import sys
 import requests
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from pathlib import Path
 from typing import Literal
 
+executable = Path(sys.argv[0])
+
+# change the current working directory
+# and append path for import
+if executable.suffix == ".py":
+    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
+    os.chdir(Path(__file__).parent.parent.parent)
+else:
+    os.chdir(executable.parent)
+
 from src.core.console import c_ask, with_track, console, create_progress
 from src.core.i18n import g_i18n
 from src.core.settings import g_settings, save_g_settings
 from src.core.logger import logger
 from src.core.storage import album_stemname, track_stemnames
-from src.operations.download_music.shiqianjiang_music_source import handle_get_music_url
+from src.gadget.download_qqmusic.shiqianjiang_music_source import handle_get_music_url
 from src.scrapers import QQMusicScraper, NeteaseCloudMusicScraper
 
 OPERATION_TITLE = g_i18n.OP_20260307_107005
@@ -117,4 +129,5 @@ def download_music():
 
 
 
-
+if __name__ == "__main__":
+    download_music()
