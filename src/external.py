@@ -184,7 +184,7 @@ def _stat_rar(dstrar: str) -> dict[str, os.stat_result]:
     _dict = {}
     for block in process.stdout.split("\n\n"):
         lines = block.strip().split("\n")
-        if len(lines) < 12:
+        if len(lines) < 9:
             continue
         name = lines[0].split(": ", maxsplit=1)[-1]
         size = lines[2].split(": ", maxsplit=1)[-1]

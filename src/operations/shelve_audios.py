@@ -14,7 +14,7 @@ from src.operations._common import guess_album, guess_track, interactively_match
 OPERATION_TITLE = g_i18n.OP_20251204_190036
 
 
-def _process_one_audio(src_audio: Path, ak: AlbumKanban, i: int, replace_same: bool) -> None:
+def _shelve_one_audio(src_audio: Path, ak: AlbumKanban, i: int, replace_same: bool) -> None:
     os.makedirs(ak.album_dir, exist_ok=True)
 
     if src_audio.suffix.lower() == ".mp3" and ak.track_resource_states[i] == ResourceState.LOSSLESS:
@@ -92,7 +92,7 @@ def shelve_audios() -> None:
             track2audio = {guess_track(f): f for f in audio_dir.glob("*") if f.suffix.lower() in AUDIO_EXTS}
 
             for i in range(len(album.tracks)):
-                _process_one_audio(track2audio[audio_album.tracks[i]], ak, i, replace_same)
+                _shelve_one_audio(track2audio[audio_album.tracks[i]], ak, i, replace_same)
                 progress.advance(task_id)
 
     if c_ask(g_i18n.OP_20260410_101600, choices=["Y", "N"], default="Y") == "Y":
