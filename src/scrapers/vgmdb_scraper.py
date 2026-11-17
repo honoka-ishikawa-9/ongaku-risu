@@ -1,7 +1,9 @@
 import itertools
 import json
 import re
+
 from lxml import etree
+import uncurl
 
 from src.core.basemodels import Album, Disc, Track
 from src.core.exception import OngakuException
@@ -19,10 +21,13 @@ class VGMdbScraper(_Scraper):
     ARTIST_PAGE_URL = f"{ROOT_URL}/artist/{{}}"
     ALBUM_PAGE_URL = f"{ROOT_URL}/album/{{}}"
 
-    def __init__(self, curl_json: str) -> None:
+    def __init__(self, curl_command: str) -> None:
+        """
+        :param curl_command: single line curl (bash) command
+        """
         super().__init__()
-        curl = json.loads(curl_json)
-        self.headers, self.cookies = curl["headers"], curl["cookies"]
+        context = uncurl.parse_context(curl_command)
+        self.headers, self.cookies = context.headers, context.cookies
         self.headers.pop("cookie", None)
 
     def _get_page_content(self, url: str) -> str:

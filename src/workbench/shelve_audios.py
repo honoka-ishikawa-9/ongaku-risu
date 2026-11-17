@@ -9,7 +9,7 @@ from src.core.i18n import g_i18n
 from src.core.kanban import ThemeKanban, AlbumKanban, ResourceState
 from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.storage import AUDIO_EXTS
-from src.baker._common import guess_album, guess_track, interactively_match_albums
+from src.workbench._common import guess_album, guess_track, interactively_match_albums
 
 OPERATION_TITLE = g_i18n.OP_20251204_190036
 
@@ -27,6 +27,11 @@ def _shelve_one_audio(src_audio: Path, ak: AlbumKanban, i: int, replace_same: bo
         return
 
     dst = Path(*ak.track_paths[i])
+
+    # when re-shelve_audios
+    if src_audio.absolute() == dst.absolute():
+        return
+
     dst.is_file() and dst.unlink()
 
     shutil.move(src_audio, dst.with_suffix(src_audio.suffix))
@@ -40,7 +45,7 @@ def _clean_no_audio_dir(parent_dir: Path) -> None:
 
 
 def shelve_audios() -> None:
-    if (not g_settings.metadata_directory or not g_settings.resource_directory 
+    if (not g_settings.metadata_directory or not g_settings.resource_directory
         or not os.path.isdir(g_settings.metadata_directory)):
         c_print(g_i18n.OP_20251204_190999.format(SETTINGS_FILE.absolute()))
         return
@@ -61,10 +66,10 @@ def shelve_audios() -> None:
 
     # mock 
     # cache analyze_track
-    import baker._common
+    import workbench._common
     cached_analyze_track = functools.cache(guess_track)
-    origin_analyze_track = baker._common.guess_track
-    baker._common.guess_track = cached_analyze_track
+    origin_analyze_track = workbench._common.guess_track
+    workbench._common.guess_track = cached_analyze_track
 
     # a directory with audio files is considered an album directory
     audio_dirs = [d for d in audio_parent_dir.rglob("*")
@@ -98,7 +103,7 @@ def shelve_audios() -> None:
     if c_ask(g_i18n.OP_20260410_101600, choices=["Y", "N"], default="Y") == "Y":
         _clean_no_audio_dir(audio_parent_dir)
 
-    baker._common.guess_track = origin_analyze_track
+    workbench._common.guess_track = origin_analyze_track
 
     c_print(g_i18n.OP_20251204_190045)
 

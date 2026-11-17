@@ -21,7 +21,7 @@ from src.gui.page2.album_table_view import AlbumTableView
 from src.gui.page2.cover_label import CoverLabel
 from src.gui.page2.link_combo_box import LinkComboBox
 from src.gui.page2.track_table_view import TrackTableView
-from src.baker._common import guess_track
+from src.workbench._common import guess_track
 from src.utils import convert_to_png, PILLOW_IMG_EXTS
 
 

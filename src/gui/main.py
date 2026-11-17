@@ -25,7 +25,7 @@ from src.gui.main_window import MainWindow
 from src.gui.color_theme import current_theme
 from src.gui.app_context import app_context
 from src.gui.settings_window import SettingsWindow
-from src.baker.health_check import health_check
+from src.workbench.health_check import health_check
 
 
 if __name__ == "__main__":

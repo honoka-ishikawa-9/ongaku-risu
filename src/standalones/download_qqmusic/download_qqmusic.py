@@ -21,7 +21,7 @@ from src.core.i18n import g_i18n
 from src.core.settings import g_settings, save_g_settings
 from src.core.logger import logger
 from src.core.storage import album_stemname, track_stemnames
-from src.gadget.download_qqmusic.shiqianjiang_music_source import handle_get_music_url
+from src.standalones.download_qqmusic.shiqianjiang_music_source import handle_get_music_url
 from src.scrapers import QQMusicScraper, NeteaseCloudMusicScraper
 
 OPERATION_TITLE = g_i18n.OP_20260307_107005

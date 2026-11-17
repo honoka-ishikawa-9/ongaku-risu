@@ -8,8 +8,8 @@ executable = Path(sys.argv[0])
 # change the current working directory
 # and append path for import
 if executable.suffix == ".py":
-    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent)
-    os.chdir(Path(__file__).parent.parent)
+    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
+    os.chdir(Path(__file__).parent.parent.parent)
 else:
     os.chdir(executable.parent)
 
@@ -18,19 +18,19 @@ from src.core.logger import logger
 
 title2operation = {}
 
-from src.baker.scrape_metadata.scrape_metadata import OPERATION_TITLE, scrape_metadata
+from src.workbench.scrape_metadata.scrape_metadata import OPERATION_TITLE, scrape_metadata
 title2operation[OPERATION_TITLE] = scrape_metadata
 
-from src.baker.merge_albums import OPERATION_TITLE, merge_albums
+from src.workbench.merge_albums import OPERATION_TITLE, merge_albums
 title2operation[OPERATION_TITLE] = merge_albums
 
-from src.baker.shelve_audios import OPERATION_TITLE, shelve_audios
+from src.workbench.shelve_audios import OPERATION_TITLE, shelve_audios
 title2operation[OPERATION_TITLE] = shelve_audios
 
-from src.baker.export_favourites import OPERATION_TITLE, export_favourites
+from src.workbench.export_favourites import OPERATION_TITLE, export_favourites
 title2operation[OPERATION_TITLE] = export_favourites
 
-from src.baker.archive_albums import OPERATION_TITLE, archive_albums
+from src.workbench.archive_albums import OPERATION_TITLE, archive_albums
 title2operation[OPERATION_TITLE] = archive_albums
 
 

@@ -1,9 +1,9 @@
 import itertools
 from concurrent.futures import ThreadPoolExecutor
 
-from gadget.backup_metadata.raw_database import RawDatabase
-from src.baker.scrape_metadata.album_database import AlbumDatabase
-from src.baker.scrape_metadata.scrape_metadata import DOUJINMUSICINFO_PORT, ALBUM_DB_PGDATA
+from standalones.backup_metadata.raw_database import RawDatabase
+from src.workbench.scrape_metadata.album_database import AlbumDatabase
+from src.workbench.scrape_metadata.scrape_metadata import DOUJINMUSICINFO_PORT, ALBUM_DB_PGDATA
 from scrapers import DojinMusicInfoScraper
 from src.core.console import with_track, c_ask
 

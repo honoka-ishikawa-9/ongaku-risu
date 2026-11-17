@@ -23,7 +23,7 @@ from src.core.i18n import g_i18n
 
 OPERATION_TITLE = g_i18n.OP_20251204_195220
 
-_FS_INFO_FILE = "filename.json"
+_FILENAME_INFO_FILE = "filename.json"
 
 
 def _murmur_base85(data: str) -> str:
@@ -89,7 +89,7 @@ def _get_dirty_files(src: Path, dst: Path, use_hash: bool = False) -> list[Path]
             dirties.remove(d)
 
     # 忽略映射文件
-    hash_map_file = dst / _FS_INFO_FILE
+    hash_map_file = dst / _FILENAME_INFO_FILE
     dirties.discard(hash_map_file)
 
     return list(dirties)
@@ -135,7 +135,7 @@ def _hardlink_copy_dir(src: Path, dst: Path, use_hash: bool = False) -> tuple[in
     # 写映射文件
     if use_hash:
         _map = {str(d.relative_to(dst)): str(s.relative_to(src)) for d, s in zip(d_paths, s_paths)}
-        Path(dst, _FS_INFO_FILE).write_text(json.dumps(_map, ensure_ascii=False, indent=4), encoding="utf-8")
+        Path(dst, _FILENAME_INFO_FILE).write_text(json.dumps(_map, ensure_ascii=False, indent=4), encoding="utf-8")
 
     return file_count, dir_count
 

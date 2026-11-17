@@ -32,9 +32,9 @@ exe_kanban = EXE(
     icon=['./assets/icon.png'],
 )
 
-# baker
-a_baker = Analysis(
-    ['./src/baker/main.py'],
+# workbench
+a_workbench = Analysis(
+    ['./src/workbench/main.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -46,13 +46,13 @@ a_baker = Analysis(
     noarchive=False,
     optimize=0,
 )
-pyz_baker = PYZ(a_baker.pure)
-exe_baker = EXE(
-    pyz_baker,
-    a_baker.scripts,
+pyz_workbench = PYZ(a_workbench.pure)
+exe_workbench = EXE(
+    pyz_workbench,
+    a_workbench.scripts,
     [],
     exclude_binaries=True,
-    name='baker',
+    name='workbench',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -63,12 +63,12 @@ exe_baker = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['./assets/breadmaker.png'],
+    icon=['./assets/workbench.png'],
 )
 
 # health_check
 a_health_check = Analysis(
-    ['./src/baker/health_check.py'],
+    ['./src/workbench/health_check.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -102,7 +102,7 @@ exe_health_check = EXE(
 
 # hardlink_copy
 a_hardlink_copy = Analysis(
-    ['./src/gadget/hardlink_copy.py'],
+    ['./src/standalones/hardlink_copy.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -137,7 +137,7 @@ exe_hardlink_copy = EXE(
 
 # recode_text
 a_recode_text = Analysis(
-    ['./src/gadget/recode_text.py'],
+    ['./src/standalones/recode_text.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -172,7 +172,7 @@ exe_recode_text = EXE(
 
 # download_qqmusic
 a_download_qqmusic = Analysis(
-    ['./src/gadget/download_qqmusic/download_qqmusic.py'],
+    ['./src/standalones/download_qqmusic/download_qqmusic.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -211,9 +211,9 @@ coll = COLLECT(
     a_kanban.binaries,
     a_kanban.datas,
 
-    exe_baker,
-    a_baker.binaries,
-    a_baker.datas,
+    exe_workbench,
+    a_workbench.binaries,
+    a_workbench.datas,
 
     exe_hardlink_copy,
     a_hardlink_copy.binaries,

@@ -2,6 +2,8 @@ import itertools
 from datetime import datetime
 from pathlib import Path
 
+import pyperclip
+
 from src.core.basemodel_similarity import date_str_to_int, extract_track_titles
 from src.core.basemodels import Album
 from src.core.console import c_print, c_ask, with_track
@@ -9,8 +11,8 @@ from src.core.i18n import g_i18n
 from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
 from src.external import is_pgdata_inited, require_initdb, require_pg_ctl
-from src.baker._common import interactively_match_albums
-from src.baker.scrape_metadata.album_database import AlbumDatabase
+from src.workbench._common import interactively_match_albums
+from src.workbench.scrape_metadata.album_database import AlbumDatabase
 from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
                           QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
 
@@ -27,8 +29,9 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
     if not urls:
         return []
 
-    curl_json = c_ask("Please input one line curl json")
-    scraper = VGMdbScraper(curl_json)
+    _ = c_ask(g_i18n.OP_20260811_083100, default="OK")
+
+    scraper = VGMdbScraper(pyperclip.paste().replace("\\", "").replace("\n", " "))
 
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
@@ -144,8 +147,9 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
     if not urls:
         return []
 
-    curl_json = c_ask("Please input one line curl json")
-    scraper = DojinMusicInfoScraper(curl_json)
+    _ = c_ask(g_i18n.OP_20260811_083100, default="OK")
+
+    scraper = DojinMusicInfoScraper(pyperclip.paste().replace("\\", "").replace("\n", " "))
 
     cd_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
@@ -348,7 +352,7 @@ def scrape_metadata():
     c_print(g_i18n.OP_20260307_103504.format(len(new_albums)))
 
     from_vgmdbs = [a for a in new_albums if a.links[0].startswith(VGMdbScraper.ROOT_URL)]
-    if from_vgmdbs and c_ask(g_i18n.OP_20260307_103506.format(len(from_vgmdbs)), choices=["Y", "N"], default="Y"):
+    if from_vgmdbs and c_ask(g_i18n.OP_20260307_103506.format(len(from_vgmdbs)), choices=["Y", "N"], default="Y") == "Y":
         _patch_vgmdb_albums(from_vgmdbs)
 
     dump_albums_to_toml(existing_albums + new_albums, metadata_file)
