@@ -23,6 +23,7 @@ from src.core.settings import g_settings
 from src.core.storage import MAX_COVER_FILESIZE, ARCHIVE_EXTS
 from src.external import compress_png_file, read_archive, add_to_archive, require_7z, require_winrar, require_pngquant
 from src.utils import read_keyboard
+from src.core.logger import init_logger
 
 
 def _build_archive_cache() -> None:
@@ -171,6 +172,8 @@ def health_check() -> tuple[bool, Kanban]:
 
 
 if __name__ == "__main__":
+    init_logger("health_check", g_settings.log_level)
+
     result, kanban = health_check()
     if result:
         Path("./tmp/kanban").write_bytes(pickle.dumps(kanban))

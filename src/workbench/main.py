@@ -14,7 +14,8 @@ else:
     os.chdir(executable.parent)
 
 from src.core.console import c_ask, c_print, console, UserInputInterrupt
-from src.core.logger import logger
+from src.core.logger import init_logger, logger
+from src.core.settings import g_settings
 
 title2operation = {}
 
@@ -35,6 +36,7 @@ title2operation[OPERATION_TITLE] = archive_albums
 
 
 if __name__ == "__main__":
+    init_logger("workbench", g_settings.log_level)
 
     titles, operations = list(title2operation.keys()), list(title2operation.values())
 

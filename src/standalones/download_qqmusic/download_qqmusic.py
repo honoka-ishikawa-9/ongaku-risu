@@ -19,7 +19,7 @@ else:
 from src.core.console import c_ask, with_track, console, create_progress
 from src.core.i18n import g_i18n
 from src.core.settings import g_settings, save_g_settings
-from src.core.logger import logger
+from src.core.logger import init_logger, logger
 from src.core.storage import album_stemname, track_stemnames
 from src.standalones.download_qqmusic.shiqianjiang_music_source import handle_get_music_url
 from src.scrapers import QQMusicScraper, NeteaseCloudMusicScraper
@@ -130,4 +130,6 @@ def download_music():
 
 
 if __name__ == "__main__":
+    init_logger("download_music", g_settings.log_level)
+
     download_music()

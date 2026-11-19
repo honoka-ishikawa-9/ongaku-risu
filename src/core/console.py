@@ -4,7 +4,6 @@ Console I/O Module.
 
 import json
 import os
-import sys
 import subprocess
 from pathlib import Path
 from rich.console import Console
@@ -13,7 +12,6 @@ from rich.progress import Progress, BarColumn, TextColumn, TimeElapsedColumn, \
 from rich.prompt import Prompt
 from typing import Optional, Any, Type, Iterable
 
-from src.core.logger import logger
 
 console = Console(record=True, log_path=False)
 
@@ -80,7 +78,6 @@ def c_ask[T](prompt: str = "",
         val = Prompt.ask(console=console)
 
         if not val and default is not None:
-            logger.debug(f"input default: {default}")
             return default
         elif val in ["\\q", "\\Q"]:
             c_print("[red bold]User Input Interrupt ![/]", markup=True)
@@ -92,7 +89,6 @@ def c_ask[T](prompt: str = "",
                 else:
                     val = return_type(val)
                 if choices is None or val in choices:
-                    logger.debug(f"input: {default}")
                     return val
             except Exception:
                 continue

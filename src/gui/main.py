@@ -20,6 +20,7 @@ from PySide6.QtGui import QIcon
 
 from src.core.settings import g_settings
 from src.core.kanban import Kanban
+from src.core.logger import init_logger
 from src.gui.main_window_notify import init_notifier
 from src.gui.main_window import MainWindow
 from src.gui.color_theme import current_theme
@@ -29,6 +30,8 @@ from src.workbench.health_check import health_check
 
 
 if __name__ == "__main__":
+    init_logger("kanban", g_settings.log_level)
+
     app = QApplication([])
     app.setWindowIcon(QIcon("./assets/icon.png"))
 
