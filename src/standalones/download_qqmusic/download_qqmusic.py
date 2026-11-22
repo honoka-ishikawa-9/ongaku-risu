@@ -24,7 +24,7 @@ from src.core.storage import album_stemname, track_stemnames
 from src.standalones.download_qqmusic.shiqianjiang_music_source import handle_get_music_url
 from src.scrapers import QQMusicScraper, NeteaseCloudMusicScraper
 
-OPERATION_TITLE = g_i18n.OP_20260307_107005
+OPERATION_TITLE = g_i18n.CLI_20260307_107005
 
 
 def _download_neteasecloudmusic(urls: list[str], save_dir: Path) -> None:
@@ -95,7 +95,7 @@ def _download_qqmusic(urls: list[str], save_dir: Path) -> None:
 
 def _process_one_song(source: Literal["tx", "wy", "kg"], song_info: str, quality: str, album_dir: Path, stemname: str) -> None:
     if not quality:
-        console.log(g_i18n.OP_20261102_202804.format(stemname))
+        console.log(g_i18n.CLI_20261102_202804.format(stemname))
         return
 
     song_url = ""
@@ -106,21 +106,21 @@ def _process_one_song(source: Literal["tx", "wy", "kg"], song_info: str, quality
         logger.info(f"{source, song_info, quality}: {e}")
 
     if not song_url:
-        console.log(g_i18n.OP_20261102_202804.format(stemname))
+        console.log(g_i18n.CLI_20261102_202804.format(stemname))
         return
 
     ext = ".flac" if quality == "flac" else ".mp3"
 
     album_dir.mkdir(parents=True, exist_ok=True)
     Path(album_dir, stemname + ext).write_bytes(requests.get(song_url).content)
-    console.log(g_i18n.OP_20261102_202803.format(stemname))
+    console.log(g_i18n.CLI_20261102_202803.format(stemname))
 
 
 def download_music():
-    input_urls = c_ask(g_i18n.OP_20261102_202800, return_type=str, markup=True)
-    save_dir = c_ask(g_i18n.OP_20261102_202801, default=Path("./tmp"), return_type=Path)
+    input_urls = c_ask(g_i18n.CLI_20261102_202800, return_type=str, markup=True)
+    save_dir = c_ask(g_i18n.CLI_20261102_202801, default=Path("./tmp"), return_type=Path)
     if not g_settings.shiqianjiang_api_key:
-        g_settings.shiqianjiang_api_key = c_ask(g_i18n.OP_20261102_202802)
+        g_settings.shiqianjiang_api_key = c_ask(g_i18n.CLI_20261102_202802)
         save_g_settings()
 
     urls = list(map(str.strip, input_urls.split()))

@@ -11,7 +11,7 @@ from src.core.settings import g_settings, SETTINGS_FILE
 from src.core.storage import AUDIO_EXTS
 from src.workbench._common import guess_album, guess_track, interactively_match_albums
 
-OPERATION_TITLE = g_i18n.OP_20251204_190036
+OPERATION_TITLE = g_i18n.CLI_20251204_190036
 
 
 def _shelve_one_audio(src_audio: Path, ak: AlbumKanban, i: int, replace_same: bool) -> None:
@@ -47,22 +47,22 @@ def _clean_no_audio_dir(parent_dir: Path) -> None:
 def shelve_audios() -> None:
     if (not g_settings.metadata_directory or not g_settings.resource_directory
         or not os.path.isdir(g_settings.metadata_directory)):
-        c_print(g_i18n.OP_20251204_190999.format(SETTINGS_FILE.absolute()))
+        c_print(g_i18n.CLI_20251204_190999.format(SETTINGS_FILE.absolute()))
         return
 
-    theme_name = c_ask(g_i18n.OP_20251204_190038)
+    theme_name = c_ask(g_i18n.CLI_20251204_190038)
 
     mdf = next((f for f in Path(g_settings.metadata_directory).rglob(f"*.toml") if f.stem == theme_name), None)
 
     if not mdf:
-        c_print(g_i18n.OP_20251204_190777)
+        c_print(g_i18n.CLI_20251204_190777)
         return
 
     tk = ThemeKanban(str(mdf), 
                      os.path.join(g_settings.resource_directory, mdf.relative_to(g_settings.metadata_directory).with_suffix("")))
     albums = [ak.album for ak in tk.album_kanbans]
 
-    audio_parent_dir = c_ask(g_i18n.OP_20251204_190039, return_type=Path)
+    audio_parent_dir = c_ask(g_i18n.CLI_20251204_190039, return_type=Path)
 
     # mock 
     # cache analyze_track
@@ -84,7 +84,7 @@ def shelve_audios() -> None:
     a2candidates = {albums[r]: [audio_albums[c]] for r, c in zip(row_ind, col_ind)}
     matched = interactively_match_albums(a2candidates)
 
-    replace_same = c_ask(g_i18n.OP_20251204_190044, choices=["Y", "N"], default="N") == "Y"
+    replace_same = c_ask(g_i18n.CLI_20251204_190044, choices=["Y", "N"], default="N") == "Y"
 
     with create_progress() as progress:
         task_id = progress.add_task(description="shelve audios", total=None)
@@ -100,12 +100,12 @@ def shelve_audios() -> None:
                 _shelve_one_audio(track2audio[audio_album.tracks[i]], ak, i, replace_same)
                 progress.advance(task_id)
 
-    if c_ask(g_i18n.OP_20260410_101600, choices=["Y", "N"], default="Y") == "Y":
+    if c_ask(g_i18n.CLI_20260410_101600, choices=["Y", "N"], default="Y") == "Y":
         _clean_no_audio_dir(audio_parent_dir)
 
     workbench._common.guess_track = origin_analyze_track
 
-    c_print(g_i18n.OP_20251204_190045)
+    c_print(g_i18n.CLI_20251204_190045)
 
 
 

@@ -59,7 +59,7 @@ def interactively_match_albums(a2candidates: dict[Album, list[Album]]) -> dict[A
                   + "↓"
         c_print(get_text_diff_table(text1, text2, title=title, header1=header1, header2=header2))
 
-        c_print(g_i18n.UI_20260409_212301)
+        c_print(g_i18n.CLI_20260409_212301)
 
         inp = read_keyboard()
 

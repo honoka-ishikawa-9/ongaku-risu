@@ -42,7 +42,7 @@ class SettingsWindow(QDialog):
                                   "Português", "Русский"])
         self.lang_combo.setCurrentIndex(_LANGUAGES.index(g_settings.language))
         self.lang_combo.currentIndexChanged.connect(self._on_language_changed)
-        group_1_layout.addRow(self._i18n.SET_20260131_090301, self.lang_combo)
+        group_1_layout.addRow(self._i18n.UI_20260131_090301, self.lang_combo)
 
         content_layout.addWidget(group_1)
 
@@ -54,11 +54,11 @@ class SettingsWindow(QDialog):
 
         self.metadata_dir_widget = self._create_path_picker(g_settings.metadata_directory, is_dir=True)
         self.metadata_dir_widget.line_edit.textChanged.connect(self._on_metadata_dir_input)
-        group_2_layout.addRow(self._i18n.SET_20260131_090303, self.metadata_dir_widget)
+        group_2_layout.addRow(self._i18n.UI_20260131_090303, self.metadata_dir_widget)
 
         self.resource_dir_widget = self._create_path_picker(g_settings.resource_directory, is_dir=True)
         self.resource_dir_widget.line_edit.textChanged.connect(self._on_metadata_dir_input)
-        group_2_layout.addRow(self._i18n.SET_20260131_090304, self.resource_dir_widget)
+        group_2_layout.addRow(self._i18n.UI_20260131_090304, self.resource_dir_widget)
 
         content_layout.addWidget(group_2)
 
@@ -72,26 +72,26 @@ class SettingsWindow(QDialog):
 
         self.render_mark_check = QCheckBox()
         self.render_mark_check.setChecked(g_settings.ui_render_mark)
-        group_3_layout.addRow(self._i18n.SET_20260131_090555, self.render_mark_check)
+        group_3_layout.addRow(self._i18n.UI_20260131_090555, self.render_mark_check)
 
         self.ui_theme_combo = QComboBox()
         self.ui_theme_combo.addItems(["☀️", "🌙"])
         self.ui_theme_combo.setCurrentIndex(_UI_COLOR_THEMES.index(g_settings.ui_color_theme))
-        group_3_layout.addRow(self._i18n.SET_20260131_090306, self.ui_theme_combo)
+        group_3_layout.addRow(self._i18n.UI_20260131_090306, self.ui_theme_combo)
 
         self.font_size_spin = QSpinBox()
         self.font_size_spin.setRange(6, 15)
         self.font_size_spin.setValue(g_settings.ui_font_size)
-        group_3_layout.addRow(self._i18n.SET_20260131_090307, self.font_size_spin)
+        group_3_layout.addRow(self._i18n.UI_20260131_090307, self.font_size_spin)
 
         self.font_family_edit = QLineEdit(g_settings.ui_font_family)
-        group_3_layout.addRow(self._i18n.SET_20260131_090308, self.font_family_edit)
+        group_3_layout.addRow(self._i18n.UI_20260131_090308, self.font_family_edit)
 
         self.cov_sources_edit = QLineEdit(g_settings.cov_sources)
-        group_3_layout.addRow(self._i18n.SET_20260131_090310, self.cov_sources_edit)
+        group_3_layout.addRow(self._i18n.UI_20260131_090310, self.cov_sources_edit)
 
         self.cov_country_edit = QLineEdit(g_settings.cov_country)
-        group_3_layout.addRow(self._i18n.SET_20260817_093201, self.cov_country_edit)
+        group_3_layout.addRow(self._i18n.UI_20260817_093201, self.cov_country_edit)
 
         content_layout.addWidget(group_3)
         content_layout.addStretch()
@@ -103,7 +103,7 @@ class SettingsWindow(QDialog):
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
 
-        self.restart_hint = QLabel(self._i18n.SET_20260101_119962)
+        self.restart_hint = QLabel(self._i18n.UI_20260101_119962)
         self.restart_hint.setStyleSheet("color: gray;")
         btn_layout.addWidget(self.restart_hint)
 

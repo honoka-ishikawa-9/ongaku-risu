@@ -21,7 +21,7 @@ else:
 from src.core.console import c_print, c_ask, with_track
 from src.core.i18n import g_i18n
 
-OPERATION_TITLE = g_i18n.OP_20251204_195220
+OPERATION_TITLE = g_i18n.CLI_20251204_195220
 
 _FILENAME_INFO_FILE = "filename.json"
 
@@ -142,13 +142,13 @@ def _hardlink_copy_dir(src: Path, dst: Path, use_hash: bool = False) -> tuple[in
 # 主函数
 
 def hardlink_copy():
-    src = c_ask(g_i18n.OP_20251204_195222, return_type=Path)
-    dst_parent = c_ask(g_i18n.OP_20251204_195223, return_type=Path)
-    use_hash = c_ask(g_i18n.OP_20251204_195233, choices=["Y", "N"], default="N") == "Y"
+    src = c_ask(g_i18n.CLI_20251204_195222, return_type=Path)
+    dst_parent = c_ask(g_i18n.CLI_20251204_195223, return_type=Path)
+    use_hash = c_ask(g_i18n.CLI_20251204_195233, choices=["Y", "N"], default="N") == "Y"
 
     # 原始路径不存在
     if not src.exists():
-        c_print(g_i18n.OP_20251204_195224)
+        c_print(g_i18n.CLI_20251204_195224)
         return
 
     # 原始路径是文件
@@ -156,7 +156,7 @@ def hardlink_copy():
         dst = dst_parent / src.name
         dst.hardlink_to(src.resolve())
         shutil.copystat(src, dst)
-        c_print(g_i18n.OP_20251204_195225.format(1, 0, 0))
+        c_print(g_i18n.CLI_20251204_195225.format(1, 0, 0))
         return
 
     # 原始路径是目录
@@ -166,7 +166,7 @@ def hardlink_copy():
     # 若目标是文件，或者用户不替换目录时，使用新位置克隆
     if dst.is_file() \
         or dst == src \
-        or (dst.is_dir() and c_ask(g_i18n.OP_20251204_195226.format(dst), choices=["Y", "N"], default="Y") == "N"):
+        or (dst.is_dir() and c_ask(g_i18n.CLI_20251204_195226.format(dst), choices=["Y", "N"], default="Y") == "N"):
         dst = dst_parent / f"{src.name}-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
 
     # 若目标存在，删除差异文件
@@ -174,7 +174,7 @@ def hardlink_copy():
         dirties = list(reversed(_get_dirty_files(src, dst, use_hash)))
         if dirties:
             [c_print(f) for f in dirties]
-            if c_ask(g_i18n.OP_20251204_195227, choices=["Y", "N"], default="Y") == "N":
+            if c_ask(g_i18n.CLI_20251204_195227, choices=["Y", "N"], default="Y") == "N":
                 return
             [p.unlink() if p.is_file() else p.rmdir() for p in dirties]
 
@@ -182,7 +182,7 @@ def hardlink_copy():
 
     c1, c2 = _hardlink_copy_dir(src, dst, use_hash)
 
-    c_print(g_i18n.OP_20251204_195225.format(c1, c2, time.time()-st))
+    c_print(g_i18n.CLI_20251204_195225.format(c1, c2, time.time()-st))
 
 
 if __name__ == "__main__":

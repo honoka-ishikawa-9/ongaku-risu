@@ -15,7 +15,7 @@ from src.external import calculate_archive_audio_md5
 from src.workbench.health_check import health_check
 from src.utils import write_audio_tags, read_audio_tags, read_audio_cover, calculate_audio_md5
 
-OPERATION_TITLE = g_i18n.OP_20251204_194420
+OPERATION_TITLE = g_i18n.CLI_20251204_194420
 
 
 cached_calculate_audio_md5 = lambda a: with_persistent_cache(calculate_audio_md5, os.path.normpath(a), 
@@ -67,12 +67,12 @@ def _check_favourites(kanban: Kanban) -> bool:
                             if t.mark == TrackMark.FAVOURITE and s == ResourceState.MISSING)
 
     if missing_audios or missing_covers:
-        missing_audios and [c_print(f) for f in missing_audios] and c_print(g_i18n.OP_20251204_194427)
-        missing_covers and [c_print(f) for f in missing_covers] and c_print(g_i18n.OP_20251204_194428)
+        missing_audios and [c_print(f) for f in missing_audios] and c_print(g_i18n.CLI_20251204_194427)
+        missing_covers and [c_print(f) for f in missing_covers] and c_print(g_i18n.CLI_20251204_194428)
         return False
     else:
-        c_print(g_i18n.OP_20260128_092707)
-        c_print(g_i18n.OP_20260128_092888)
+        c_print(g_i18n.CLI_20260128_092707)
+        c_print(g_i18n.CLI_20260128_092888)
         return True
 
 
@@ -105,7 +105,7 @@ def _get_eported_map(export_dir: Path, kanban: Kanban) -> dict[tuple[int, int, i
 
 
 def export_favourites() -> None:
-    export_dir = c_ask(g_i18n.OP_20251204_194421, return_type=Path)
+    export_dir = c_ask(g_i18n.CLI_20251204_194421, return_type=Path)
 
     check_result, kanban = health_check()
     if not check_result:
@@ -123,7 +123,7 @@ def export_favourites() -> None:
     dirty_files = [f for f in export_dir.rglob("*") if f.is_file() and f.suffix.lower() in AUDIO_EXTS and f not in exported]
     if dirty_files:
         [c_print(str(f)) for f in dirty_files]
-        if c_ask(g_i18n.OP_20251204_194429, choices=["Y", "N"], default="Y")  == "Y":
+        if c_ask(g_i18n.CLI_20251204_194429, choices=["Y", "N"], default="Y")  == "Y":
             [f.unlink() for f in dirty_files]
 
     total = sum(1 for tk in kanban.theme_kanbans for ak in tk.album_kanbans for t in ak.album.tracks if t.mark == TrackMark.FAVOURITE)
@@ -158,7 +158,7 @@ def export_favourites() -> None:
                         exported_dst.write_bytes(ak.read_path_bytes(src_path))
                         write_audio_tags(exported_dst, ak.read_path_bytes(ak.cover_path), album.catalognumber, album.date, album.album, 
                                         str(track.tracknumber), track.title, track.artist)
-                        console.log(g_i18n.OP_20251204_194423.format(exported_dst))
+                        console.log(g_i18n.CLI_20251204_194423.format(exported_dst))
                         continue
 
                     if exported_dst not in (short_dst_path, long_dst_path):
@@ -173,10 +173,10 @@ def export_favourites() -> None:
                         logger.info(f"Metadata are not the same. {src_tags} {dst_tags}")
                         write_audio_tags(exported_dst, ak.read_path_bytes(ak.cover_path), album.catalognumber, album.date, album.album, 
                                         str(track.tracknumber), track.title, track.artist)
-                        console.log(g_i18n.OP_20251204_194425.format(exported_dst))
+                        console.log(g_i18n.CLI_20251204_194425.format(exported_dst))
                         continue
 
-    c_print(g_i18n.OP_20251204_194432)
+    c_print(g_i18n.CLI_20251204_194432)
 
     # delete empty dir
     [d.rmdir() for d in reversed(list(filter(Path.is_dir, export_dir.rglob("*")))) if not os.listdir(d)]

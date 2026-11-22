@@ -16,7 +16,7 @@ from src.workbench.scrape_metadata.album_database import AlbumDatabase
 from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
                           QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
 
-OPERATION_TITLE = g_i18n.OP_20260307_103500
+OPERATION_TITLE = g_i18n.CLI_20260307_103500
 
 ALBUM_DB_PGDATA = "./database/album_{}"
 DOUJINMUSICINFO_PORT = 55434
@@ -29,7 +29,7 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
     if not urls:
         return []
 
-    _ = c_ask(g_i18n.OP_20260811_083100, default="OK")
+    _ = c_ask(g_i18n.CLI_20260811_083100, default="OK")
 
     scraper = VGMdbScraper(pyperclip.paste().replace("\\", "").replace("\n", " "))
 
@@ -70,7 +70,7 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
 
 def _patch_vgmdb_albums(albums: list[Album]) -> None:
     if not is_pgdata_inited(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME)):
-        c_print(g_i18n.OP_20260307_103444)
+        c_print(g_i18n.CLI_20260307_103444)
         return
 
     database = AlbumDatabase(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME), MUSICBRAINZ_PORT, MusicBrainzScraper.NAME)
@@ -98,7 +98,7 @@ def _patch_vgmdb_albums(albums: list[Album]) -> None:
             a1.tracks = a2.tracks
         a1.links = a1.links + a2.links
 
-    c_print(g_i18n.OP_20260331_075205.format(len(matched), len(albums)))
+    c_print(g_i18n.CLI_20260331_075205.format(len(matched), len(albums)))
     database.close()
 
 
@@ -147,7 +147,7 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
     if not urls:
         return []
 
-    _ = c_ask(g_i18n.OP_20260811_083100, default="OK")
+    _ = c_ask(g_i18n.CLI_20260811_083100, default="OK")
 
     scraper = DojinMusicInfoScraper(pyperclip.paste().replace("\\", "").replace("\n", " "))
 
@@ -190,7 +190,7 @@ def _scrape_lastfm(urls: list[str], existing_albums: list[Album]) -> list[Album]
         return []
 
     if not g_settings.lastfm_api_key:
-        c_print(g_i18n.OP_20260307_103789.format(str(SETTINGS_FILE)))
+        c_print(g_i18n.CLI_20260307_103789.format(str(SETTINGS_FILE)))
     scraper = LastFMScraper(g_settings.lastfm_api_key or c_ask("Please input lastfm api key"))
 
     a_ids = []
@@ -333,8 +333,8 @@ def scrape_metadata():
     require_pg_ctl(ask_if_not_exist=True)
     require_initdb(ask_if_not_exist=True)
 
-    input_urls = c_ask(g_i18n.OP_20260307_103501, return_type=str, markup=True)
-    input_path = c_ask(g_i18n.OP_20260307_103502, default=Path("./tmp"), return_type=Path)
+    input_urls = c_ask(g_i18n.CLI_20260307_103501, return_type=str, markup=True)
+    input_path = c_ask(g_i18n.CLI_20260307_103502, default=Path("./tmp"), return_type=Path)
 
     if input_path.is_file():
         metadata_file = input_path
@@ -349,12 +349,12 @@ def scrape_metadata():
                     _scrape_lastfm, _scrape_qqmusic, _scrape_neteasecloudmusic, 
                     _scrape_applemusic, _scrape_vocadb]
     new_albums = list(itertools.chain.from_iterable(func(urls, existing_albums) for func in scrape_funcs))
-    c_print(g_i18n.OP_20260307_103504.format(len(new_albums)))
+    c_print(g_i18n.CLI_20260307_103504.format(len(new_albums)))
 
     from_vgmdbs = [a for a in new_albums if a.links[0].startswith(VGMdbScraper.ROOT_URL)]
-    if from_vgmdbs and c_ask(g_i18n.OP_20260307_103506.format(len(from_vgmdbs)), choices=["Y", "N"], default="Y") == "Y":
+    if from_vgmdbs and c_ask(g_i18n.CLI_20260307_103506.format(len(from_vgmdbs)), choices=["Y", "N"], default="Y") == "Y":
         _patch_vgmdb_albums(from_vgmdbs)
 
     dump_albums_to_toml(existing_albums + new_albums, metadata_file)
-    c_print(g_i18n.OP_20260307_103505.format(len(new_albums), metadata_file))
+    c_print(g_i18n.CLI_20260307_103505.format(len(new_albums), metadata_file))
 

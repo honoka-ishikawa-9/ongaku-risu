@@ -1,23 +1,9 @@
-import os
-import sys
 from pathlib import Path
-
-executable = Path(sys.argv[0])
-
-# change the current working directory
-# and append path for import
-if executable.suffix == ".py":
-    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
-    os.chdir(Path(__file__).parent.parent.parent)
-else:
-    os.chdir(executable.parent)
 
 from src.core.console import c_print, c_ask, console, clear_screen
 from src.core.i18n import g_i18n
 from src.external import open_in_explorer
 from src.utils import read_keyboard
-
-OPERATION_TITLE = g_i18n.OP_20251204_194720
 
 
 TEXT_ENCODINGS = ["ascii", "big5", "big5hkscs", "cp037", "cp273", "cp424", "cp437", "cp500", "cp720", "cp737", "cp775", 
@@ -39,10 +25,10 @@ ENCODINGS = PREFERRED_ENCODINGS + list(set(TEXT_ENCODINGS) - set(PREFERRED_ENCOD
 
 
 def recode_text():
-    directory = c_ask(g_i18n.OP_20251204_194722, return_type=Path)
-    suffixs_str = c_ask(g_i18n.OP_20251204_194723, default=".cue")
+    directory = c_ask(g_i18n.CLI_20251204_194722, return_type=Path)
+    suffixs_str = c_ask(g_i18n.CLI_20251204_194723, default=".cue")
     suffixs = set(map(str.lower, map(str.strip, suffixs_str.split(","))))
-    result_prefix = c_ask(g_i18n.OP_20251204_194724, default="__recoded_utf_8__")
+    result_prefix = c_ask(g_i18n.CLI_20251204_194724, default="__recoded_utf_8__")
 
     files = [f for f in Path(directory).rglob("*") 
              if f.is_file() and 
@@ -51,7 +37,7 @@ def recode_text():
              not (f.parent / f"{result_prefix}{f.name}").is_file()]
 
     if not files:
-        c_print(g_i18n.OP_20260413_155200)
+        c_print(g_i18n.CLI_20260413_155200)
         return
 
     # 第 i 个 文件 第 j 个 编码
@@ -83,7 +69,7 @@ def recode_text():
         c_print(f"NO. [cyan]{i+1}[/] / {max_i+1} files:     {files[i]}", markup=True)
         c_print("")
         console.rule()
-        c_print(g_i18n.OP_20251204_194725)
+        c_print(g_i18n.CLI_20251204_194725)
 
         inp = read_keyboard()
 
@@ -125,5 +111,4 @@ def recode_text():
     print(_history)
 
 
-if __name__ == "__main__":
-    recode_text()
+

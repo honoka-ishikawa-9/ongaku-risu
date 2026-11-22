@@ -10,11 +10,11 @@ from src.core.i18n import g_i18n
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
 from src.workbench._common import interactively_match_albums
 
-OPERATION_TITLE = g_i18n.UI_20260409_140000
+OPERATION_TITLE = g_i18n.CLI_20260409_140000
 
 
 def merge_albums():
-    metadata_file = c_ask(g_i18n.UI_20260409_140001, return_type=Path)
+    metadata_file = c_ask(g_i18n.CLI_20260409_140001, return_type=Path)
 
     while True:
         albums: set[Album] = set(load_albums_from_toml(metadata_file))
@@ -30,7 +30,7 @@ def merge_albums():
                         for n1, n2 in itertools.combinations(n2as.keys(), 2)}
         c_print("\n".join(f"{str(i+1)}. {npair[0]}({len(aspair[0])}) <--> {npair[1]}({len(aspair[1])})" 
                for i, (npair, aspair) in enumerate(npair2aspair.items())))
-        number = c_ask(g_i18n.UI_20260409_140005, choices=range(1, len(npair2aspair)+1), return_type=int)
+        number = c_ask(g_i18n.CLI_20260409_140005, choices=range(1, len(npair2aspair)+1), return_type=int)
         number -= 1
 
         # domain1, domain2, albums 1, albums 2
@@ -38,7 +38,7 @@ def merge_albums():
         as1, as2 = map(list, npair2aspair[(n1, n2)])
 
         # swap
-        prefer = c_ask(g_i18n.UI_20260409_140002, choices=[n1, n2])
+        prefer = c_ask(g_i18n.CLI_20260409_140002, choices=[n1, n2])
         if prefer == n2:
             n1, n2, as1, as2 = n2, n1, as2, as1
 
@@ -60,9 +60,9 @@ def merge_albums():
 
             albums.remove(a2)
 
-        c_print(g_i18n.UI_20260409_140003.format(len(matched), n2, n1))
+        c_print(g_i18n.CLI_20260409_140003.format(len(matched), n2, n1))
         dump_albums_to_toml(albums, metadata_file)
-        c_print(g_i18n.UI_20260409_140004)
+        c_print(g_i18n.CLI_20260409_140004)
 
 
 
