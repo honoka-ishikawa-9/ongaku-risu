@@ -101,6 +101,7 @@ def interactively_match_albums(a2candidates: dict[Album, list[Album]]) -> dict[A
 
     return result
 
+
 # "16/18"
 TRACKNUMBER_PAT_1 = re.compile(r"(\d+)/(\d+)")
 # "04. 戦車、乗ります!.flac", "04 - 戦車、乗ります!.flac"

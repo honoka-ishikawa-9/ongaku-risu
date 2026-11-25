@@ -1,4 +1,16 @@
 from pathlib import Path
+import sys
+import os
+
+executable = Path(sys.argv[0])
+
+# change the current working directory
+# and append path for import
+if executable.suffix == ".py":
+    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
+    os.chdir(Path(__file__).parent.parent.parent)
+else:
+    os.chdir(executable.parent)
 
 from src.core.console import c_print, c_ask, console, clear_screen
 from src.core.i18n import g_i18n
@@ -110,5 +122,9 @@ def recode_text():
     clear_screen()
     print(_history)
 
+
+
+if __name__ == "__main__":
+    recode_text()
 
 

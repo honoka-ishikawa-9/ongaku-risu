@@ -8,8 +8,11 @@ from src.core.console import c_print, c_ask, create_progress, with_track
 from src.core.i18n import g_i18n
 from src.core.kanban import ThemeKanban, AlbumKanban, ResourceState
 from src.core.settings import g_settings, SETTINGS_FILE
-from src.core.storage import AUDIO_EXTS
+from src.core.storage import AUDIO_EXTS, COVER_FILENAME, MAX_COVER_FILESIZE
 from src.workbench._common import guess_album, guess_track, interactively_match_albums
+from src.external import compress_png_file
+from src.utils import convert_to_png, PILLOW_IMG_EXTS
+
 
 OPERATION_TITLE = g_i18n.CLI_20251204_190036
 
@@ -35,6 +38,40 @@ def _shelve_one_audio(src_audio: Path, ak: AlbumKanban, i: int, replace_same: bo
     dst.is_file() and dst.unlink()
 
     shutil.move(src_audio, dst.with_suffix(src_audio.suffix))
+
+
+def _shelve_cover(audio_dir: Path, ak: AlbumKanban) -> None:
+    if audio_dir.absolute() == Path(ak.album_dir):
+        return
+
+    # search cover image file
+    imgs = [p for p in audio_dir.rglob("*") if p.suffix.lower() in PILLOW_IMG_EXTS]
+    if not imgs:
+        return
+
+    cover_file = None
+    if len(imgs) == 1:
+        cover_file = imgs[0]
+    if not cover_file:
+        cover_file = next((p for p in imgs if p.stem.lower() == "cover"), None)
+    if not cover_file:
+        cover_file = next((p for p in sorted(imgs) if p.stem.lower().startswith("cover")), None)
+    if not cover_file:
+        cover_file = next((p for p in sorted(imgs) if "cover" in p.stem.lower()), None)
+
+    if not cover_file:
+        return
+
+    # shelve cover image
+    os.makedirs(ak.album_dir, exist_ok=True)
+    dst = Path(ak.album_dir, COVER_FILENAME)
+
+    if ak.cover_file_stat and ak.cover_file_stat.st_size > cover_file.stat().st_size:
+        return
+
+    dst.write_bytes(convert_to_png(cover_file.read_bytes()))
+    if dst.stat().st_size >= MAX_COVER_FILESIZE:
+        compress_png_file(dst)
 
 
 def _clean_no_audio_dir(parent_dir: Path) -> None:
@@ -71,7 +108,7 @@ def shelve_audios() -> None:
     origin_analyze_track = workbench._common.guess_track
     workbench._common.guess_track = cached_analyze_track
 
-    # a directory with audio files is considered an album directory
+    # directory with audio files is considered an album directory
     audio_dirs = [d for d in audio_parent_dir.rglob("*")
                   if d.is_dir() 
                   and [f for f in d.glob("*") if f.suffix.lower() in AUDIO_EXTS]]
@@ -84,6 +121,7 @@ def shelve_audios() -> None:
     a2candidates = {albums[r]: [audio_albums[c]] for r, c in zip(row_ind, col_ind)}
     matched = interactively_match_albums(a2candidates)
 
+    shelve_cover = c_ask(g_i18n.CLI_20260410_101444, choices=["Y", "N"], default="N") == "Y"
     replace_same = c_ask(g_i18n.CLI_20251204_190044, choices=["Y", "N"], default="N") == "Y"
 
     with create_progress() as progress:
@@ -95,6 +133,8 @@ def shelve_audios() -> None:
 
             ak, album, audio_album, audio_dir = tk.album_kanbans[r], albums[r], audio_albums[c], audio_dirs[c]
             track2audio = {guess_track(f): f for f in audio_dir.glob("*") if f.suffix.lower() in AUDIO_EXTS}
+
+            shelve_cover and _shelve_cover(audio_dir, ak)
 
             for i in range(len(album.tracks)):
                 _shelve_one_audio(track2audio[audio_album.tracks[i]], ak, i, replace_same)
