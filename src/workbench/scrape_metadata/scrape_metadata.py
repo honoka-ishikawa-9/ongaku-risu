@@ -250,8 +250,8 @@ def _scrape_applemusic(urls: list[str], existing_albums: list[Album]) -> list[Al
     if not urls:
         return []
 
-    scraper = AppleMusicScraper()
-    scraper.init_api_key()
+    token = g_settings.applemusic_developer_token or AppleMusicScraper.get_free_developer_token()
+    scraper = AppleMusicScraper(token)
 
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
@@ -280,10 +280,8 @@ def _scrape_spotifymusic(urls: list[str], existing_albums: list[Album]) -> list[
     if not urls:
         return []
 
-    if not g_settings.spotify_access_token:
-        g_settings.spotify_access_token = c_ask("spotify access token")
-    save_g_settings()
-    scraper = SpotifyScraper(g_settings.spotify_access_token)
+    token = g_settings.spotify_access_token or SpotifyScraper.get_free_access_token()
+    scraper = SpotifyScraper(token)
 
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):

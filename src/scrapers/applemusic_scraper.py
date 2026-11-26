@@ -1,5 +1,6 @@
 import re
 
+import requests
 from lxml import etree
 
 from src.core.basemodels import Album, Track
@@ -16,28 +17,27 @@ class AppleMusicScraper(_Scraper):
     ROOT_URL = "https://api.music.apple.com"
     PAGE_ROOT_URL = "https://music.apple.com"
 
-    def __init__(self) -> None:
+    def __init__(self, developer_token: str = "") -> None:
         super().__init__()
-        self.headers = None
-
-    def init_api_key(self) -> None:
-        # 接口来源
-        # https://github.com/fabi321/mbmc/blob/main/src/mbmc/providers/apple_music.py
-
-        resp = self._scraper_get(f"{self.PAGE_ROOT_URL}/us/search?term=beatles")
-        html: etree._Element = etree.HTML(resp.text)
-        script_src = html.xpath("//script[@type='module' and @crossorigin]/@src")[0]
-        script_url = self.PAGE_ROOT_URL + script_src
-        script_content = self._scraper_get(script_url).text
-        api_key = re.search(r'const\s+[a-zA-Z]+\s*=\s*"(ey.+?)"', script_content).group(1)
-        logger.info(f"Got api key. {api_key}")
-
         self.headers = {
-            "Authorization": f"Bearer {api_key}",
+            "Authorization": f"Bearer {developer_token}",
             "Origin": self.PAGE_ROOT_URL,
             "Referer": self.PAGE_ROOT_URL,
             "User-Agent": "Mozilla/5.0"
         }
+
+    @staticmethod
+    def get_free_developer_token() -> str:
+        # 接口来源
+        # https://github.com/fabi321/mbmc/blob/main/src/mbmc/providers/apple_music.py
+        resp = requests.get(f"{AppleMusicScraper.PAGE_ROOT_URL}/us/search?term=beatles")
+        html: etree._Element = etree.HTML(resp.text)
+        script_src = html.xpath("//script[@type='module' and @crossorigin]/@src")[0]
+        script_url = AppleMusicScraper.PAGE_ROOT_URL + script_src
+        script_content = requests.get(script_url).text
+        developer_token = re.search(r'const\s+[a-zA-Z]+\s*=\s*"(ey.+?)"', script_content).group(1)
+        logger.info(f"Got developer token. {developer_token}")
+        return developer_token
 
     def get_album_ids_by_artist_id(self, storefront: str, artist_id: str) -> set[str]:
         """

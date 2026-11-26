@@ -1,3 +1,5 @@
+import requests
+
 from src.core.basemodels import Album, Track
 from src.core.logger import logger
 from src.scrapers._scraper import _Scraper
@@ -12,8 +14,15 @@ class SpotifyScraper(_Scraper):
 
     def __init__(self, access_token: str) -> None:
         super().__init__()
-        self.access_token = access_token
-        self.headers = {"Authorization": f"Bearer {self.access_token}"}
+        self.headers = {"Authorization": f"Bearer {access_token}"}
+
+    @staticmethod
+    def get_free_access_token() -> str:
+        # https://github.com/mauricegift/free-spotify-token
+        res = requests.get('https://stoken.gifted.co.ke/token.json').json()
+        token = res['token']
+        logger.info(f"Got access token. {token}")
+        return token
 
     def get_album_ids_by_artist_id(self, artist_id: str) -> set[str]:
         logger.info(f"Will get artist. {artist_id}")
