@@ -8,13 +8,14 @@ from src.core.basemodel_similarity import date_str_to_int, extract_track_titles
 from src.core.basemodels import Album
 from src.core.console import c_print, c_ask, with_track
 from src.core.i18n import g_i18n
-from src.core.settings import g_settings, SETTINGS_FILE
+from src.core.settings import g_settings, save_g_settings
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
 from src.external import is_pgdata_inited, require_initdb, require_pg_ctl
 from src.workbench._common import interactively_match_albums
 from src.workbench.scrape_metadata.album_database import AlbumDatabase
 from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
-                          QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper)
+                          QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper,
+                          SpotifyScraper)
 
 OPERATION_TITLE = g_i18n.CLI_20260307_103500
 
@@ -190,8 +191,9 @@ def _scrape_lastfm(urls: list[str], existing_albums: list[Album]) -> list[Album]
         return []
 
     if not g_settings.lastfm_api_key:
-        c_print(g_i18n.CLI_20260307_103789.format(str(SETTINGS_FILE)))
-    scraper = LastFMScraper(g_settings.lastfm_api_key or c_ask("Please input lastfm api key"))
+        g_settings.lastfm_api_key = c_ask("lastfm api key")
+    save_g_settings()
+    scraper = LastFMScraper(g_settings.lastfm_api_key)
 
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
@@ -273,6 +275,37 @@ def _scrape_applemusic(urls: list[str], existing_albums: list[Album]) -> list[Al
     return new_albums
 
 
+def _scrape_spotifymusic(urls: list[str], existing_albums: list[Album]) -> list[Album]:
+    urls = [u for u in urls if u.startswith(SpotifyScraper.PAGE_ROOT_URL)]
+    if not urls:
+        return []
+
+    if not g_settings.spotify_access_token:
+        g_settings.spotify_access_token = c_ask("spotify access token")
+    save_g_settings()
+    scraper = SpotifyScraper(g_settings.spotify_access_token)
+
+    a_ids = []
+    for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
+        if "/album/" in url:
+            a_ids.append(url.split("/album/")[1].split("/")[0])
+        elif "/#/artist" in url:
+            artist_id = url.split("/artist/")[1].split("/")[0]
+            a_ids.extend(scraper.get_album_ids_by_artist_id(artist_id))
+
+    existing_a_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(SpotifyScraper.PAGE_ROOT_URL)]
+    a_ids = list(set(a_ids) - set(existing_a_ids))
+
+    if not a_ids:
+        return []
+
+    new_albums = []
+    for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
+        new_albums.append(scraper.get_album_by_album_id(a_id))
+
+    return new_albums
+
+
 def _scrape_qqmusic(urls: list[str], existing_albums: list[Album]) -> list[Album]:
     urls = [u for u in urls if u.startswith(QQMusicScraper.PAGE_ROOT_URL)]
     if not urls:
@@ -347,7 +380,7 @@ def scrape_metadata():
 
     scrape_funcs = [_scrape_vgmdb, _scrape_musicbrainz, _scrape_dojinmusicinfo, 
                     _scrape_lastfm, _scrape_qqmusic, _scrape_neteasecloudmusic, 
-                    _scrape_applemusic, _scrape_vocadb]
+                    _scrape_applemusic, _scrape_vocadb, _scrape_spotifymusic]
     new_albums = list(itertools.chain.from_iterable(func(urls, existing_albums) for func in scrape_funcs))
     c_print(g_i18n.CLI_20260307_103504.format(len(new_albums)))
 

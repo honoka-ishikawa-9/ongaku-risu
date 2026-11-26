@@ -6,3 +6,4 @@ from src.scrapers.neteasecloudmusic_scraper import NeteaseCloudMusicScraper
 from src.scrapers.qqmusic_scraper import QQMusicScraper
 from src.scrapers.vgmdb_scraper import VGMdbScraper
 from src.scrapers.vocadb_scraper import VocaDBScraper
+from src.scrapers.spotify_scraper import SpotifyScraper

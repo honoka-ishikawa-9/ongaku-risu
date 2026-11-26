@@ -44,6 +44,7 @@ class _Settings:
     pgctl_bin_path: str = field(default="", validator=validators.instance_of(str), converter=empty_if_not_file)
 
     lastfm_api_key: str = field(default="", validator=validators.instance_of(str))
+    spotify_access_token: str = field(default="", validator=validators.instance_of(str))
     shiqianjiang_api_key: str = field(default="", validator=validators.instance_of(str))
 
     @classmethod

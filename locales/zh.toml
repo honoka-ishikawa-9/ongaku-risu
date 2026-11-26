@@ -234,6 +234,9 @@ CLI_20260307_103501 = '''
     [cyan bold]支持的 Apple Music url[/]
         album 页面，例如：https://music.apple.com/jp/album/%E9%A1%94-single/1806042107
         artist 页面，例如：https://music.apple.com/jp/artist/ave-mujica/1680440024
+    [cyan bold]支持的 Spotify Music url[/]
+        album 页面，例如：https://open.spotify.com/album/6N9ubCUVfhpFH3abRDbL0y
+        artist 页面，例如：https://open.spotify.com/artist/2TZQM8tRjjAlFGxQ4IX5IL
     [cyan bold]支持的 VocaDB url[/]
         album 页面，例如：https://vocadb.net/Al/31390
         artist 页面，例如：https://vocadb.net/Ar/45

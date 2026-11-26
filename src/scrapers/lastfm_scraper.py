@@ -1,4 +1,3 @@
-
 from src.core.basemodels import Album, Track
 from src.core.logger import logger
 from src.scrapers._scraper import _Scraper
