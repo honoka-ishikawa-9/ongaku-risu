@@ -7,3 +7,4 @@ from src.scrapers.qqmusic_scraper import QQMusicScraper
 from src.scrapers.vgmdb_scraper import VGMdbScraper
 from src.scrapers.vocadb_scraper import VocaDBScraper
 from src.scrapers.spotify_scraper import SpotifyScraper
+from src.scrapers.amazonmusic_scraper import AmzazonMusicScraper

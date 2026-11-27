@@ -15,7 +15,7 @@ from src.workbench._common import interactively_match_albums
 from src.workbench.scrape_metadata.album_database import AlbumDatabase
 from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScraper, LastFMScraper,
                           QQMusicScraper, NeteaseCloudMusicScraper, AppleMusicScraper, VocaDBScraper,
-                          SpotifyScraper)
+                          SpotifyScraper, AmzazonMusicScraper)
 
 OPERATION_TITLE = g_i18n.CLI_20260307_103500
 
@@ -304,6 +304,36 @@ def _scrape_spotifymusic(urls: list[str], existing_albums: list[Album]) -> list[
     return new_albums
 
 
+def _scrape_amazonmusic(urls: list[str], existing_albums: list[Album]) -> list[Album]:
+    urls = [u for u in urls if u.startswith(AmzazonMusicScraper.PAGE_ROOT_URL)]
+    if not urls:
+        return []
+
+    _ = c_ask(g_i18n.CLI_20260811_083100, default="OK")
+
+    scraper = AmzazonMusicScraper(pyperclip.paste().replace("\\", "").replace("\n", " "))
+
+    a_ids = []
+    for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
+        if "/albums/" in url:
+            a_ids.append(url.split("/albums/")[1].split("/")[0])
+        elif "/artists/" in url:
+            artist_id = url.split("/")[-1]
+            a_ids.extend(scraper.get_album_ids_by_artist_id(artist_id))
+
+    existing_cd_ids = [link.split("/")[-1] for a in existing_albums for link in a.links if link.startswith(AmzazonMusicScraper.PAGE_ROOT_URL)]
+    a_ids = list(set(a_ids) - set(existing_cd_ids))
+
+    if not a_ids:
+        return []
+
+    new_albums = []
+    for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
+        new_albums.append(scraper.get_album_by_album_id(a_id))
+
+    return new_albums
+
+
 def _scrape_qqmusic(urls: list[str], existing_albums: list[Album]) -> list[Album]:
     urls = [u for u in urls if u.startswith(QQMusicScraper.PAGE_ROOT_URL)]
     if not urls:
@@ -378,7 +408,7 @@ def scrape_metadata():
 
     scrape_funcs = [_scrape_vgmdb, _scrape_musicbrainz, _scrape_dojinmusicinfo, 
                     _scrape_lastfm, _scrape_qqmusic, _scrape_neteasecloudmusic, 
-                    _scrape_applemusic, _scrape_vocadb, _scrape_spotifymusic]
+                    _scrape_applemusic, _scrape_vocadb, _scrape_spotifymusic, _scrape_amazonmusic]
     new_albums = list(itertools.chain.from_iterable(func(urls, existing_albums) for func in scrape_funcs))
     c_print(g_i18n.CLI_20260307_103504.format(len(new_albums)))
 

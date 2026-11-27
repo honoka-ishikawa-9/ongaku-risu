@@ -38,10 +38,7 @@ class _CompressedRotatingFileHandler(RotatingFileHandler):
             self.stream = self._open()
 
 
-# logger placeholder
-logger = logging.getLogger("ongaku-risu")
-logger.addHandler(logging.NullHandler())
-logger.propagate = False
+logger = None
 
 
 def init_logger(name: str = "ongaku-risu", level: int = logging.INFO) -> None:
@@ -59,4 +56,5 @@ def init_logger(name: str = "ongaku-risu", level: int = logging.INFO) -> None:
     logger.addHandler(handler)
 
 
+init_logger()
 

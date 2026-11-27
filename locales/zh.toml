@@ -237,6 +237,9 @@ CLI_20260307_103501 = '''
     [cyan bold]支持的 Spotify Music url[/]
         album 页面，例如：https://open.spotify.com/album/6N9ubCUVfhpFH3abRDbL0y
         artist 页面，例如：https://open.spotify.com/artist/2TZQM8tRjjAlFGxQ4IX5IL
+    [cyan bold]支持的 Amazon Music url[/]
+        album 页面，例如：https://music.amazon.com/albums/B0GP1XZRB4
+        artist 页面，例如：https://music.amazon.com/artists/B00J7FXZOC
     [cyan bold]支持的 VocaDB url[/]
         album 页面，例如：https://vocadb.net/Al/31390
         artist 页面，例如：https://vocadb.net/Ar/45
