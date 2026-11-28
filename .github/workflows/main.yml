@@ -29,14 +29,13 @@ jobs:
     - name: Install Python Dependencies
       run: pip install -r .\requirements.txt
 
-    - run: set "project_dir=%CD%"
-    - run: set PYTHONPATH=%project_dir%
-
     - name: Build Windows Executable
-      run: pyinstaller %project_dir%\ongaku_risu.spec --distpath %project_dir%\pyinstaller\dist --workpath %project_dir%\pyinstaller\build
+      env:
+        PYTHONPATH: ${{ github.workspace }}
+      run: pyinstaller ${{ github.workspace }}\ongaku_risu.spec --distpath ${{ github.workspace }}\pyinstaller\dist --workpath ${{ github.workspace }}\pyinstaller\build
 
-    - run: xcopy %project_dir%\assets   %project_dir%\pyinstaller\dist\ongaku_risu\assets
-    - run: xcopy %project_dir%\locales  %project_dir%\pyinstaller\dist\ongaku_risu\locales
+    - run: xcopy ${{ github.workspace }}\assets   ${{ github.workspace }}\pyinstaller\dist\ongaku_risu\assets
+    - run: xcopy ${{ github.workspace }}\locales  ${{ github.workspace }}\pyinstaller\dist\ongaku_risu\locales
 
     # 用于调试
     - run: tree /f .
