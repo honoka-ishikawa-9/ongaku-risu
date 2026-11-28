@@ -176,6 +176,7 @@ if __name__ == "__main__":
 
     result, kanban = health_check()
     if result:
+        Path("./tmp").mkdir(exist_ok=True, parents=True)
         Path("./tmp/kanban").write_bytes(pickle.dumps(kanban))
         sys.exit(0)
     else:
