@@ -3837,9 +3837,9 @@ ffmpeg_bin_path,等，在 CLI 运行中，让用户输入一次就应该保存�
 
 已完成--【todo】curl 通过文件输入
 
--------------------------【todo】支持 spotify
+已完成----【todo】支持 spotify
 
--------------------------【todo】支持 amazon music
+已完成--【todo】支持 amazon music
 
 ## 2026.11.20
 
