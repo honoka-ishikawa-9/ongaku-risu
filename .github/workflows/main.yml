@@ -68,20 +68,21 @@ jobs:
         Copy-Item -Recurse -Force assets  pyinstaller/dist/ongaku_risu/
         Copy-Item -Recurse -Force locales pyinstaller/dist/ongaku_risu/
 
-    - name: Package release zip
-      shell: pwsh
-      run: |
-        Compress-Archive -Path pyinstaller/dist/ongaku_risu/* `
-          -DestinationPath "ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}.zip"
-
     - name: Upload Artifact
       if: steps.version.outputs.is_release != 'true'
       uses: actions/upload-artifact@v4
       with:
         name: ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}
-        path: ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}.zip
+        path: pyinstaller/dist/ongaku_risu/**
         if-no-files-found: error
         retention-days: 7
+
+    - name: Package release zip
+      if: steps.version.outputs.is_release == 'true'
+      shell: pwsh
+      run: |
+        Compress-Archive -Path pyinstaller/dist/ongaku_risu/* `
+          -DestinationPath "ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}.zip"
 
     - name: Create GitHub Release
       if: steps.version.outputs.is_release == 'true'
