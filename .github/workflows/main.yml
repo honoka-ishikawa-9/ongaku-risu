@@ -3,6 +3,15 @@ name: ongaku-risu build
 on:
   # 手动触发
   workflow_dispatch:
+  # v 开头的 tag 触发发布
+  push:
+    tags:
+      - 'v*'
+
+# 避免重复触发
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   # windows 编译任务
@@ -16,6 +25,9 @@ jobs:
     - name: Checkout code
       # https://github.com/actions/checkout/tree/v5/
       uses: actions/checkout@v5
+      # 需要 tag 信息
+      with:
+        fetch-depth: 0
 
     # 配置虚拟环境
     - name: Set up Python
@@ -24,30 +36,60 @@ jobs:
       with:
         python-version: '3.15'
         cache: 'pip'
-        cache-dependency-path: '.\requirements.txt'
+        cache-dependency-path: requirements.txt
 
     - name: Install Python Dependencies
-      run: pip install -r .\requirements.txt
+      run: pip install -r requirements.txt
+
+    - name: Resolve version
+      id: version
+      shell: pwsh
+      env:
+        IS_RELEASE: ${{ github.ref_type == 'tag' }}
+        TAG: ${{ github.ref_name }}
+        RUN_NUMBER: ${{ github.run_number }}
+      run: |
+        if ($env:IS_RELEASE -eq 'true') {
+          $ver = $env:TAG -replace '^v', ''
+        } else {
+          $ver = "dev.$env:RUN_NUMBER"
+        }
+        "version=$ver" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+        "is_release=$($env:IS_RELEASE)" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
 
     - name: Build Windows Executable
       env:
         PYTHONPATH: ${{ github.workspace }}
-      run: pyinstaller ${{ github.workspace }}\ongaku_risu.spec --distpath ${{ github.workspace }}\pyinstaller\dist --workpath ${{ github.workspace }}\pyinstaller\build
+      run: pyinstaller ${{ github.workspace }}/ongaku_risu.spec --distpath ${{ github.workspace }}/pyinstaller/dist --workpath ${{ github.workspace }}/pyinstaller/build
 
-    - run: xcopy ${{ github.workspace }}\assets   ${{ github.workspace }}\pyinstaller\dist\ongaku_risu\assets
-    - run: xcopy ${{ github.workspace }}\locales  ${{ github.workspace }}\pyinstaller\dist\ongaku_risu\locales
+    - name: Copy assets
+      shell: pwsh
+      run: |
+        Copy-Item -Recurse -Force assets  pyinstaller/dist/ongaku_risu/
+        Copy-Item -Recurse -Force locales pyinstaller/dist/ongaku_risu/
 
-    # 用于调试
-    - run: tree /f .
+    - name: Package release zip
+      shell: pwsh
+      run: |
+        Compress-Archive -Path pyinstaller/dist/ongaku_risu/* `
+          -DestinationPath "ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}.zip"
 
     - name: Upload Artifact
+      if: steps.version.outputs.is_release != 'true'
       uses: actions/upload-artifact@v4
       with:
-        name: ongaku-risu-${{ runner.os }}
-        # main.py -> main.dist
-        path: |
-          .\pyinstaller\dist\**
-        include-hidden-files: true
+        name: ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}
+        path: ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}.zip
+        if-no-files-found: error
+        retention-days: 7
 
-
+    - name: Create GitHub Release
+      if: steps.version.outputs.is_release == 'true'
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ github.ref_name }}
+        name: Release ${{ steps.version.outputs.version }}
+        files: ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}.zip
+        draft: true
+        generate_release_notes: true
 
