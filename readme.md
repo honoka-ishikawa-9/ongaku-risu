@@ -6,9 +6,7 @@
 <div align="center">
 
 [![Release version](https://img.shields.io/github/v/release/honoka-ishikawa-9/ongaku-risu?color=brightgreen&label=Latest&style=for-the-badge)](https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest)
-
 [![Python Version](https://img.shields.io/badge/Python-3.15-blue)]()
-
 [![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6)]()
 
 </div>
