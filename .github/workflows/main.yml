@@ -71,6 +71,12 @@ jobs:
         Copy-Item -Recurse -Force assets  pyinstaller/dist/ongaku_risu/
         Copy-Item -Recurse -Force locales pyinstaller/dist/ongaku_risu/
 
+    - name: Download pngquant
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force -Path pyinstaller/dist/ongaku_risu/bin | Out-Null
+        Invoke-WebRequest -Uri "https://github.com/honoka-ishikawa-9/ongaku-risu/releases/download/v0.3.4-beta.2/pngquant.exe" -OutFile "pyinstaller/dist/ongaku_risu/bin/pngquant.exe"
+
     - name: Upload Artifact
       if: steps.version.outputs.is_release != 'true'
       uses: actions/upload-artifact@v4
