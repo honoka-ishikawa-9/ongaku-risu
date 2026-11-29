@@ -11,8 +11,8 @@ executable = Path(sys.argv[0])
 # change the current working directory
 # and append path for import
 if executable.suffix == ".py":
-    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
-    os.chdir(Path(__file__).parent.parent.parent)
+    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent.parent)
+    os.chdir(Path(__file__).parent.parent.parent.parent)
 else:
     os.chdir(executable.parent)
 
@@ -23,8 +23,6 @@ from src.core.logger import init_logger, logger
 from src.core.storage import album_stemname, track_stemnames
 from src.standalones.download_qqmusic.shiqianjiang_music_source import handle_get_music_url
 from src.scrapers import QQMusicScraper, NeteaseCloudMusicScraper
-
-OPERATION_TITLE = g_i18n.CLI_20260307_107005
 
 
 def _download_neteasecloudmusic(urls: list[str], save_dir: Path) -> None:
