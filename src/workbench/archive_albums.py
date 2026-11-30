@@ -21,6 +21,9 @@ def archive_albums() -> None:
     if arch_ext == ".7z" or any(f.suffix.lower() == ".7z" for f in arch_files):
         require_7z(ask_if_not_exist=True)
 
+    if not c_ask(g_i18n.CLI_20251221_202128, choices=["Y", "N"], default="Y") == "Y":
+        return
+
     kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
 
     total = sum(1 for tk in kanban.theme_kanbans for ak in tk.album_kanbans if os.path.isdir(ak.album_dir))
@@ -44,7 +47,7 @@ def archive_albums() -> None:
                 ak.album_archive = str(Path(ak.album_archive).with_suffix(arch_ext))
                 make_archive(ak.album_archive, ak.album_dir)
 
-            shutil.rmtree(ak.album_dir)
+            # shutil.rmtree(ak.album_dir)
             c_print(g_i18n.CLI_20251221_202003.format(current, total, ak.album_dir, ak.album_archive))
 
         # delete empty dir

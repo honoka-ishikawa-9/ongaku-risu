@@ -1,6 +1,7 @@
 import os
 import pickle
 import sys
+import time
 import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -155,14 +156,19 @@ def health_check() -> tuple[bool, Kanban]:
     kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
 
     _build_archive_cache()
+    time.sleep(0.5)
 
     result = _check_dirty_file(kanban) and result
+    time.sleep(0.5)
 
     result = _check_cover_size(kanban) and result
+    time.sleep(0.5)
     
     result = _check_album_stemname_unique(kanban) and result
+    time.sleep(0.5)
 
     result = _check_album_links_exist(kanban) and result
+    time.sleep(0.5)
 
     if not result:
         c_print(g_i18n.CLI_20260805_090001)
