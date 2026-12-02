@@ -16,12 +16,21 @@ from threading import Lock
 from typing import Callable, Mapping, Any, Optional, Union
 
 import av
+import requests
 from PIL import Image
 from mutagen.flac import FLAC, Picture
 from mutagen.id3 import ID3, APIC, PictureType
 from mutagen.mp3 import EasyMP3, MP3
 from rich.table import Table
 from rich.text import Text
+from rich.progress import (
+    BarColumn,
+    DownloadColumn,
+    Progress,
+    TextColumn,
+    TimeRemainingColumn,
+    TransferSpeedColumn,
+)
 
 
 def retry(retries: int = 3, delay: int | float = 5) -> Callable:
@@ -348,4 +357,35 @@ def calculate_audio_md5(audio_input: Union[str, bytes]) -> str:
 
     return md5.hexdigest()
 
+
+def download_file(url: str, dst_path: str, **kwargs) -> None:
+    """
+    :param url: 
+    :param dst_path: destination file path
+    :param kwargs: will passed to `requests.get`
+    """
+    dst_path = Path(dst_path)
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = dst_path.with_name(f"{dst_path.name}.part")
+
+    try:
+        with requests.get(url, stream=True, timeout=5, **kwargs) as resp:
+            resp.raise_for_status()
+            total_size = int(resp.headers.get("Content-Length") or 0)
+
+            columns = [TextColumn("[bold blue]{task.fields[filename]}"), BarColumn(), 
+                    DownloadColumn(), TransferSpeedColumn(), TimeRemainingColumn()]
+
+            with Progress(*columns, transient=True) as progress:
+                task_id = progress.add_task("download", filename=dst_path.name, total=total_size if total_size > 0 else None)
+                with open(tmp_path, "wb") as f:
+                    for chunk in resp.iter_content(chunk_size=64*1024):
+                        if chunk:
+                            f.write(chunk)
+                            progress.update(task_id, advance=len(chunk))
+
+        tmp_path.replace(dst_path)
+    except Exception:
+        tmp_path.is_file() and tmp_path.unlink()
+        raise
 

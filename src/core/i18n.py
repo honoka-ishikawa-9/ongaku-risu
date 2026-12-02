@@ -2,14 +2,19 @@
 Multi Languages Message Module.
 """
 
-import os
 import rtoml
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 from src.core.settings import g_settings
 
-_LANG_DIRECTORY = os.path.abspath("./locales")
+executable = Path(sys.argv[0])
+
+if executable.suffix == ".py":
+    _LANG_DIRECTORY = "./locales"
+else:
+    _LANG_DIRECTORY = "./_internal/_locales"
 
 
 def _load_toml(p: Path) -> dict:

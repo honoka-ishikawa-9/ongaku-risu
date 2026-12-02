@@ -1,14 +1,14 @@
 name: ongaku-risu build
 
 on:
-  # 手动触发
+  # trigger by "Run Workflow"
   workflow_dispatch:
-  # v 开头的 tag 触发发布
+  # trigger by release (create a tag starting with v)
   push:
     tags:
       - 'v*'
 
-# 避免重复触发
+# avoid duplicate task triggers
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -17,24 +17,19 @@ permissions:
   contents: write
 
 jobs:
-  # windows 编译任务
+  # build on windows
   build-windows:
-    # 指定任务运行操作系统
     runs-on: windows-latest
 
     steps:
 
-    # 检出仓库代码
     - name: Checkout code
-      # https://github.com/actions/checkout/tree/v5/
       uses: actions/checkout@v5
-      # 需要 tag 信息
+      # fetch tag information
       with:
         fetch-depth: 0
 
-    # 配置虚拟环境
     - name: Set up Python
-      # https://github.com/actions/setup-python
       uses: actions/setup-python@v6
       with:
         python-version: '3.15'
@@ -44,6 +39,7 @@ jobs:
     - name: Install Python Dependencies
       run: pip install -r requirements.txt
 
+    # distinguish between manual trigger and release trigger
     - name: Resolve version
       id: version
       shell: pwsh
@@ -60,6 +56,13 @@ jobs:
         "version=$ver" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
         "is_release=$($env:IS_RELEASE)" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
 
+    - name: Inject version
+      shell: pwsh
+      env:
+        APP_VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        Set-Content -Path "src/version.py" -Value "__version__ = `"$env:APP_VERSION`"" -Encoding utf8
+
     - name: Build Windows Executable
       env:
         PYTHONPATH: ${{ github.workspace }}
@@ -68,30 +71,32 @@ jobs:
     - name: Copy assets
       shell: pwsh
       run: |
-        Copy-Item -Recurse -Force assets  pyinstaller/dist/ongaku_risu/
-        Copy-Item -Recurse -Force locales pyinstaller/dist/ongaku_risu/
+        Copy-Item -Recurse -Force assets  pyinstaller/dist/ongaku_risu/_internal/_assets
+        Copy-Item -Recurse -Force locales pyinstaller/dist/ongaku_risu/_internal/_locales
 
     - name: Download pngquant
       shell: pwsh
       run: |
-        New-Item -ItemType Directory -Force -Path pyinstaller/dist/ongaku_risu/bin | Out-Null
-        Invoke-WebRequest -Uri "https://github.com/honoka-ishikawa-9/ongaku-risu/releases/download/v0.3.4-beta.2/pngquant.exe" -OutFile "pyinstaller/dist/ongaku_risu/bin/pngquant.exe"
+        New-Item -ItemType Directory -Force -Path pyinstaller/dist/ongaku_risu/_internal/_bin | Out-Null
+        Invoke-WebRequest -Uri "https://github.com/honoka-ishikawa-9/ongaku-risu/releases/download/v0.3.4-beta.2/pngquant.exe" -OutFile "pyinstaller/dist/ongaku_risu/_internal/_bin/pngquant.exe"
 
+    # if manual trigger
     - name: Upload Artifact
       if: steps.version.outputs.is_release != 'true'
       uses: actions/upload-artifact@v4
       with:
-        name: ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}
+        name: ongaku-risu-Windows-${{ steps.version.outputs.version }}
         path: pyinstaller/dist/ongaku_risu/**
         if-no-files-found: error
         retention-days: 7
 
+    # if release trigger
     - name: Package release zip
       if: steps.version.outputs.is_release == 'true'
       shell: pwsh
       run: |
         Compress-Archive -Path pyinstaller/dist/ongaku_risu/* `
-          -DestinationPath "ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}.zip"
+          -DestinationPath "ongaku-risu-Windows-${{ steps.version.outputs.version }}.zip"
 
     - name: Create GitHub Release
       if: steps.version.outputs.is_release == 'true'
@@ -99,7 +104,7 @@ jobs:
       with:
         tag_name: ${{ github.ref_name }}
         name: Release ${{ steps.version.outputs.version }}
-        files: ongaku-risu-${{ runner.os }}-${{ steps.version.outputs.version }}.zip
+        files: ongaku-risu-Windows-${{ steps.version.outputs.version }}.zip
         draft: true
         generate_release_notes: true
 

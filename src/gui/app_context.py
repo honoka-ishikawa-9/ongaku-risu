@@ -1,6 +1,8 @@
 """
 GUI Application Runtime Context
 """
+import sys
+from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal, QTimer
 from functools import cached_property
@@ -8,6 +10,14 @@ from typing import Optional
 
 from src.core.kanban import Kanban, ThemeKanban, AlbumKanban
 from src.gui.helpers import with_busy_cursor
+
+
+executable = Path(sys.argv[0])
+
+if executable.suffix == ".py":
+    _ASSETS_DIRECTORY = "./assets"
+else:
+    _ASSETS_DIRECTORY = "./_internal/_assets"
 
 
 class _AppContext(QObject):

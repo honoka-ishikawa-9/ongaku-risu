@@ -5,11 +5,19 @@ Global Settings Module.
 import json
 import logging
 import os
+import sys
 from attrs import define, field, validators, fields
 from cattrs import Converter
 from pathlib import Path
 
-_BIN_DIRECTORY = "./bin"
+executable = Path(sys.argv[0])
+
+if executable.suffix == ".py":
+    _BIN_DIRECTORY = "./bin"
+else:
+    _BIN_DIRECTORY = "./_internal/_bin"
+
+
 SETTINGS_FILE = Path("./settings.json")
 
 _LOG_LEVELS = (logging.DEBUG, logging.INFO, logging.WARNING)

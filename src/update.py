@@ -1,0 +1,102 @@
+import os
+import sys
+import shutil
+from datetime import datetime
+from pathlib import Path
+
+import requests
+
+executable = Path(sys.argv[0])
+
+# if run in code, exit
+# change the current working directory
+if executable.suffix == ".py":
+    sys.exit(0)
+else:
+    os.chdir(executable.parent)
+
+from src.core.console import c_ask, c_print
+from src.core.i18n import g_i18n
+from src.version import __version__
+from src.utils import download_file, read_keyboard
+from src.standalones.hardlink_copy import _hardlink_copy_dir
+
+
+_LATEST_RELEASE_PAGE = "https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest"
+
+_HEADERS = {"User-Agent": "Ongaku-Risu-Updater"}
+
+
+def _get_latest_version() -> tuple[str, str]:
+    resp = requests.get(_LATEST_RELEASE_PAGE, headers=_HEADERS, allow_redirects=True, timeout=5)
+    final_url = resp.url or _LATEST_RELEASE_PAGE
+    if not "/releases/tag/" in final_url:
+        raise RuntimeError("Failed to redirect to latest release page.")
+    tag_name = final_url.split("/releases/tag/")[1].split("/")[0]
+    version = tag_name.lstrip("vV")
+    # define in .github\workflows\main.yml
+    asset_name = f"ongaku-risu-Windows-{version}.zip"
+    download_url = f"https://github.com/honoka-ishikawa-9/ongaku-risu/releases/download/{tag_name}/{asset_name}"
+    return version, download_url
+
+
+def _update() -> None:
+    c_print(g_i18n.CLI_20261201205300.format(__version__))
+    latest_version, download_url = _get_latest_version()
+    c_print(g_i18n.CLI_20261201205301.format(latest_version))
+    if __version__ == latest_version:
+        return
+
+    asset_file = Path("tmp", download_url.split("/")[-1])
+    c_print(g_i18n.CLI_20261201205307.format(download_url, asset_file))
+    download_file(download_url, asset_file, headers=_HEADERS, allow_redirects=True)
+
+    dst_dir = executable.parent.parent / asset_file.stem
+    if dst_dir.is_dir():
+        dst_dir = dst_dir.with_name(dst_dir.name + datetime.now().strftime("%Y%m%d-%H%M%S"))
+    shutil.unpack_archive(asset_file, dst_dir)
+    c_print(g_i18n.CLI_20261201205308.format(asset_file))
+
+    c_print(g_i18n.CLI_20261201205303)
+    _hardlink_copy_dir(Path(executable.parent, "caches"), Path(dst_dir, "caches"))
+    _hardlink_copy_dir(Path(executable.parent, "database"), Path(dst_dir, "database"))
+    _hardlink_copy_dir(Path(executable.parent, "log"), Path(dst_dir, "log"))
+    _hardlink_copy_dir(Path(executable.parent, "tmp"), Path(dst_dir, "tmp"))
+    os.link(Path(executable.parent, "settings.json"), Path(dst_dir, "settings.json"))
+
+    c_print(g_i18n.CLI_20261201205304.format(dst_dir, executable.parent))
+    c_print(g_i18n.CLI_20261201205305)
+    read_keyboard()
+
+
+def confirm_update() -> bool:
+    """
+    Return True if new version exist and user confirm.
+    """
+    c_print(g_i18n.CLI_20261201205300.format(__version__))
+    latest_version, _ = _get_latest_version()
+    if __version__ == latest_version:
+        return False
+    c_print(g_i18n.CLI_20261201205301.format(latest_version))
+    return c_ask(g_i18n.CLI_20261201205306, choices=["Y", "N"], default="Y") == "Y"
+
+
+if __name__ == "__main__":
+    _update()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
