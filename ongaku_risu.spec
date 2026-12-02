@@ -170,6 +170,41 @@ exe_recode_text = EXE(
 )
 
 
+# update
+a_update = Analysis(
+    ['./src/update.py'],
+    pathex=[],
+    binaries=[],
+    datas=[],
+    hiddenimports=[],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    noarchive=False,
+    optimize=0,
+)
+pyz_update = PYZ(a_update.pure)
+exe_update = EXE(
+    pyz_update,
+    a_update.scripts,
+    [],
+    exclude_binaries=True,
+    name='update',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    console=True,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon=['./assets/update.png'],
+)
+
+
 # download_qqmusic
 a_download_qqmusic = Analysis(
     ['./src/standalones/download_qqmusic/download_qqmusic.py'],
@@ -230,6 +265,10 @@ coll = COLLECT(
     exe_health_check,
     a_health_check.binaries,
     a_health_check.datas,
+
+    exe_update,
+    a_update.binaries,
+    a_update.datas,
 
     strip=False,
     upx=True,

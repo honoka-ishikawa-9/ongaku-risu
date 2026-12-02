@@ -33,10 +33,11 @@ pyinstaller %project_dir%\ongaku_risu.spec --distpath %project_dir%\pyinstaller\
 
 
 # 链接资源
-mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\assets %project_dir%\assets
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\_internal\_assets %project_dir%\assets
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\_internal\_locales   %project_dir%\locales
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\_internal\_bin   %project_dir%\bin
 mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\caches   %project_dir%\caches
 mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\database   %project_dir%\database
-mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\locales   %project_dir%\locales
 mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\log   %project_dir%\log
 mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\tmp   %project_dir%\tmp
 mklink %project_dir%\pyinstaller\dist\ongaku_risu\settings.json   %project_dir%\settings.json
@@ -46,7 +47,21 @@ mklink %project_dir%\pyinstaller\dist\ongaku_risu\settings.json   %project_dir%\
 ```
 
 
+## 精简项目
 
+```log
+_internal\PySide6
+    Qt6Quick.dll    - Qt 的 QML/Quick 渲染引擎
+    Qt6Qml.dll      - Qt 的 QML/Quick 渲染引擎
+    Qt6Pdf.dll      - Qt PDF 模块
+    opengl32sw.dll  - OpenGL 支持与软件光栅化兜底（opengl32sw.dll 常见于无独立显卡或驱动不支持硬件 OpenGL 的机器）。
+    avcodec-63.dll  - FFmpeg 的音视频编解码与封装格式库（对应 av 包）。
+    avformat-63.dll - FFmpeg 的音视频编解码与封装格式库（对应 av 包）。
+    Qt6OpenGL.dll   - OpenGL 支持与软件光栅化兜底（opengl32sw.dll 常见于无独立显卡或驱动不支持硬件 OpenGL 的机器）。
+    translations    - Qt 自带的多语言翻译文件（如 qtbase_*.qm）。
+
+
+```
 
 
 
