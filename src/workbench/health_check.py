@@ -12,7 +12,7 @@ executable = Path(sys.argv[0])
 # change the current working directory
 # and append path for import
 if executable.suffix == ".py":
-    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
+    sys.path[0] = os.environ["PYTHONPATH"] = str(Path(__file__).parent.parent.parent)
     os.chdir(Path(__file__).parent.parent.parent)
 else:
     os.chdir(executable.parent)
@@ -25,6 +25,7 @@ from src.core.storage import MAX_COVER_FILESIZE, ARCHIVE_EXTS
 from src.external import compress_png_file, read_archive, add_to_archive, require_7z, require_winrar, require_pngquant
 from src.utils import read_keyboard
 from src.core.logger import init_logger
+from src.update import confirm_update
 
 
 def _build_archive_cache() -> None:
@@ -180,6 +181,7 @@ def health_check() -> tuple[bool, Kanban]:
 if __name__ == "__main__":
     init_logger("health_check", g_settings.log_level)
 
+    confirm_update()
     result, kanban = health_check()
     if result:
         Path("./tmp").mkdir(exist_ok=True, parents=True)

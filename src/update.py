@@ -3,15 +3,19 @@ import sys
 import shutil
 from datetime import datetime
 from pathlib import Path
+from functools import cache
 
 import requests
 
 executable = Path(sys.argv[0])
 
-# if run in code, exit
 # change the current working directory
+# and append path for import
 if executable.suffix == ".py":
-    sys.exit(0)
+    sys.path[0] = os.environ["PYTHONPATH"] = str(Path(__file__).parent.parent)
+    os.chdir(Path(__file__).parent.parent)
+    # fake executable path
+    executable = Path(Path(__file__).parent.parent, "fake.exe")
 else:
     os.chdir(executable.parent)
 
@@ -27,6 +31,7 @@ _LATEST_RELEASE_PAGE = "https://github.com/honoka-ishikawa-9/ongaku-risu/release
 _HEADERS = {"User-Agent": "Ongaku-Risu-Updater"}
 
 
+@cache
 def _get_latest_version() -> tuple[str, str]:
     resp = requests.get(_LATEST_RELEASE_PAGE, headers=_HEADERS, allow_redirects=True, timeout=5)
     final_url = resp.url or _LATEST_RELEASE_PAGE
@@ -41,10 +46,7 @@ def _get_latest_version() -> tuple[str, str]:
 
 
 def _update() -> None:
-    c_print(g_i18n.CLI_20261201205300.format(__version__))
-    latest_version, download_url = _get_latest_version()
-    c_print(g_i18n.CLI_20261201205301.format(latest_version))
-    if __version__ == latest_version:
+    if not confirm_update():
         return
 
     asset_file = Path("tmp", download_url.split("/")[-1])
@@ -55,6 +57,7 @@ def _update() -> None:
     if dst_dir.is_dir():
         dst_dir = dst_dir.with_name(dst_dir.name + datetime.now().strftime("%Y%m%d-%H%M%S"))
     shutil.unpack_archive(asset_file, dst_dir)
+    asset_file.unlink()
     c_print(g_i18n.CLI_20261201205308.format(asset_file))
 
     c_print(g_i18n.CLI_20261201205303)

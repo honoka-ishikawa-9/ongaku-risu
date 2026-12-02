@@ -13,7 +13,7 @@ executable = Path(sys.argv[0])
 # change the current working directory
 # and append path for import
 if executable.suffix == ".py":
-    sys.path[0] = os.environ["PYTHONPATH"] = str(executable.parent.parent.parent)
+    sys.path[0] = os.environ["PYTHONPATH"] = str(Path(__file__).parent.parent.parent)
     os.chdir(Path(__file__).parent.parent.parent)
 else:
     os.chdir(executable.parent)
@@ -21,7 +21,6 @@ else:
 from src.core.console import c_print, c_ask, with_track
 from src.core.i18n import g_i18n
 
-OPERATION_TITLE = g_i18n.CLI_20251204_195220
 
 _FILENAME_INFO_FILE = "filename.json"
 

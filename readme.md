@@ -1,17 +1,17 @@
-<p align="center"><img width="200" src="https://raw.githubusercontent.com/honoka-ishikawa-9/ongaku-risu/main/assets/ongaku-risu.png"></a></p>
+<p align="center">
+  <img width="160" src="https://raw.githubusercontent.com/honoka-ishikawa-9/ongaku-risu/main/assets/ongaku-risu.png" alt="Ongaku-Risu">
+</p>
 
 <h1 align="center">Ongaku-Risu</h1>
 
+<p align="center">
+  <a href="https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest">
+    <img src="https://img.shields.io/github/v/release/honoka-ishikawa-9/ongaku-risu?color=brightgreen&label=Latest&style=for-the-badge" alt="Latest release">
+  </a>
+  <img src="https://img.shields.io/badge/Windows-10%2F11-0078D6?style=for-the-badge" alt="Windows 10 and 11">
+</p>
 
-<div align="center">
-
-[![Release version](https://img.shields.io/github/v/release/honoka-ishikawa-9/ongaku-risu?color=brightgreen&label=Latest&style=for-the-badge)](https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest)
-[![Python Version](https://img.shields.io/badge/Python-3.15-blue)]()
-[![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6)]()
-
-</div>
-
-<p align="center">1生，跟踪1千个主题，收藏10万张专辑，喜爱1万首歌曲</p>
+<p align="center">经过 1 生，跟踪 1,000 个主题，收藏 100,000 张专辑，标记 10,000 首喜爱歌曲。</p>
 
 
 ## 一、快速开始
@@ -26,7 +26,7 @@
 
 ## 二、进阶使用
 
-### 2.1 制作元数据文件
+### 2.1 制作主题元数据文件
 
 #### 2.1.a 使用 `workbench.exe` `制作元数据文件` 功能
 
@@ -79,11 +79,17 @@
 
 ### 3.2 `pyinstaller` 打包
 
-### 3.3 当前需求
+### 3.3 TODO
 
-|提出时间|需求描述|预估代码行数|
+||需求描述|工作量|
 |-|-|-|
-||||
+|26.12.01|Support Linux|100 line|
+|26.11.12|Support .cue format|500 line|
 
+
+
+
+即使后续不用该软件了，你也仍然有组织良好的资源目录，并且音频文件是完好未经过更改的。上架音频只是移动文件，保证不会对音频文件进行任何编辑。
+看板界面快捷键介绍
 
 
