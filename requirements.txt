@@ -15,7 +15,7 @@ rapidfuzz
 Requests
 rich
 rtoml
-scipy
+lap
 tomli_w
 pyinstaller
 humanize

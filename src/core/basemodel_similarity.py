@@ -4,9 +4,9 @@ This module defines the similarity algorithm between data models.
 
 import re
 from datetime import datetime
-from numpy import asarray
+from numpy import ndarray, asarray, full, arange, ascontiguousarray, float64
 from rapidfuzz import fuzz, distance
-from scipy.optimize import linear_sum_assignment
+from lap import lapjv
 
 from src.core.basemodels import Album, Track
 
@@ -153,6 +153,30 @@ def calc_track_similarity(t1: Track, t2: Track) -> float:
     return sim
 
 
+def _solve_max_assignment(sim_matrix: ndarray) -> tuple[ndarray, ndarray]:
+    """Like scipy.optimize.linear_sum_assignment."""
+    n_rows, n_cols = sim_matrix.shape
+    max_val = float(sim_matrix.max())
+    cost = max_val - sim_matrix
+
+    if n_rows != n_cols:
+        n = max(n_rows, n_cols)
+        padded = full((n, n), float(cost.max()) + 1.0, dtype=float64)
+        padded[:n_rows, :n_cols] = cost
+        cost = padded
+
+    _, x, _ = lapjv(ascontiguousarray(cost, dtype=float64), extend_cost=False)
+    row_ind = arange(n_rows)
+    col_ind = x[:n_rows]
+
+    if n_rows != n_cols:
+        valid = col_ind < n_cols
+        row_ind = row_ind[valid]
+        col_ind = col_ind[valid]
+
+    return row_ind, col_ind
+
+
 def albums_assignment(row_albums: list[Album], col_albums: list[Album], 
                       filter_catno: bool = False, filter_trackcount: bool = False
                       ) -> tuple[list[int], list[int], float, list[list[float]]]:
@@ -186,10 +210,10 @@ def albums_assignment(row_albums: list[Album], col_albums: list[Album],
 
             sim_matrix[i, j] = calc_album_similarity(ra, ca)
 
-    row_ind, col_ind = linear_sum_assignment(sim_matrix, maximize=True)
+    row_ind, col_ind = _solve_max_assignment(sim_matrix)
 
     # 按相似度 倒排
-    pairs = sorted(zip(row_ind, col_ind, sim_matrix[row_ind, col_ind]), 
+    pairs = sorted(zip(row_ind, col_ind, sim_matrix[row_ind, col_ind]),
                    key=lambda x: x[2],
                    reverse=True)
     row_ind, col_ind, _ = map(asarray, zip(*pairs))
@@ -214,7 +238,7 @@ def tracks_assignment(row_tracks: list[Track], col_tracks: list[Track]
     sim_matrix = [[calc_track_similarity(rt, ct) for ct in col_tracks] 
                     for rt in row_tracks]
     sim_matrix = asarray(sim_matrix)
-    row_ind, col_ind = linear_sum_assignment(sim_matrix, maximize=True)
+    row_ind, col_ind = _solve_max_assignment(sim_matrix)
     aver_similarity = sim_matrix[row_ind, col_ind].sum() / len(row_ind)
     return row_ind, col_ind, aver_similarity, sim_matrix
 
