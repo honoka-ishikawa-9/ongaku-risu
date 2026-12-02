@@ -74,6 +74,31 @@ jobs:
         Copy-Item -Recurse -Force assets  pyinstaller/dist/ongaku_risu/_internal/_assets
         Copy-Item -Recurse -Force locales pyinstaller/dist/ongaku_risu/_internal/_locales
 
+    - name: Trim PySide6 files
+      shell: pwsh
+      run: |
+        $pysideDir = "pyinstaller/dist/ongaku_risu/_internal/PySide6"
+        $targets = @(
+          "Qt6Quick.dll",
+          "Qt6Qml.dll",
+          "Qt6Pdf.dll",
+          "opengl32sw.dll",
+          "avcodec-63.dll",
+          "avformat-63.dll",
+          "Qt6OpenGL.dll",
+          "translations"
+        )
+
+        foreach ($item in $targets) {
+          $path = Join-Path $pysideDir $item
+          if (Test-Path -LiteralPath $path) {
+            Remove-Item -LiteralPath $path -Recurse -Force
+            Write-Host "Removed: $path"
+          } else {
+            Write-Host "Skip (not found): $path"
+          }
+        }
+
     - name: Download pngquant
       shell: pwsh
       run: |
