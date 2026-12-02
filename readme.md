@@ -1,8 +1,8 @@
 <p align="center">
-  <img width="160" src="assets/ongaku-risu.png" alt="Ongaku-Risu">
+  <img width="160" src="docs/ongaku-risu.png" alt="Ongaku-Risu">
 </p>
 
-<h1 align="center">Ongaku-Risu</h1>
+<h1 align="center">Orisu</h1>
 
 <p align="center">
   <a href="https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest">
@@ -13,7 +13,7 @@
 
 <p align="center">经过 1 生，跟踪 1,000 个主题，收藏 100,000 张专辑，标记 10,000 首喜爱歌曲。</p>
 
-![x](docs/introduction.svg)
+![](docs/introduction.png)
 
 ## 一、快速开始
 
