@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="160" src="https://raw.githubusercontent.com/honoka-ishikawa-9/ongaku-risu/main/assets/ongaku-risu.png" alt="Ongaku-Risu">
+  <img width="160" src="assets/ongaku-risu.png" alt="Ongaku-Risu">
 </p>
 
 <h1 align="center">Ongaku-Risu</h1>
@@ -13,6 +13,7 @@
 
 <p align="center">经过 1 生，跟踪 1,000 个主题，收藏 100,000 张专辑，标记 10,000 首喜爱歌曲。</p>
 
+![](docs\introduction.svg)
 
 ## 一、快速开始
 
@@ -91,5 +92,5 @@
 
 即使后续不用该软件了，你也仍然有组织良好的资源目录，并且音频文件是完好未经过更改的。上架音频只是移动文件，保证不会对音频文件进行任何编辑。
 看板界面快捷键介绍
-
+本项目与其他软件的区别（lx-msuic, folia, poweramp），推荐的工作流，本项目在工作流上的帮助
 
