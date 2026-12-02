@@ -74,7 +74,7 @@ jobs:
         Copy-Item -Recurse -Force assets  pyinstaller/dist/ongaku_risu/_internal/_assets
         Copy-Item -Recurse -Force locales pyinstaller/dist/ongaku_risu/_internal/_locales
 
-    - name: Trim PySide6 files
+    - name: Trim Pyinstaller dist
       shell: pwsh
       run: |
         $pysideDir = "pyinstaller/dist/ongaku_risu/_internal/PySide6"
@@ -98,6 +98,10 @@ jobs:
             Write-Host "Skip (not found): $path"
           }
         }
+
+        $numpyLibsDir = "pyinstaller/dist/ongaku_risu/_internal/numpy.libs"
+        Remove-Item -LiteralPath $numpyLibsDir -Recurse -Force
+        Write-Host "Removed: $numpyLibsDir"
 
     - name: Download pngquant
       shell: pwsh
