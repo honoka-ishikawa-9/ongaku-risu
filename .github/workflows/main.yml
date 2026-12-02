@@ -99,10 +99,6 @@ jobs:
           }
         }
 
-        $numpyLibsDir = "pyinstaller/dist/ongaku_risu/_internal/numpy.libs"
-        Remove-Item -LiteralPath $numpyLibsDir -Recurse -Force
-        Write-Host "Removed: $numpyLibsDir"
-
     - name: Download pngquant
       shell: pwsh
       run: |
