@@ -41,7 +41,7 @@ def _get_latest_version() -> tuple[str, str]:
     tag_name = final_url.split("/releases/tag/")[1].split("/")[0]
     version = tag_name.lstrip("vV")
     # define in .github\workflows\main.yml
-    asset_name = f"ongaku-risu-Windows-{version}.7z"
+    asset_name = f"Ongaku-Risu-Windows-{version}.7z"
     download_url = f"https://github.com/honoka-ishikawa-9/ongaku-risu/releases/download/{tag_name}/{asset_name}"
     return version, download_url
 

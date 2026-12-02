@@ -110,7 +110,7 @@ jobs:
       if: steps.version.outputs.is_release != 'true'
       uses: actions/upload-artifact@v4
       with:
-        name: ongaku-risu-Windows-${{ steps.version.outputs.version }}
+        name: Ongaku-Risu-Windows-${{ steps.version.outputs.version }}
         path: pyinstaller/dist/ongaku_risu/**
         if-no-files-found: error
         retention-days: 7
@@ -120,7 +120,7 @@ jobs:
       if: steps.version.outputs.is_release == 'true'
       shell: pwsh
       run: |
-        7z a -t7z -mx=9 -ms=on "ongaku-risu-Windows-${{ steps.version.outputs.version }}.7z" "./pyinstaller/dist/ongaku_risu/*"
+        7z a -t7z -mx=9 -ms=on "Ongaku-Risu-Windows-${{ steps.version.outputs.version }}.7z" "./pyinstaller/dist/ongaku_risu/*"
 
     - name: Create GitHub Release
       if: steps.version.outputs.is_release == 'true'
@@ -128,7 +128,7 @@ jobs:
       with:
         tag_name: ${{ github.ref_name }}
         name: Release ${{ steps.version.outputs.version }}
-        files: ongaku-risu-Windows-${{ steps.version.outputs.version }}.7z
+        files: Ongaku-Risu-Windows-${{ steps.version.outputs.version }}.7z
         draft: true
         generate_release_notes: true
 
