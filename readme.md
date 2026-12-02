@@ -9,6 +9,7 @@
     <img src="https://img.shields.io/github/v/release/honoka-ishikawa-9/ongaku-risu?color=brightgreen&label=Latest&style=for-the-badge" alt="Latest release">
   </a>
   <img src="https://img.shields.io/badge/Windows-10%2F11-0078D6?style=for-the-badge" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/Python-3.15-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Windows 10 and 11">
 </p>
 
 <p align="center">经过 1 生，跟踪 1,000 个主题，收藏 100,000 张专辑，标记 10,000 首喜爱歌曲。</p>
