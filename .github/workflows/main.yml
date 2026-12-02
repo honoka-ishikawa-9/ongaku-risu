@@ -116,12 +116,11 @@ jobs:
         retention-days: 7
 
     # if release trigger
-    - name: Package release zip
+    - name: Package Release
       if: steps.version.outputs.is_release == 'true'
       shell: pwsh
       run: |
-        Compress-Archive -Path pyinstaller/dist/ongaku_risu/* `
-          -DestinationPath "ongaku-risu-Windows-${{ steps.version.outputs.version }}.zip"
+        7z a -t7z -mx=9 -ms=on "ongaku-risu-Windows-${{ steps.version.outputs.version }}.7z" "./pyinstaller/dist/ongaku_risu/*"
 
     - name: Create GitHub Release
       if: steps.version.outputs.is_release == 'true'
@@ -129,7 +128,7 @@ jobs:
       with:
         tag_name: ${{ github.ref_name }}
         name: Release ${{ steps.version.outputs.version }}
-        files: ongaku-risu-Windows-${{ steps.version.outputs.version }}.zip
+        files: ongaku-risu-Windows-${{ steps.version.outputs.version }}.7z
         draft: true
         generate_release_notes: true
 

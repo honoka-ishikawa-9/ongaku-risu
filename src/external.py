@@ -312,6 +312,26 @@ def _read_7z(dst7z: str, filename: str) -> bytes:
     return process.stdout
 
 
+def _extract_7z(src7z: str, dst_dir: str) -> None:
+    """
+    x       extract files with full paths
+    -t7z    set archive type to 7z
+    -bd     disable progress indicator
+    -y      assume Yes on all queries
+    -o      set output directory
+    """
+    if not os.path.isfile(src7z):
+        raise FileNotFoundError(f"path is not a file. {src7z}")
+
+    dst_dir, src7z = os.path.abspath(dst_dir), os.path.abspath(src7z)
+    logger.info(f"Extract from 7z. {src7z} -> {dst_dir}")
+
+    os.makedirs(dst_dir, exist_ok=True)
+
+    cmd = ([require_7z(), "x", "-t7z", "-bd", "-y", src7z, f"-o{dst_dir}"])
+    run_subprocess(cmd, cwd=dst_dir)
+
+
 # =============================================================================
 # unified archive API
 # =============================================================================

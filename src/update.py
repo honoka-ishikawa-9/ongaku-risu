@@ -24,6 +24,7 @@ from src.core.i18n import g_i18n
 from src.version import __version__
 from src.utils import download_file, read_keyboard
 from src.standalones.hardlink_copy import _hardlink_copy_dir
+from src.external import require_7z, _extract_7z
 
 
 _LATEST_RELEASE_PAGE = "https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest"
@@ -40,15 +41,17 @@ def _get_latest_version() -> tuple[str, str]:
     tag_name = final_url.split("/releases/tag/")[1].split("/")[0]
     version = tag_name.lstrip("vV")
     # define in .github\workflows\main.yml
-    asset_name = f"ongaku-risu-Windows-{version}.zip"
+    asset_name = f"ongaku-risu-Windows-{version}.7z"
     download_url = f"https://github.com/honoka-ishikawa-9/ongaku-risu/releases/download/{tag_name}/{asset_name}"
     return version, download_url
 
 
 def _update() -> None:
     if not confirm_update():
+        c_print(g_i18n.CLI_20261201205305)
         return
 
+    _, download_url = _get_latest_version()
     asset_file = Path("tmp", download_url.split("/")[-1])
     c_print(g_i18n.CLI_20261201205307.format(download_url, asset_file))
     download_file(download_url, asset_file, headers=_HEADERS, allow_redirects=True)
@@ -56,7 +59,8 @@ def _update() -> None:
     dst_dir = executable.parent.parent / asset_file.stem
     if dst_dir.is_dir():
         dst_dir = dst_dir.with_name(dst_dir.name + datetime.now().strftime("%Y%m%d-%H%M%S"))
-    shutil.unpack_archive(asset_file, dst_dir)
+    require_7z(ask_if_not_exist=True)
+    _extract_7z(asset_file, dst_dir)
     asset_file.unlink()
     c_print(g_i18n.CLI_20261201205308.format(asset_file))
 
