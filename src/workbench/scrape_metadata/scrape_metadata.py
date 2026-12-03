@@ -1,8 +1,7 @@
+import os
 import itertools
 from datetime import datetime
 from pathlib import Path
-
-import pyperclip
 
 from src.core.basemodel_similarity import date_str_to_int, extract_track_titles
 from src.core.basemodels import Album
@@ -10,6 +9,7 @@ from src.core.console import c_print, c_ask, with_track
 from src.core.i18n import g_i18n
 from src.core.settings import g_settings, save_g_settings
 from src.core.storage import dump_albums_to_toml, load_albums_from_toml
+from src.utils import read_clipboard
 from src.external import is_pgdata_inited, require_initdb, require_pg_ctl
 from src.workbench._common import interactively_match_albums
 from src.workbench.scrape_metadata.album_database import AlbumDatabase
@@ -19,7 +19,7 @@ from src.scrapers import (VGMdbScraper, MusicBrainzScraper, DojinMusicInfoScrape
 
 OPERATION_TITLE = g_i18n.CLI_20260307_103500
 
-ALBUM_DB_PGDATA = "./database/album_{}"
+ALBUM_DB_PGDATA = os.path.abspath("./database/album_{dbname}")
 DOUJINMUSICINFO_PORT = 55434
 VGMDB_PORT = 55436
 MUSICBRAINZ_PORT = 55437
@@ -30,9 +30,12 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
     if not urls:
         return []
 
-    _ = c_ask(g_i18n.CLI_20260811_083100, default="OK")
+    keywords = ["vgmdb.net", "cf_clearance"]
+    c_print(g_i18n.CLI_20260811_083100.format("vgmdb.net"))
+    curl = read_clipboard(keywords, block=True).replace("\\", "").replace("\n", " ")
+    c_print(g_i18n.CLI_20260307_106988)
 
-    scraper = VGMdbScraper(pyperclip.paste().replace("\\", "").replace("\n", " "))
+    scraper = VGMdbScraper(curl)
 
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
@@ -53,9 +56,9 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
     if not a_ids:
         return []
 
-    database = None
-    if is_pgdata_inited(ALBUM_DB_PGDATA.format(VGMdbScraper.NAME)):
-        database = AlbumDatabase(ALBUM_DB_PGDATA.format(VGMdbScraper.NAME), VGMDB_PORT, VGMdbScraper.NAME)
+    database, pgdata = None, ALBUM_DB_PGDATA.format(dbname=VGMdbScraper.NAME)
+    if is_pgdata_inited(pgdata):
+        database = AlbumDatabase(pgdata, VGMDB_PORT, VGMdbScraper.NAME)
 
     new_albums = []
     for a_id in with_track(a_ids, desc=f"scrape {scraper.NAME}"):
@@ -70,11 +73,12 @@ def _scrape_vgmdb(urls: list[str], existing_albums: list[Album]) -> list[Album]:
 
 
 def _patch_vgmdb_albums(albums: list[Album]) -> None:
-    if not is_pgdata_inited(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME)):
+    pgdata = ALBUM_DB_PGDATA.format(dbname=MusicBrainzScraper.NAME)
+    if not is_pgdata_inited(pgdata):
         c_print(g_i18n.CLI_20260307_103444)
         return
 
-    database = AlbumDatabase(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME), MUSICBRAINZ_PORT, MusicBrainzScraper.NAME)
+    database = AlbumDatabase(pgdata, MUSICBRAINZ_PORT, MusicBrainzScraper.NAME)
 
     similars = []
 
@@ -127,9 +131,9 @@ def _scrape_musicbrainz(urls: list[str], existing_albums: list[Album]) -> list[A
     if not r_ids:
         return []
 
-    database = None
-    if is_pgdata_inited(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME)):
-        database = AlbumDatabase(ALBUM_DB_PGDATA.format(MusicBrainzScraper.NAME), MUSICBRAINZ_PORT, MusicBrainzScraper.NAME)
+    database, pgdata = None, ALBUM_DB_PGDATA.format(dbname=MusicBrainzScraper.NAME)
+    if is_pgdata_inited(pgdata):
+        database = AlbumDatabase(pgdata, MUSICBRAINZ_PORT, MusicBrainzScraper.NAME)
 
     new_albums = []
     for r_id in with_track(r_ids, desc=f"scrape {scraper.NAME}"):
@@ -148,9 +152,12 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
     if not urls:
         return []
 
-    _ = c_ask(g_i18n.CLI_20260811_083100, default="OK")
+    keywords = ["dojin-music.info", "cf_clearance"]
+    c_print(g_i18n.CLI_20260811_083100.format("www.dojin-music.info"))
+    curl = read_clipboard(keywords, block=True).replace("\\", "").replace("\n", " ")
+    c_print(g_i18n.CLI_20260307_106988)
 
-    scraper = DojinMusicInfoScraper(pyperclip.paste().replace("\\", "").replace("\n", " "))
+    scraper = DojinMusicInfoScraper(curl)
 
     cd_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):
@@ -169,9 +176,9 @@ def _scrape_dojinmusicinfo(urls: list[str], existing_albums: list[Album]) -> lis
     if not cd_ids:
         return []
 
-    database = None
-    if is_pgdata_inited(ALBUM_DB_PGDATA.format(DojinMusicInfoScraper.NAME)):
-        database = AlbumDatabase(ALBUM_DB_PGDATA.format(DojinMusicInfoScraper.NAME), DOUJINMUSICINFO_PORT, DojinMusicInfoScraper.NAME)
+    database, pgdata = None, ALBUM_DB_PGDATA.format(dbname=DojinMusicInfoScraper.NAME)
+    if is_pgdata_inited(pgdata):
+        database = AlbumDatabase(pgdata, DOUJINMUSICINFO_PORT, DojinMusicInfoScraper.NAME)
 
     new_albums = []
     for cd_id in with_track(cd_ids, desc=f"scrape {scraper.NAME}"):
@@ -309,9 +316,12 @@ def _scrape_amazonmusic(urls: list[str], existing_albums: list[Album]) -> list[A
     if not urls:
         return []
 
-    _ = c_ask(g_i18n.CLI_20260811_083100, default="OK")
+    keywords = ["gql.music.amazon.com", "am-token", "session-token", "x-api-key"]
+    c_print(g_i18n.CLI_20260811_083100.format("gql.music.amazon.com"))
+    curl = read_clipboard(keywords, block=True).replace("\\", "").replace("\n", " ")
+    c_print(g_i18n.CLI_20260307_106988)
 
-    scraper = AmzazonMusicScraper(pyperclip.paste().replace("\\", "").replace("\n", " "))
+    scraper = AmzazonMusicScraper(curl)
 
     a_ids = []
     for url in with_track(urls, desc=f"parse {scraper.NAME} url"):

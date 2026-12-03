@@ -17,6 +17,7 @@ from typing import Callable, Mapping, Any, Optional, Union
 
 import av
 import requests
+import pyperclip
 from PIL import Image
 from mutagen.flac import FLAC, Picture
 from mutagen.id3 import ID3, APIC, PictureType
@@ -299,6 +300,22 @@ def read_keyboard() -> bytes:
         return first + second
     else:
         return first
+
+
+def read_clipboard(keywords: list[str], block: bool = False) -> str:
+    """
+    Read clipboard.
+
+    :param keywords: clipboard content must contain all keywords
+    :param block: block util correct content is read
+    """
+    while True:
+        text = pyperclip.paste()
+        if all(x in text for x in keywords):
+            return text
+        if not block:
+            return ""
+        time.sleep(0.1)
 
 
 def convert_audio_bytes_to_wav(audio_data: bytes, outfile: str = "") -> bytes:

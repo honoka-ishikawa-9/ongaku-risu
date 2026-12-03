@@ -38,13 +38,12 @@ class _CompressedRotatingFileHandler(RotatingFileHandler):
             self.stream = self._open()
 
 
-logger = None
+logger = logging.getLogger("ongaku-risu")
 
 
 def init_logger(name: str = "ongaku-risu", level: int = logging.INFO) -> None:
     global logger
 
-    logger = logging.getLogger(name)
     logger.setLevel(level)
 
     os.makedirs(_LOG_DIRECTORY, exist_ok=True)
@@ -53,6 +52,7 @@ def init_logger(name: str = "ongaku-risu", level: int = logging.INFO) -> None:
                                              maxBytes=_MAX_LOG_FILE_SIZE)
     handler.setFormatter(logging.Formatter(_LOG_FMT))
 
+    list(map(logger.removeHandler, logger.handlers))
     logger.addHandler(handler)
 
 

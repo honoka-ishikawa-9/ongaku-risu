@@ -55,7 +55,7 @@ def confirm_update() -> bool:
     if __version__ == latest_version:
         return False
     c_print(g_i18n.CLI_20261201205301.format(latest_version))
-    return c_ask(g_i18n.CLI_20261201205306, choices=["Y", "N"], default="Y") == "Y"
+    return c_ask(g_i18n.CLI_20261201205306, choices=["Y", "N"], default="N") == "Y"
 
 
 def update() -> None:
@@ -67,7 +67,7 @@ def update() -> None:
 
     _, download_url = _get_latest_version()
     asset_file = Path("tmp", download_url.split("/")[-1])
-    c_print(g_i18n.CLI_20261201205307.format(download_url, asset_file))
+    c_print(g_i18n.CLI_20261201205307.format(download_url, asset_file.absolute()))
     download_file(download_url, asset_file, headers=_HEADERS, allow_redirects=True)
 
     dst_dir = executable.parent.parent / asset_file.stem
