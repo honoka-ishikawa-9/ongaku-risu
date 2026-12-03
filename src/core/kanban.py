@@ -8,15 +8,16 @@ from concurrent.futures import ThreadPoolExecutor
 from enum import IntEnum, IntFlag
 from functools import cached_property
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Callable
+from collections import defaultdict
 
 from src.core.basemodels import Album, TrackMark
 from src.core.cache import with_persistent_cache
 from src.core.storage import album_stemname, track_stemnames, dump_albums_to_toml, load_albums_from_toml, \
-    COVER_FILENAME, ARCHIVE_EXTS
+    COVER_FILENAME, ARCHIVE_EXTS, AUDIO_EXTS
 from src.external import read_archive, stat_archive
 
-cached_arch_stats = lambda dstrar: with_persistent_cache(stat_archive, os.path.normpath(dstrar), extra_key=os.stat(dstrar).st_mtime)
+cached_arch_stats: Callable[[str], dict[str, os.stat_result]] = lambda dstrar: with_persistent_cache(stat_archive, os.path.normpath(dstrar), extra_key=os.stat(dstrar).st_mtime)
 
 
 class ResourceState(IntEnum):
@@ -96,16 +97,21 @@ class AlbumKanban:
         """
         stemnames = track_stemnames(self.album)
 
+        stem2paths: dict[str, list[tuple]] = defaultdict(list)
+
         # fill with meaningless suffix because
         # `track_resource_states` is judged according to the suffix
-        stem2path = {n: (self.album_dir, f"{n}.placeholder") for n in stemnames}
+        [stem2paths[n].append((self.album_dir, f"{n}.placeholder")) for n in stemnames]
 
         if os.path.isfile(self.album_archive):
-            stem2path.update({Path(n).stem: (self.album_archive, n) for n in cached_arch_stats(self.album_archive)})
+            [stem2paths[Path(n).stem].append((self.album_archive, n)) 
+             for n in cached_arch_stats(self.album_archive) if Path(n).suffix.lower() in AUDIO_EXTS]
         if os.path.isdir(self.album_dir):
-            stem2path.update({Path(n).stem: (self.album_dir, n) for n in os.listdir(self.album_dir)})
+            [stem2paths[Path(n).stem].append((self.album_dir, n)) 
+             for n in os.listdir(self.album_dir) if Path(n).suffix.lower() in AUDIO_EXTS]
 
-        return tuple(stem2path[n] for n in stemnames)
+        # sorted: ("f", "m", "p")
+        return tuple(sorted(stem2paths[n], key=lambda x: x[1])[0] for n in stemnames)
 
     @cached_property
     def metadata_state(self) -> MetadataState:

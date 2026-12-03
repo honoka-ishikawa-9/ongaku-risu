@@ -65,8 +65,6 @@ class ThemeTableItemModel(CustomTableItemModel):
                 return Qt.AlignmentFlag.AlignCenter
 
         if role in [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole]:
-            if role == Qt.ItemDataRole.DisplayRole and col == 1:
-                return "🔔 " * (not app_context.kanban.theme_kanbans[p].all_marked) + self._get_data(col, p)
             return self._get_data(col, p)
 
         return None
@@ -76,9 +74,14 @@ class ThemeTableItemModel(CustomTableItemModel):
         if not self.layout_ps:
             return
 
+        p = self.layout_ps[section]
+
         # vertical header playing row
-        if orientation == Qt.Orientation.Vertical and self.layout_ps and self.layout_ps[section] == app_context.pinned_tk_p:
+        if orientation == Qt.Orientation.Vertical and self.layout_ps and p == app_context.pinned_tk_p:
             return "📌"
+
+        if orientation == Qt.Orientation.Vertical and not app_context.kanban.theme_kanbans[p].all_marked:
+            return "🆕"
 
         return super().headerData(section, orientation, role)
 
@@ -223,6 +226,7 @@ class ThemeTableView(QTableView):
         # vertical header
         header = self.verticalHeader()
         header.setDefaultSectionSize(fh)
+        header.setMinimumWidth(fh*1.5)
         header.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
         header.setSectionsClickable(False)
         header.setFrameShape(QFrame.Shape.NoFrame)

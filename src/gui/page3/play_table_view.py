@@ -235,6 +235,7 @@ class PlayTableView(QTableView):
         # vertical header
         header = self.verticalHeader()
         header.setDefaultSectionSize(fh)
+        header.setMinimumWidth(fh*1.5)
         header.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
         header.setSectionsClickable(False)
         header.setFrameShape(QFrame.Shape.NoFrame)
