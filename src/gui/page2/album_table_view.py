@@ -286,7 +286,7 @@ class AlbumTableView(QTableView):
         # horizontal header
         header = self.horizontalHeader()
         column_widths = [fh*1.5, 0, fh*7, fh*6]
-        [self.setColumnWidth(i, w) for i, w in enumerate(column_widths)]
+        [self.setColumnWidth(i, w) for i, w in enumerate(column_widths) if w]
         column_modes = [QHeaderView.ResizeMode.Fixed if w else QHeaderView.ResizeMode.Stretch for w in column_widths]
         [header.setSectionResizeMode(i, m) for i, m in enumerate(column_modes)]
 

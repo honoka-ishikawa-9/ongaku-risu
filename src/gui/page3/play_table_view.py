@@ -303,7 +303,7 @@ class PlayTableView(QTableView):
         # set column width
         fh = self.fontMetrics().height()
         column_widths = [fh*5, 0, fh*18, fh*20, fh*5, fh*2.5]
-        [w and self.setColumnWidth(i, w) for i, w in enumerate(column_widths)]
+        [self.setColumnWidth(i, w) for i, w in enumerate(column_widths) if w]
         # Title column occupy the remaining width
         self.setColumnWidth(1, self.width() - sum(column_widths) - self.verticalHeader().width() - self.verticalScrollBar().width() - 1)
         return super().resizeEvent(event)

@@ -11,6 +11,7 @@ from src.gui.app_context import app_context
 from src.gui.main_window_notify import show_dialog_msg, show_dialog_long_msg
 from src.gui.page1.theme_table_view import ThemeTableView
 from src.gui.settings_window import SettingsWindow
+from src.gui.page_search.page_search_dialog import PageSearchDialog
 
 
 class Page1Widget(QWidget):
@@ -48,6 +49,7 @@ class Page1Widget(QWidget):
 
     def setup_menu(self) -> None:
         self.menu = QMenu(self)
+        self.menu.addAction(g_i18n.UI_20261029_087586, self._action_search_mdf_repo)
         self.menu.addAction(g_i18n.UI_20260812_095800, self._action_show_stat_info)
         self.menu.addAction(g_i18n.UI_20261029_080000, self._action_show_settings_window)
 
@@ -135,5 +137,20 @@ class Page1Widget(QWidget):
 
         QApplication.restoreOverrideCursor()
         show_dialog_long_msg(g_i18n.UI_20251201_110005.format(*params), title=g_i18n.UI_20260812_095800)
+
+    def _action_search_mdf_repo(self) -> None:
+        app_context.fetch_mdf_repo_info()
+        dialogue = PageSearchDialog(self)
+        dialogue.show()
+
+        # when resize, table view re-render layout
+        w = self.width() * 2 // 3
+        h = self.height() // 2
+        dialogue.resize(w, h)
+
+        center_global = self.mapToGlobal(self.rect().center())
+        dialogue.move(center_global.x() - w // 2, center_global.y() - h // 2)
+
+        dialogue.exec()
 
 

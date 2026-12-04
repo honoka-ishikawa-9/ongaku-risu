@@ -236,7 +236,7 @@ class TrackTableView(QTableView):
         # horizontal header
         header = self.horizontalHeader()
         column_size = [fh*1.5, 0]
-        [self.setColumnWidth(i, w) for i, w in enumerate(column_size)]
+        [self.setColumnWidth(i, w) for i, w in enumerate(column_size) if w]
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         header.setSectionsClickable(False)

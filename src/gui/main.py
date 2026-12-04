@@ -56,17 +56,17 @@ if __name__ == "__main__":
     # load kanban
     if executable.suffix == ".py":
         hwnd = ctypes.windll.kernel32.GetConsoleWindow()
-        _, app_context.kanban = health_check()
+        _, _kanban = health_check()
         ctypes.windll.user32.ShowWindow(hwnd, 0)
     else:
         process = subprocess.run("./health_check.exe")
         if process.returncode == 0:
             # health_check succeeded
-            app_context.kanban = pickle.loads(Path("./tmp/kanban").read_bytes())
+            _kanban = pickle.loads(Path("./tmp/kanban").read_bytes())
             Path("./tmp/kanban").unlink()
         elif process.returncode == 999:
             # health_check failed, but program was running normally
-            app_context.kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
+            _kanban = Kanban(g_settings.metadata_directory, g_settings.resource_directory)
         else:
             # health_check program raise exception
             sys.exit(0)
@@ -82,7 +82,10 @@ if __name__ == "__main__":
     main_window.show()
     main_window.showMaximized()
 
-    app_context.kanban_changed.emit()
+    app_context.kanban = _kanban
+
+    # fetch mdf_repo_info
+    app_context.fetch_mdf_repo_info()
 
     sys.exit(app.exec())
 
