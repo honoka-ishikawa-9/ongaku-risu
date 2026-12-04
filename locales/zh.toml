@@ -5,6 +5,7 @@
 # === src\gui\page_search\page_search_widget.py ===
 UI_20261203_113505 = '搜索名字...'
 UI_20261203_113506 = '搜索维护者...'
+UI_20261203_113507 = '社区'
 
 # === src\gui\page_search\repo_table_view.py ===
 

@@ -24,7 +24,7 @@ from src.core.logger import init_logger
 from src.gui.main_window_notify import init_notifier
 from src.gui.main_window import MainWindow
 from src.gui.color_theme import current_theme
-from src.gui.app_context import app_context, _ASSETS_DIRECTORY
+from src.gui.app_context import app_context
 from src.gui.settings_window import SettingsWindow
 from src.workbench.health_check import health_check
 
@@ -33,7 +33,7 @@ if __name__ == "__main__":
     init_logger("kanban", g_settings.log_level)
 
     app = QApplication([])
-    app.setWindowIcon(QIcon(f"{_ASSETS_DIRECTORY}/icon.png"))
+    app.setWindowIcon(QIcon(f"{app_context.ASSETS_DIRECTORY}/icon.png"))
 
     QApplication.setStyle("Fusion")
 

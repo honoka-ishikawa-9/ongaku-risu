@@ -16,15 +16,13 @@ from src.gui.helpers import with_busy_cursor
 
 executable = Path(sys.argv[0])
 
-if executable.suffix == ".py":
-    _ASSETS_DIRECTORY = "./assets"
-else:
-    _ASSETS_DIRECTORY = "./_internal/_assets"
-
-_MDF_REPO_INFO_URL = "https://raw.githubusercontent.com/honoka-ishikawa-9/ongaku-metadata/main/track_mdf.json"
-
 
 class _AppContext(QObject):
+
+    if executable.suffix == ".py":
+        ASSETS_DIRECTORY = "./assets"
+    else:
+        ASSETS_DIRECTORY = "./_internal/_assets"
 
     kanban_changed = Signal()
     pinned_tk_changed = Signal()
@@ -54,9 +52,9 @@ class _AppContext(QObject):
         self._network_access_manager = QNetworkAccessManager(self)
 
     def fetch_mdf_repo_info(self) -> None:
-        request = QNetworkRequest(QUrl(_MDF_REPO_INFO_URL))
+        request = QNetworkRequest(QUrl("https://raw.githubusercontent.com/honoka-ishikawa-9/ongaku-metadata/main/track_mdf.json"))
         reply = self._network_access_manager.get(request)
-        reply.finished.connect(self._on_mdf_repo_info_reply)
+        reply.finished.connect(lambda r=reply: self._on_mdf_repo_info_reply(r))
 
     # ---------- kanban getter/setter ----------
 
@@ -125,20 +123,18 @@ class _AppContext(QObject):
 
     @property
     def mdf_repo_info(self) -> list[tuple[str, int, str, str, str]]:
-        """[("rel_path", "albums_num", "author", "date", "description"), ...]"""
+        """[("rel_path", "albums_num", "author", "time", "description"), ...]"""
         return self._mdf_repo_info
 
     @mdf_repo_info.setter
     def mdf_repo_info(self, v: list[tuple[str, int, str, str, str]]) -> None:
-        """[("rel_path", "albums_num", "author", "date", "description"), ...]"""
+        """[("rel_path", "albums_num", "author", "time", "description"), ...]"""
         self._mdf_repo_info = v
         self.mdf_repo_info_changed.emit()
 
     # ---------- helpers ----------
 
-    def _on_mdf_repo_info_reply(self) -> None:
-        # sender(): returns a pointer to the object that sent the signal
-        reply = self.sender()
+    def _on_mdf_repo_info_reply(self, reply: QNetworkReply) -> None:
         if not isinstance(reply, QNetworkReply):
             return
         reply.deleteLater()
@@ -147,7 +143,7 @@ class _AppContext(QObject):
         try:
             data: dict = json.loads(bytes(reply.readAll()).decode("utf-8"))
             # remove timezone info
-            self.mdf_repo_info = [(k, v[0], v[1], v[2][:-6].replace("T", " "), v[3]) for k, v in data.items()]
+            self.mdf_repo_info = [(k, v["albums_num"], v["author"], v["time"], v["description"]) for k, v in data.items()]
         except Exception:
             pass
 
