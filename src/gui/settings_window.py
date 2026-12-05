@@ -70,19 +70,20 @@ class SettingsWindow(QDialog):
         group_3_layout = QFormLayout(group_3)
         group_3_layout.setSpacing(10)
 
-        self.render_mark_check = QCheckBox()
-        self.render_mark_check.setChecked(g_settings.ui_render_mark)
-        group_3_layout.addRow(self._i18n.UI_20260131_090555, self.render_mark_check)
+
+        self.font_size_spin = QSpinBox()
+        self.font_size_spin.setRange(6, 15)
+        self.font_size_spin.setValue(g_settings.ui_font_size)
+        group_3_layout.addRow(self._i18n.UI_20260131_090307, self.font_size_spin)
 
         self.ui_theme_combo = QComboBox()
         self.ui_theme_combo.addItems(["☀️", "🌙"])
         self.ui_theme_combo.setCurrentIndex(_UI_COLOR_THEMES.index(g_settings.ui_color_theme))
         group_3_layout.addRow(self._i18n.UI_20260131_090306, self.ui_theme_combo)
 
-        self.font_size_spin = QSpinBox()
-        self.font_size_spin.setRange(6, 15)
-        self.font_size_spin.setValue(g_settings.ui_font_size)
-        group_3_layout.addRow(self._i18n.UI_20260131_090307, self.font_size_spin)
+        self.render_mark_check = QCheckBox()
+        self.render_mark_check.setChecked(g_settings.ui_render_mark)
+        group_3_layout.addRow(self._i18n.UI_20260131_090555, self.render_mark_check)
 
         self.font_family_edit = QLineEdit(g_settings.ui_font_family)
         group_3_layout.addRow(self._i18n.UI_20260131_090308, self.font_family_edit)
