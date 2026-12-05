@@ -46,21 +46,21 @@ def _get_latest_version() -> tuple[str, str]:
     return version, download_url
 
 
-def confirm_update() -> bool:
+def confirm_update(silent: bool = False) -> bool:
     """
     Return True if new version exist and user confirm.
     """
-    c_print(g_i18n.CLI_20261201205300.format(__version__))
     latest_version, _ = _get_latest_version()
     if __version__ == latest_version:
+        not silent and c_print(g_i18n.CLI_20261201205309.format(__version__))
         return False
+    c_print(g_i18n.CLI_20261201205300.format(__version__))
     c_print(g_i18n.CLI_20261201205301.format(latest_version))
     return c_ask(g_i18n.CLI_20261201205306, choices=["Y", "N"], default="N") == "Y"
 
 
 def update() -> None:
     if not confirm_update():
-        c_print(g_i18n.CLI_20261201205309)
         c_print(g_i18n.CLI_20261201205305)
         read_keyboard()
         return

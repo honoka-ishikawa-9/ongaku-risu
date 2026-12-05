@@ -104,72 +104,83 @@
 |`+`|播放界面，将歌曲标记为喜欢|
 
 
-## 二、进阶使用
+## 三、进阶使用
 
-### 2.1 制作主题元数据文件
+|程序|功能|
+|:-:|-|
+|`kanban.exe`|GUI 界面|
+|`workbench.exe`|CLI 工作台|
+|`update.exe`|更新|
+|`hardlink_copy.exe`|额外工具|
+|`health_check.exe`|额外工具|
+|`recode_text.exe`|额外工具|
+|`download_qqmusic.exe`|额外工具|
 
-#### 2.1.a 使用 `workbench.exe` `制作元数据文件` 功能
+### 3.1 制作主题元数据文件
 
-|支持的元数据网站||
+
+|当前支持的元数据网站||
 |:-:|:-:|
 |[MusicBrainz](https://musicbrainz.org/)|开放内容音乐数据库|
 |[VGMdb](https://vgmdb.net/)|电子游戏音乐及动漫原声带的综合性数据库|
 |[同人音楽info](https://www.dojin-music.info/)|日本同人音乐|
-|[last.fm](https://www.last.fm/)||
-|[QQ音乐](https://y.qq.com/)|中国流媒体音乐平台|
-|[网易云音乐](https://music.163.com/)|中国流媒体音乐平台|
 |[VocaDB](https://vocadb.net/)|Vocaloid|
+|[last.fm](https://www.last.fm/)||
+|[QQ音乐](https://y.qq.com/)|流媒体音乐平台|
+|[网易云音乐](https://music.163.com/)|流媒体音乐平台|
 |[amazon music](https://music.amazon.com/)|流媒体音乐平台|
 |[Apple Music](https://music.apple.com/cn/new)|流媒体音乐平台|
 |[Spotify](https://open.spotify.com/)|流媒体音乐平台|
 
 
-#### 2.1.b 使用 `workbench.exe` `合并元数据文件中重复专辑` 功能
+
+## 四、开发者
+
+### 4.1 源代码运行
+
+```sh
+git clone https://github.com/honoka-ishikawa-9/ongaku-risu.git
+
+cd ongaku-risu
+
+conda create -n ongaku python==3.15
+conda activate ongaku
+
+pip install -r requirements.txt
+
+set PYTHONPATH=.
+
+python src\workbench\main.py
+
+```
+
+### 4.2 `pyinstaller` 打包
+
+```sh
+conda activate ongaku
+
+# set project dir variable
+set project_dir=E:\my\ongaku-risu
+
+cd /d %project_dir%
+set PYTHONPATH=%project_dir%
+set PYTHONDONTWRITEBYTECODE=1
+
+# pyinstaller
+pyinstaller %project_dir%\ongaku_risu.spec --distpath %project_dir%\pyinstaller\dist --workpath %project_dir%\pyinstaller\build
+
+# mklink to use historical data
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\_internal\_assets %project_dir%\assets
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\_internal\_locales   %project_dir%\locales
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\_internal\_bin   %project_dir%\bin
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\caches   %project_dir%\caches
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\database   %project_dir%\database
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\log   %project_dir%\log
+mklink /D %project_dir%\pyinstaller\dist\ongaku_risu\tmp   %project_dir%\tmp
+mklink %project_dir%\pyinstaller\dist\ongaku_risu\settings.json   %project_dir%\settings.json
 
 
-### 2.2 上架专辑音频
 
-#### 2.2.a 使用 `workbench.exe` `上架音频` 功能**
+```
 
-
-#### 2.2.b 在 `kanban.exe` 中单独上架**
-
-
-### 2.3 标记歌曲
-
-在 `kanban.exe` 中听歌，将歌曲标记为喜欢
-
-
-### 2.5 导出喜欢的歌曲
-
-#### 2.5.a 在 `kanban.exe` 中听歌，为喜欢的歌曲搜索封面**
-
-#### 2.5.b 使用 `workbench.exe` `合并元数据文件中重复专辑` 功能**
-
-
-### 2.6 将专辑文件夹转为归档格式
-
-使用 `workbench.exe` `归档专辑文件夹` 功能
-
-
-
-## 三、开发者
-
-### 3.1 源代码运行
-
-### 3.2 `pyinstaller` 打包
-
-### 3.3 TODO
-
-||需求描述|工作量|
-|-|-|-|
-|26.12.01|Support Linux|100 line|
-|26.11.12|Support .cue format|500 line|
-
-
-
-
-即使后续不用该软件了，你也仍然有组织良好的资源目录，并且音频文件是完好未经过更改的。上架音频只是移动文件，保证不会对音频文件进行任何编辑。
-看板界面快捷键介绍
-本项目与其他软件的区别（lx-msuic, folia, poweramp），推荐的工作流，本项目在工作流上的帮助
 

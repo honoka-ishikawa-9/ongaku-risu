@@ -350,7 +350,7 @@ CLI_20261110_084434 = 'Please enter PostgreSQL pg_ctl binary file path'
 
 CLI_20261201205300 = 'Current version: {}'
 CLI_20261201205301 = 'Latest version: {}'
-CLI_20261201205309 = '✅️ Already on the latest version.'
+CLI_20261201205309 = '✅️ {} Already on the latest version.'
 CLI_20261201205306 = 'Confirm whether to download the latest version'
 CLI_20261201205307 = '''
 Downloading {}

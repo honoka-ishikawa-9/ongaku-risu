@@ -181,7 +181,7 @@ def health_check() -> tuple[bool, Kanban]:
 if __name__ == "__main__":
     init_logger("health_check", g_settings.log_level)
 
-    confirm_update()
+    confirm_update(silent=True)
     result, kanban = health_check()
     if result:
         Path("./tmp").mkdir(exist_ok=True, parents=True)

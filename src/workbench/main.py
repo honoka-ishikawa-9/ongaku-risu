@@ -38,7 +38,7 @@ title2operation[OPERATION_TITLE] = archive_albums
 
 if __name__ == "__main__":
     init_logger("workbench", g_settings.log_level)
-    confirm_update()
+    confirm_update(silent=True)
 
     titles, operations = list(title2operation.keys()), list(title2operation.values())
 
