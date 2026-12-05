@@ -4,6 +4,8 @@
 
 <h1 align="center">Orisu (Ongaku-Risu)</h1>
 
+<p align="center">1 生，跟踪 1,000 个主题，收藏 100,000 张专辑，标记 10,000 首喜爱歌曲。</p>
+
 <p align="center">
   <a href="https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest">
     <img src="https://img.shields.io/github/v/release/honoka-ishikawa-9/ongaku-risu?color=brightgreen&label=Latest&style=for-the-badge" alt="Latest release">
@@ -12,7 +14,6 @@
   <img src="https://img.shields.io/badge/Python-3.15-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Windows 10 and 11">
 </p>
 
-<p align="center">1 生，跟踪 1,000 个主题，收藏 100,000 张专辑，标记 10,000 首喜爱歌曲。</p>
 
 ![](docs/readme_images/introduction.png)
 
@@ -46,12 +47,12 @@
 ![](docs/readme_images/lossy.png)     资源状态：有损（`.mp3`）  
 ![](docs/readme_images/partial.png)   资源状态：不完整  
 ![](docs/readme_images/missing.png)   资源状态：缺失  
-![](docs/readme_images/missing.png) ![](docs/readme_images/metadata_state_0.8.png) ![](docs/readme_images/metadata_state_0.6.png) ![](docs) ![](docs/readme_images/metadata_state_0.4.png) ![](docs/readme_images/metadata_state_0.2.png)
+![](docs/readme_images/missing.png) ![](docs/readme_images/metadata_state_0.8.png) ![](docs/readme_images/metadata_state_0.6.png) ![](docs) ![](docs/readme_images/metadata_state_0.4.png) ![](docs/readme_images/metadata_state_0.2.png)  
 元数据状态：五种元数据信息是否存在。 (`album`, `catalog number`, `date`, `track title`, `track artist`)
 
 ![](docs/readme_images/click_here_to_pin_2.png)
 
-**在 `播放页面`**
+**切换至 `播放页面`**
 1. 点击第一列，播放歌曲
 2. 右键点击，标记歌曲
 ![](docs/readme_images/step_play_page.png)

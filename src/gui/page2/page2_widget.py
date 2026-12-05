@@ -14,7 +14,7 @@ from src.core.kanban import AlbumKanban
 from src.core.storage import COVER_FILENAME, AUDIO_EXTS, track_stemnames, MAX_COVER_FILESIZE, album_stemname
 from src.external import compress_png_file
 from src.gui.app_context import app_context
-from src.gui.components.kv_check_dialog import KVCheckDialog
+from src.gui.components.list_check_dialog import ListCheckDialog
 from src.gui.helpers import with_busy_cursor
 from src.gui.main_window_notify import show_dialog_msg
 from src.gui.page2.album_table_view import AlbumTableView
@@ -239,8 +239,8 @@ class Page2Widget(QWidget):
         dst_names = track_stemnames(ak.album)
         dst_names = [dst_names[p] for p in track_ps]
 
-        _map: dict[str, str] = {dst_names[c]: Path(src_files[r]).name for r, c in zip(row_ind, col_ind)}
-        dialog = KVCheckDialog(self, _map, "Track", g_i18n.UI_20261024_083758.format(round(aver_similarity, 2)))
+        _list = [f"{dst_names[c]}\n{Path(src_files[r]).name}" for r, c in zip(row_ind, col_ind)]
+        dialog = ListCheckDialog(self, _list, f"Track -> File ({g_i18n.UI_20261024_083758.format(round(aver_similarity, 2))})")
         if dialog.exec() == QDialog.DialogCode.Rejected:
             return
 
@@ -264,8 +264,8 @@ class Page2Widget(QWidget):
             for i, t in enumerate(tracks):
                 t.tracknumber = i + 1
 
-        _map: dict[str, str] = {f"{t.tracknumber} {t.title}": f.name for t, f in zip(tracks, src_files)}
-        dialog = KVCheckDialog(self, _map, "Track", "File")
+        _list = [f"{t.tracknumber} {t.title}\n{f.name}" for t, f in zip(tracks, src_files)]
+        dialog = ListCheckDialog(self, _list, f"Track -> File ({g_i18n.UI_20261024_083758.format(round(100, 2))})")
         if dialog.exec() == QDialog.DialogCode.Rejected:
             return
 
