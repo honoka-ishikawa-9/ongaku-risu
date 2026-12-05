@@ -1,8 +1,8 @@
 <p align="center">
-  <img width="160" src="docs/ongaku-risu.png" alt="Ongaku-Risu">
+  <img width="160" src="docs/readme_images/ongaku-risu.png" alt="Ongaku-Risu">
 </p>
 
-<h1 align="center">Orisu</h1>
+<h1 align="center">Orisu (Ongaku-Risu)</h1>
 
 <p align="center">
   <a href="https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest">
@@ -12,18 +12,74 @@
   <img src="https://img.shields.io/badge/Python-3.15-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Windows 10 and 11">
 </p>
 
-<p align="center">经过 1 生，跟踪 1,000 个主题，收藏 100,000 张专辑，标记 10,000 首喜爱歌曲。</p>
+<p align="center">1 生，跟踪 1,000 个主题，收藏 100,000 张专辑，标记 10,000 首喜爱歌曲。</p>
 
-![](docs/introduction.png)
+![](docs/readme_images/introduction.png)
 
 ## 一、快速开始
 
-1. 下载 `Ongaku-Risu` 应用程序：[Latest Releases](https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest)
-2. 作为例子，下载主题元数据文件：
-3. 作为例子，下载专辑音频：
-4. 运行 `kanban.exe`，填入 `D:\ongaku-metadata` `D:\ongaku-resource`
-5. 介绍
+1. 下载 `Ongaku-Risu` 。 [Latest Releases](https://github.com/honoka-ishikawa-9/ongaku-risu/releases/latest)
 
+2. 作为样例，下载 `元数据文件目录` 。 [ongaku-metadata.zip](https://github.com/honoka-ishikawa-9/ongaku-risu/releases/download/qucik-start-example/ongaku-metadata.zip)
+解压至，例如， `D:\ongaku-metadata` 。
+
+3. 作为样例，下载 `音频文件目录` 。 [ongaku-resource.zip](https://github.com/honoka-ishikawa-9/ongaku-risu/releases/download/qucik-start-example/ongaku-resource.zip)
+解压至，例如， `D:\ongaku-resource` 。
+
+4. 运行 `kanban.exe` ，分别配置以上两个目录。
+
+
+## 二、 `Kanban` 的使用
+
+### 2.1 标记听歌历史
+
+**在 `主题页面`**
+1. 点击第一列，选中主题
+2. 点击翻页按钮，切换至 `专辑页面`
+
+![](docs/readme_images/step_theme_page.png)
+
+**在 `专辑页面`**
+![](docs/readme_images/step_album_page.png)
+
+![](docs/readme_images/lossless.png)  资源状态：无损（`.flac`）
+![](docs/readme_images/lossy.png)     资源状态：有损（`.mp3`）
+![](docs/readme_images/partial.png)   资源状态：不完整
+![](docs/readme_images/missing.png)   资源状态：缺失
+![](docs/readme_images/missing.png) ![](docs/readme_images/metadata_state_0.8.png) ![](docs/readme_images/metadata_state_0.6.png) ![](docs) ![](docs/readme_images/metadata_state_0.4.png) ![](docs/readme_images/metadata_state_0.2.png)
+元数据状态：五种元数据信息是否存在。 (`album`, `catalog number`, `date`, `track title`, `track artist`)
+
+![](docs/readme_images/click_here_to_pin_2.png)
+
+**在 `播放页面`**
+1. 点击第一列，播放歌曲
+2. 右键点击，标记歌曲
+![](docs/readme_images/step_play_page.png)
+
+**回到 `播放页面`**
+你可以看到每个主题的收集进度、标记进度。
+![](docs/readme_images/theme_mark_progress.png)
+
+
+### 2.2 上架专辑
+
+
+### 2.x 快捷键
+
+![](docs/readme_images/kanban_shortcut.png)
+
+|快捷键|功能|
+|:-:|-|
+|`Esc`|清空搜索框|
+|`F5`|重新扫描文件，刷新界面|
+|`` ` ``|专辑界面 调整封面透明度|
+|`Tab`|切换界面|
+|`Enter`|选中|
+|`.`|定位当前的选中|
+|`↑` `↓`|上一行/下一行|
+|`←` `→`|播放界面，歌曲播放时前进/后退|
+|`-`|播放界面，将歌曲标记为听过|
+|`+`|播放界面，将歌曲标记为喜欢|
 
 
 ## 二、进阶使用
